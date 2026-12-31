@@ -1,6 +1,6 @@
 # Mod-Plan: Casualty Scenario, Verwundete für die Massenlage (ACE)
 
-Stand 31.12.2026. Schritt 1 ist gebaut, eine Probe von 6 min ist im Spiel gelaufen, der Messlauf steht aus. Alles andere ist Plan.
+Stand 31.12.2026. Schritt 1 ist gebaut und im Spiel gemessen. Alles andere ist Plan.
 Grundlage: Skripte des Spiels, ACE Dev 1.5.44 (ACE Core Dev 1.5.45) und installierte Vorbilder auf diesem Rechner, dazu die ACE-Einstellungen der Missionen (`ace_einstellungen.txt`).
 Alle Zeiten sind mit diesen Einstellungen gerechnet. Blutung, Gehirnschaden, Sättigung und Blutdruck der Rechnung sind an der Probe geprüft.
 
@@ -12,17 +12,25 @@ Teil A sagt, was die Mod kann. Teil B sagt, wie sie gebaut wird. Beide zusammen 
 
 ## 1. Ziel
 
-Anrückende Truppen und Sanitäter finden zahlreiche Verletzte verschiedener Klassen vor und beginnen zu behandeln. Dazu gehören Tote und Verletzte, die beim Auffinden noch leben,
-aber nicht mehr zu retten sind. Bis die Truppe eintrifft, bleibt der Zustand jedes Verletzten stehen.
+Anrückende Truppen und Sanitäter finden zahlreiche Verletzte verschiedener Klassen vor und beginnen zu behandeln. Dazu gehören Tote und so schwer Verletzte,
+dass sie nur überleben, wenn sich sofort jemand ausschließlich um sie kümmert. Bis die Truppe eintrifft, bleibt der Zustand jedes Verletzten stehen.
 
 ## 2. Grundsätze (Vorgaben des Nutzers)
 
 1. **ACE ist Pflicht** und rechnet alles. Die Mod setzt vorhandene Werte und stellt Menüs dafür bereit. Sie erfindet keine Verletzungen und keine Formeln.
 2. **Für Spieler ändert sich nichts:** keine Anzeige, keine Behandlung, keine Bedienung.
-3. **Server-Einstellungen dürfen überschrieben werden, aber nur an der einzelnen Figur** und nur bei Werten, die man an ihr sieht. Die Einstellungen der Mission und alle anderen
-   Figuren bleiben unberührt. Welche Werte das sind, steht in Abschnitt 6.
+3. **Server-Einstellungen dürfen überschrieben werden, aber nur an der einzelnen Figur** und nur das Tempo der Verschlechterung (Abschnitt 5). Die Einstellungen der Mission und alle anderen
+   Figuren bleiben unberührt.
 4. **Alles geht auch per Skript.** Eine vorbereitete Mission läuft ohne Game Master, er kann aber jederzeit eingreifen.
 5. Kein medizinischer Verlauf: keine Tourniquets und keine Medikamente aus der Vergangenheit.
+6. **Nur Verletzungen und die Pause.** Nutzer, 31.12.2026: "Die Mod soll keinen NPC zum sterben verurteilen. sie soll ihm nur die wunden geben die sehr wahrscheinlich zum tode führen." und
+   "Die Mod soll also wirklich nur Wunden und verletzungen festlegen. Keine weiteren Medizinischen attribute."
+   Prüffrage für jedes Feld: Setzt ACE diesen Wert nach einem echten Treffer selbst, und entscheidet danach allein ACE, wie es weitergeht? Nur dann gehört es in die Mod.
+   - Ja: Wunden, bisheriger Blutverlust, Pneumothorax, verlegter Atemweg, Bewusstlosigkeit, Schmerz.
+   - Nein, gestrichen: "nicht zu retten" mit Frist, wach halten, Herzstillstand, "Herzstillstand statt Tod", Regler für Blutungstempo, Erholung und Bewusstlosigkeit.
+7. **Mindestens 45 Sekunden.** Nutzer, 31.12.2026: "Sobald der freeze aufhört, darf ein verwundeter nach frühestens 45 sekunden ohne behandlung sterben." Das gilt für jede Vorlage und wird über Wunden und Blutverlust erreicht, nie über einen Schutz an der Figur.
+8. **Tote sind erlaubt, die Verteilung ist einstellbar.** Nutzer, 31.12.2026: "Die Mod darf auch tote spawnen. Es soll einstellbar sein wie die verteilung der unterschiedlichen verwundungen und tot ist."
+9. **Sichten muss möglich sein.** Die Klasse (T1 bis T4) steht nur an der Vorlage, als Auswahlhilfe. Die Figur trägt sie nicht: Wer sichtet, erkennt sie am Befund.
 
 ## 3. Game Master
 
@@ -33,15 +41,13 @@ Bei jedem NPC und jedem Spieler, auch bei mehreren zugleich.
 | Bereich | Einstellbar | Standard |
 |---|---|---|
 | Vorlage | fertige Fälle aus Abschnitt 7 | keine |
-| Wunden | 17 Körperteile und beide Leisten, je keine / leicht / mittel / schwer | wie vorgefunden |
-| Blut | Füllstand in % | wie vorgefunden |
+| Wunden | 17 Körperteile, je keine / leicht / mittel / schwer | wie vorgefunden |
+| Blutverlust | Füllstand in % | wie vorgefunden |
 | Atmung | Pneumothorax in %, Spannungspneumothorax, Zunge verlegt, Erbrochenes | wie vorgefunden |
-| Zustand | nach ACE / bewusstlos / wach halten; Schmerz; Herzstillstand; tot | nach ACE |
+| Zustand | bewusstlos (ACE lässt ihn später selbst aufwachen), Schmerz; tot | nach ACE |
 | Pause | nein / bis ein Spieler näher kommt / bis von Hand oder per Skript geweckt; Radius | nein; Radius 5 m |
 | **Verlangsamung** | **aus / an**, dazu Faktor 2 bis 50 | **aus; Faktor 10, sobald sie an ist** |
-| Nicht zu retten | aus / an, Frist nach dem Auffinden | aus; 5 bis 12 min, zufällig |
-| Herzstillstand beim NPC | wie Server / Herzstillstand statt sofortigem Tod | wie Server |
-| Weitere | vollständig heilen, jetzt wecken, vorhandene Regler für Blutungstempo, Erholung und Bewusstlosigkeit | - |
+| Weitere | vollständig heilen, jetzt wecken | - |
 
 - Nur geänderte Felder werden geschrieben. Eine laufende Behandlung bleibt also erhalten.
 - Eine Vorlage heilt zuerst alles und setzt dann ihren Fall. Sie schaltet die Pause auf 5 m ein, die Verlangsamung bleibt aus.
@@ -50,7 +56,8 @@ Bei jedem NPC und jedem Spieler, auch bei mehreren zugleich.
 ### 3.2 Was aus den normalen Optionen verschwindet (Namen sinngemäß)
 
 - Rechtsklick: Heilen (nur bei Figuren, bei Fahrzeugen bleibt es), Bluten lassen, Blutung stoppen.
-- Eigenschaften: Blut, eigene Medizinwerte, Bewusstlosigkeit, Blutungstempo, Erholung. Gesundheit blendet das Spiel schon selbst aus.
+- Eigenschaften: Blut. Gesundheit blendet das Spiel schon selbst aus.
+- Offen, beim Planen von Schritt 3 fragen: eigene Medizinwerte, Bewusstlosigkeit, Blutungstempo und Erholung. Die Mod ersetzt diese Regler nicht mehr (Grundsatz 6). Blendet sie sie aus, fehlen sie dem Game Master ganz.
 - Es bleiben Neutralisieren, "Schaden zulassen" und die weltweiten Einstellungen.
 
 ### 3.3 Zweites Info-Panel beim Überfahren
@@ -70,8 +77,8 @@ Es zeigt nur an. Zum Bearbeiten Rechtsklick. Das vorhandene Panel mit den ACE-Ze
 
 ## 4. Pause
 
-- In der Pause vergeht für diese Figur keine ACE-Zeit: kein Blutverlust, kein Gehirnschaden, keine Erholung, Kreislauf und Lunge stehen. Die ACE-Werte bleiben eingetragen.
-- Kommt zum ersten Mal ein lebender Spieler in den Radius, läuft ACE ab dort weiter: normal, oder verlangsamt, wenn das an ist. Von selbst geht es nicht zurück in die Pause.
+- Der Zustand ist eingefroren (Nutzer, 31.12.2026: "Ist ein patient freezed ist sein zustand eingefroren"). Für diese Figur vergeht keine ACE-Zeit: kein Blutverlust, kein Gehirnschaden, keine Erholung, Kreislauf und Lunge stehen, Medikamente klingen nicht ab, die Sperrzeit nach dem Erbrechen läuft nicht. Die ACE-Werte bleiben eingetragen.
+- Kommt zum ersten Mal ein Spieler in den Radius, der lebt, wach ist und nicht selbst als Verwundeter eingetragen ist, läuft ACE ab dort weiter: normal, oder verlangsamt, wenn das an ist. Von selbst geht es nicht zurück in die Pause.
 - Nicht geweckt wird durch die Kamera des Game Masters, den Verwundeten selbst und andere NPC. Eine Behandlung weckt immer.
 - Der Abstand zählt räumlich, auch durch Wände und aus Fahrzeugen.
 - Schüsse und Explosionen wirken auch in der Pause.
@@ -88,43 +95,47 @@ nach 13:19 min.
 
 Verworfen: der vorhandene Regler "Blutungstempo". Er wirkt nur auf Blut, ersetzt an der Figur die 1,15 des Servers, und eine schwere Wunde erscheint den Sanitätern als "leichte Blutung".
 
-## 6. Einstellungen der Missionen und was die Figur überschreiben darf
+## 6. Einstellungen der Missionen
 
-| Einstellung | Wert | Folge | An der Figur überschreibbar |
+An der Figur ändert die Mod nur das Tempo, und nur wenn die Verlangsamung an ist.
+
+| Einstellung | Wert | Folge | Verlangsamung wirkt darauf |
 |---|---|---|---|
-| `m_bCardiacArrestForAIEnabled` | 0 | NPC stirbt sofort beim Herzstillstand, keine Wiederbelebung möglich | ja, Feld "Herzstillstand beim NPC" |
-| `m_fBleedingRateScale` | 1,15 | 15 % schnellere Blutung | ja, über die Verlangsamung |
-| Pneumothorax je Minute | 70 %, Schritt 22 %, Ende bei 85 % | schneller als ACE-Standard | ja, über die Verlangsamung |
-| Gehirnschaden bei Herzstillstand | 0,333 je Sekunde nach 10 s | im Spiel wirkt die Hälfte, weil die Gehirnzone Hypoxie nur mit Faktor 0,5 annimmt (gemessen 31.12.2026): tot nach 10:11 min | ja, über die Verlangsamung |
+| `m_bCardiacArrestForAIEnabled` | 0 | NPC stirbt sofort beim Herzstillstand, keine Wiederbelebung möglich. Ein NPC ist also nur vorher zu retten | nein |
+| `m_fBleedingRateScale` | 1,15 | 15 % schnellere Blutung | ja |
+| Pneumothorax je Minute | 70 %, Schritt 22 %, Ende bei 85 % | schneller als ACE-Standard | ja |
+| Gehirnschaden bei Herzstillstand | 0,333 je Sekunde nach 10 s | im Spiel wirkt die Hälfte, weil die Gehirnzone Hypoxie nur mit Faktor 0,5 annimmt (gemessen 31.12.2026): tot nach 10:11 min. Trifft nur Spieler und Missionen mit Herzstillstand für KI | ja |
 | `m_fBloodRegenScale` | 0 | Blut kommt nur per Infusion zurück | nein |
-| `m_bInstantUnconOnMassiveBleeding` | 1 | Hals und Leiste: sofort bewusstlos | nein |
+| `m_bInstantUnconOnMassiveBleeding` | 1 | Hals und Leistenschlagader: sofort bewusstlos | nein |
 | `m_bSecondChanceForAIEnabled` | 0 | zerstörte Zone an Kopf, Brust oder Bauch tötet den NPC | nein, Wunden lassen mindestens 10 % der Zone stehen |
 | Wiederbelebung, Defibrillator, Medikamente, Verbände | - | Sache der Sanitäter | nein |
 | SpO2-Schwellen `m_fSpO2` (instabil, kritisch, Herzstillstand) | fehlen in `ace_einstellungen.txt` | sie gelten dann als 0 statt 85 / 75 / 65 (im Spiel ausgelesen 31.12.2026): Sinkende Sättigung macht niemanden bewusstlos oder tot, bei 71 % ist die Figur noch "stabil" | nein |
 
 ## 7. Vorlagen
 
-Liste in einer Konfigurationsdatei, frei änderbar, auch die Namen der Klassen. "Tot nach" gilt ab dem Wecken, ohne Hilfe, für NPC mit den Einstellungen aus Abschnitt 6. Im Spiel gemessen ist bisher nur die erste Zeile (31.12.2026), die übrigen sind gerechnet.
+Liste in einer Konfigurationsdatei, frei änderbar, auch die Namen der Klassen. "Tot nach" gilt ab dem Wecken, ohne Hilfe, für NPC mit den Einstellungen aus Abschnitt 6. Im Spiel gemessen ist bisher nur die erste Zeile (31.12.2026), die übrigen sind gerechnet. Kein Fall liegt unter 45 s, das prüft `ev test`.
 
 | Klasse | Fall | Beim Auffinden | Tot nach, normal | Tot nach, x10 |
 |---|---|---|---|---|
 | T1 | Oberschenkel schwer, Blut 75 % | wach, HF 80, 70 mmHg | 1:22 min | 13:19 min |
-| T1 | Bauch schwer, Arm mittel, Blut 60 % | wach, 56 mmHg | 0:30 min | 4:38 min |
+| T1 | Bauch schwer, Oberarm leicht, Blut 80 % | wach, HF 80, 75 mmHg | 0:54 min | 8:35 min |
 | T1 | Bauch mittel, Blut 75 % | wach, 70 mmHg | 1:40 min | 16:18 min |
-| T1 | Leiste, Blut 90 % | bewusstlos | 0:27 min | 3:58 min |
+| T1 | Hüfte schwer, Blut 75 % | wach, HF 80, 70 mmHg | 0:58 min | 9:20 min |
 | T1 | Spannungspneumothorax 22 %, Brust mittel, Blut 85 % | wach, HF 88, 40 mmHg | 1:34 min | 15:07 min |
 | T1 | Atemweg verlegt, Kopf mittel, Blut 85 % | bewusstlos, atmet nicht | 6:35 min | 1:05 h |
-| T2 | Pneumothorax 22 %, Brust leicht, Blut 90 % | wach, HF 88 | 4:17 min | 42:35 min |
+| T2 | Pneumothorax 22 %, Brust leicht, Blut 90 % | wach, HF 88 | im Mittel 3:12 min (2:01 bis 4:18) | im Mittel 35 min (29 bis 42:35) |
 | T2 | Unterschenkel und Unterarm mittel, Blut 85 % | wach, 79 mmHg | 2:00 min | 19:38 min |
 | T3 | Unterarm leicht, Blut 100 % | wach, unauffällig | 9:53 min | 1:38 h |
 | T3 | Hand leicht, Blut 100 % | wach, unauffällig | 16:27 min | 2:44 h |
-| Nicht zu retten | innere Blutung: Blut 35 %, keine offene Wunde | bewusstlos, HF 177, 72 mmHg | Frist, 5 bis 12 min | Frist, unverändert |
-| Tot | beliebige Wunden | tot | - | - |
+| T4 | Brust, Bauch, Oberschenkel, Oberarm und Kopf leicht, Spannungspneumothorax 44 %, Blut 85 % | bewusstlos, HF 103, 46 mmHg, Atmung 26, SpO2 89 % | 0:52 min | 8:12 min |
+| Tot | Kopf und Brust schwer | tot | - | - |
 
-- **Nicht zu retten:** Mit 35 % Blut wäre er nach ACE-Regeln per Infusion zu retten. Deshalb löst die Mod nach Ablauf der Frist den Herzstillstand von ACE aus. Beim NPC ist das der Tod.
-  Ist an der Figur "Herzstillstand statt Tod" gewählt, setzt sie vorher das Gehirn auf fast 0. Gelingt trotzdem eine Wiederbelebung, löst sie den Herzstillstand erneut aus.
-- **Tote:** Das Spiel räumt Leichen nach 10 Minuten weg. Unsere Toten werden davon ausgenommen.
-- Bei Pneumothorax sind die Zeiten Mittelwerte, ACE würfelt dort je Minute.
+- **T4** heißt: stirbt sehr wahrscheinlich, ist aber zu retten, wenn sofort jemand nur für ihn da ist. Nötig sind Nadel, fünf Verbände und Brustpflaster, danach Infusionen.
+  Gerechnet mit angenommenen 8 s je Handgriff: Beginnt die Hilfe spätestens rund 35 s nach dem Wecken, überlebt er. Ohne Verbände oder bei späterem Beginn stirbt er. Bewusst gibt es keine Frist und keinen Schalter.
+- **Keine offene Leistenschlagader.** Sie blutet in ACE erst unter 60 % der Zone und tötet dann selbst bei vollem Blut nach rund 0:31 min, also immer vor den 45 s. Dasselbe gilt für den Hals ab "mittel" (0:41 min), am Hals geht nur "leicht" (1:19 min).
+- **Eigene Zusammenstellungen** können unter 45 s fallen. Die Mod ändert daran nichts, sie warnt: per Skript im Log, im Fenster des Game Masters mit einem Hinweis (Schritt 3).
+- **Tote** werden als Tote gesetzt. Das Spiel räumt Leichen nach 10 Minuten weg, diese sind davon ausgenommen. Wer erst später stirbt, wird wie üblich weggeräumt.
+- Pneumothorax: ACE würfelt je Minute, der erste Wurf kommt 0 bis 60 s nach dem Wecken. Mit Spannung verschlechtert jeder Wurf, ohne 73 %. Beim Fall mit Spannung stirbt er vorher am Blutverlust, die Zeit ist deshalb fest.
 - Beim verlegten Atemweg fehlen in den Missionen die SpO2-Schwellen (Abschnitt 6): Er stirbt an der Kopfwunde, ohne Wunde gar nicht. Mit den Schwellen von ACE wären es 5:30 min, verlangsamt 55 min.
 - Wer nur bewusstlos gesetzt ist, kann nach ACE-Regeln von selbst wieder aufwachen. Das ist gewollt.
 
@@ -134,20 +145,21 @@ Alles läuft auf dem Server und mit denselben Einstellungen wie im Menü.
 
 1. **Marker in der Workbench, ohne Skript.**
    - "Verwundeter": Figur, Vorlage oder eigene Werte, Pause, Verlangsamung. Er kann auch eine schon platzierte Figur nehmen.
-   - "Massenlage": Fläche, Anzahl und Mischung, etwa 4x T1, 6x T2, 10x T3, 2 nicht zu retten, 3 Tote. Die Figuren erscheinen nacheinander, nicht alle auf einmal.
+   - "Massenlage": Fläche, Gesamtzahl und **Verteilung**. Einstellbar ist je Eintrag ein Anteil: für jeden einzelnen Fall der Vorlagendatei, für eine ganze Klasse oder für Tote.
+     Voreinstellung bei 25 Figuren: 4x T1, 6x T2, 10x T3, 2x T4, 3 Tote. Die Anteile werden genau eingehalten, gewürfelt wird nur, wer wo liegt. Per Skript geht dasselbe. Die Figuren erscheinen nacheinander, nicht alle auf einmal.
 2. **Scenario Framework:** Aktionen "Verwundung setzen" und "Wecken" in der vorhandenen Sanitätsaktion des Spiels, etwa nach einem Auslöser.
-3. **Skript.** Gebaut sind bisher `Setze` (hier noch `Anwenden`), `Pausiere(figur)`, `Wecke`, `SetzeZeitfaktor` und `IstPausiert`, beschrieben in `docs/skript.md`. Das Ziel:
+3. **Skript**, beschrieben in `docs/skript.md`. `Spawne` kommt mit Schritt 4, alles andere spätestens mit Schritt 2:
 
 ```
 EV_Verwundung v = EV_Verwundung.AusVorlage("T1_Oberschenkel");
-v.SetzeWunde("LThigh", EV_ESchwere.SCHWER);
-v.SetzePneumothorax(0.22, false);
-v.SetzePause(EV_EPause.BIS_SPIELER, 5);
-v.SetzeVerlangsamung(true);                    // Faktor 10; SetzeVerlangsamung(true, 20) für einen anderen
+v.SetzeWunde("LThigh", EV_Verwundung.WUNDE_SCHWER);
+v.m_bPause = true;
+v.m_fWeckRadiusM = 5;                          // 0 = nur von Hand oder durch Behandlung
+v.m_fZeitfaktor = 0.1;                         // zehnmal langsamer
 
-EV_Verwundete.Anwenden(figur, v);              // NPC oder Spieler
+EV_Verwundete.Setze(figur, v);                 // NPC oder Spieler
 EV_Verwundete.Spawne(prefab, position, v);
-EV_Verwundete.Pausiere(figur, EV_EPause.BIS_HAND);
+EV_Verwundete.Pausiere(figur, 0);
 EV_Verwundete.Wecke(figur);
 EV_Verwundete.GetOnGeweckt().Insert(...);      // Figur und auslösender Spieler
 EV_Verwundete.GetOnGestorben().Insert(...);
@@ -172,13 +184,12 @@ Der Game Master sieht diese Figuren im Panel wie selbst gesetzte und kann sie ä
 | ACE Medical Core | 6586079789278413 |
 | ACE Medical Circulation | 65AD7D4F994EA327 |
 | ACE Medical Breathing | 671F73D99978B4F2 |
-| ACE Medical Hitzones (nicht zwingend) | 65B343F799FB521B |
 
-Ohne Hitzones fehlt nur die Leiste. Die Schlagader deshalb über den Zonennamen suchen (`ACE_Medical_LFemoralArtery`, `ACE_Medical_RFemoralArtery`), nie über die Klasse, und das Feld ausblenden, wenn es sie nicht gibt.
+ACE Medical Hitzones (65B343F799FB521B) wird nicht gebraucht, seit es die offene Leistenschlagader nicht mehr gibt. Die Missionen laden es trotzdem, Tests laufen deshalb mit Hitzones.
 Das sind die Ausgaben mit "Dev" im Namen. Entscheidung des Nutzers vom 31.12.2026: "wir nutzen dev". Die Release-Ausgabe hat andere Kennungen und wird nicht unterstützt.
 
 ```
-Scripts/Game/EV/Kern/        EV_Verwundung (Daten), EV_Verwundete (Aufrufe), EV_VerwundeteSystem (Abstand, Fristen)
+Scripts/Game/EV/Kern/        EV_Verwundung (Daten), EV_Verwundete (Aufrufe), EV_VerwundeteSystem (Abstand)
 Scripts/Game/EV/Ace/         die modded classes aus Abschnitt 11
 Scripts/Game/EV/Editor/      Kontextaktion, Attribute, Ausblenden, Panel
 Scripts/Game/EV/Mission/     Marker, Szenario-Aktionen
@@ -199,21 +210,18 @@ Reihenfolge: anhalten -> heilen (nur bei Vorlage) -> Wunden -> Blut -> Pneumotho
 |---|---|
 | Heilen | `FullHeal()` |
 | Wunde | `GetHitZoneByName(name).SetHealthScaled(x)`, dann `AddBleedingEffectOnHitZone(zone)`; leicht 0,8, mittel 0,6, schwer 0,3 |
-| Leiste | Schlagader-Zone auf 0,5 setzen. ACE lässt sie dann über `Hips` bluten. Ein Tourniquet hilft dort nicht. |
 | Blut | `GetBloodHitZone().SetHealthScaled(x)` |
 | Pneumothorax | `ACE_Medical_VitalsComponent.SetPneumothoraxScale(x)`, `SetHasTensionPneumothorax(b)`. Nur `SetPneumothoraxScale` meldet die Figur beim ACE-System an, ein Spannungspneumothorax braucht deshalb immer auch einen Wert über 0 |
 | Atemweg | `SetIsAirwayObstructed(b)` Zunge, `SetIsAirwayOccluded(b)` Erbrochenes |
 | Bewusstlos | `GetResilienceHitZone().SetHealthScaled(0)` und `UpdateConsciousness()` |
-| Wach halten | eigenes Kennzeichen, `ShouldBeUnconscious()` liefert dann `false`. `SetPermitUnconsciousness(false, true)` wirkt mit ACE nicht: ACE ersetzt `UpdateConsciousness()` und fragt den Wert nicht ab |
-| Schmerz, Gehirn | `ACE_Medical_GetPainHitZone()`, `ACE_Medical_GetBrainHitZone()`, je `SetHealthScaled` |
-| Herzstillstand | `SetVitalStateID(ACE_Medical_EVitalStateID.CARDIAC_ARREST)`. Wirkt erst beim nächsten Takt des Zustandsautomaten, also nicht in der Pause |
-| Tot | `Kill(GetInstigator())`, dann `SCR_GarbageSystem.GetByEntityWorld(e).UpdateBlacklist(e, true)` |
+| Schmerz | `ACE_Medical_GetPainHitZone().SetHealthScaled(1 - x)` |
+| Tot | zuerst `SCR_GarbageSystem.GetByEntityWorld(e).UpdateBlacklist(e, true)`, dann `Kill(GetInstigator())` |
 
 - Zonen: `Head Neck Chest Abdomen Hips LArm RArm LForearm RForearm LHand RHand LThigh RThigh LCalf RCalf LFoot RFoot`. "LeftArm" gibt es nicht.
 - Zonen nie auf 0 setzen, sonst stirbt der NPC (Abschnitt 6).
 - Blut unter etwa 26 % führt über den Puls (mehr als 220) sofort zum Herzstillstand. Ein Lebender braucht mindestens 27 %, im Menü 30 %.
 - Blutung in ACE je Sekunde: 0,325 x Höchstwert der Zone x (1 - Zustand), bezogen auf 3000 Blutpunkte, dazu die 1,15 des Servers. Höchstwerte: Brust, Bauch, Hüfte 100, Oberarm und Oberschenkel 70, Unterarm und Unterschenkel 50, Kopf, Hand und Fuß 30.
-  Voll zerstört also 32,5 / 22,75 / 16,25 / 9,75. Hals 125, Leistenschlagader 200. Oberschenkel und Unterarm sind im Spiel gemessen, die übrigen aus den Prefabs gelesen.
+  Voll zerstört also 32,5 / 22,75 / 16,25 / 9,75. Hals 125, Leistenschlagader 200 (nur zum Vergleich, die Mod setzt sie nicht). Oberschenkel und Unterarm sind im Spiel gemessen, die übrigen aus den Prefabs gelesen.
 
 ## 11. Pause und Verlangsamung
 
@@ -226,9 +234,9 @@ Ohne Eintrag ist `f` = 1, und der ACE-Code läuft unverändert.
 | `ACE_Medical_BloodLossDamageEffect` | `EOnFrame(timeSlice, mgr)` | nicht ausführen | `super` mit `timeSlice * f` |
 | `ACE_Medical_CardiacArrestDamageEffect` | `EOnFrame(timeSlice, mgr)` | nicht ausführen | `super` mit `timeSlice * f` |
 | `ACE_Medical_PneumothoraxJob` | `OnUpdate(timeSlice)` | nicht ausführen | `f` aufsummieren, nur bei 1 `super` aufrufen (jeder zehnte Takt zählt) |
-| `ACE_Medical_VomitJob` | `OnUpdate(timeSlice)` | nicht ausführen | wie Pneumothorax |
+| `ACE_Medical_VomitJob` | `OnUpdate(timeSlice)` | nicht ausführen; danach `m_fNextVomitUpdateTime` um die Pause verschieben | wie Pneumothorax |
 | `ACE_Medical_VitalStateMachine` | `OnUpdate(timeSlice)` | nicht ausführen | nur bei verlegtem Atemweg und nicht bei Herzstillstand oder Wiederbelebung: `timeSlice * f`, sonst normal |
-| `ACE_Medical_CardiacArrestState` | `OnEnter(context)` | - | Feld "Herzstillstand beim NPC": Schalter `m_bCardiacArrestForAIEnabled` nur während des `super`-Aufrufs auf 1, danach zurück |
+| `ACE_Medical_Medication_SimulationJob`, `ACE_Medical_Dose` | `OnUpdate(timeSlice)`, `m_iAdministrationTimeMS` | nicht ausführen; beim Wecken den Zeitpunkt der Gabe um die Dauer der Pause nach hinten schieben | - |
 
 - ACE führt je Figur einen eigenen Auftrag und merkt sich die Zeit auch bei übersprungenem Takt. Nach dem Wecken gibt es deshalb keinen Nachhol-Sprung.
 - `SetActive` ist der Pausenschalter des Spiels für fortlaufende Effekte (das Tourniquet benutzt ihn). Er hält auch deren Uhren an: Eine Infusion läuft in der Pause nicht ab, und die Wartezeit der Erholung läuft nicht weiter.
@@ -236,9 +244,11 @@ Ohne Eintrag ist `f` = 1, und der ACE-Code läuft unverändert.
 - Nicht `Unregister`/`Register` benutzen: Das legt den Zustand neu an und beginnt bei "stabil".
 - Der ACE-Zustandsautomat rechnet jede Sekunde, der Pneumothorax jede Minute, und zwar für alle Betroffenen im selben Takt (gemessen).
 - Einrechnen vor der Pause: Alles steht, nur der Zustandsautomat läuft etwa 60 s normal, dann steht auch er. Der Atemweg wird so lange frei gehalten und erst am Ende verlegt, sonst sinkt die Sättigung schon. Mindestens 5 s, weil ACE ihn beim Umfallen neu würfelt.
-- Nach den Skripten laufen in der Pause weiter: die Sperrzeit nach dem Erbrechen, das Abklingen von Medikamenten und das Blut auf der Kleidung. Das Blut auf der Kleidung wird in Schritt 2 gelöst.
-- `EV_VerwundeteSystem` (`GameSystem`, nur Server): viermal je Sekunde Abstand der pausierten Figuren zu lebenden Spielerfiguren, dazu die Fristen. Liste nur aus eingetragenen Figuren.
-- Behandlung weckt: beim Anlegen eines Verbandes, Tourniquets, einer Infusion oder eines Medikaments und beim Beginn der Wiederbelebung.
+- Nach Schritt 1 laufen in der Pause noch weiter: die Sperrzeit nach dem Erbrechen, das Abklingen von Medikamenten und das Blut auf der Kleidung. Alle drei werden in Schritt 2 angehalten.
+- `EV_VerwundeteSystem` (`GameSystem`, nur Server): viermal je Sekunde Abstand der pausierten Figuren zu lebenden Spielerfiguren. Liste nur aus eingetragenen Figuren.
+- Das System muss zusätzlich in `Configs/Systems/ChimeraSystemsConfig.conf` stehen, mit der Kennung des Originals `{86E953538A28A98D}` in der `.meta`. So macht es ACE.
+- Behandlung weckt, immer vor dem `super`-Aufruf, sonst hält die Pause die neue Wirkung gleich wieder an:
+  alle Verbrauchsgegenstände über `SCR_ConsumableItemComponent.ApplyItemEffect`, Medical Kit und Heilstationen über `SCR_HealSupportStationComponent.OnExecutedServer`, Wiederbelebung über `ACE_Medical_VitalsComponent.SetIsCPRPerformed(true)`, die drei Handgriffe am Atemweg über `PerformAction`.
 
 ## 12. Game-Master-Oberfläche
 
@@ -247,9 +257,9 @@ Ohne Eintrag ist `f` = 1, und der ACE-Code läuft unverändert.
 | Eintrag "Verwundung ..." | neue Kontextaktion in `TempEdit.conf`, abgeleitet von `SCR_SelectedEntitiesContextAction`; nur bei `EEditableEntityType.CHARACTER`. In der Spielerliste liefert `SCR_EditablePlayerDelegateComponent` die Figur. |
 | Fenster | vorhandenes Eigenschaftenfenster ein zweites Mal: `SCR_AttributesManagerEditorComponent` bekommt einen Modus. Aktion meldet den Modus an den Server, dann `StartEditing(items)`. `GetVariables` filtert nach `super`: im Modus nur unsere Attribute, sonst nie. |
 | Felder | eigene Attribute mit `ReadVariable`, `WriteVariable`. Wunden über **eine** Klasse mit Zonenname, abgeleitet von `SCR_BaseDuplicatableEditorAttribute`. Vorlage und Schalter wirken über `UpdateInterlinkedVariables` auf die anderen Felder. |
-| Ausblenden | `SCR_BloodEditorAttribute`, `SCR_OverrideCharacterMedicalEditorAttribute`, `SCR_CharUnconsciousnessEditorAttribute`, `SCR_CharBleedingEditorAttribute`, `SCR_CharRegenEditorAttribute`: `ReadVariable` gibt `null`. `SCR_BleedCharacterContextAction`, `SCR_RemoveBleedCharacterContextAction`: `CanBeShown` gibt `false`. `SCR_HealEntitiesContextAction` nur bei Figuren. |
+| Ausblenden | `SCR_BloodEditorAttribute`: `ReadVariable` gibt `null`. Je nach Antwort aus 3.2 ebenso `SCR_OverrideCharacterMedicalEditorAttribute`, `SCR_CharUnconsciousnessEditorAttribute`, `SCR_CharBleedingEditorAttribute`, `SCR_CharRegenEditorAttribute`. `SCR_BleedCharacterContextAction`, `SCR_RemoveBleedCharacterContextAction`: `CanBeShown` gibt `false`. `SCR_HealEntitiesContextAction` nur bei Figuren. |
 | Zweites Panel | `SCR_TooltipManagerEditorUIComponent`: nach `SetInfo` ein zweites Widget neben dem ersten, weg in `ResetInfo`, aktualisieren in `OnMenuUpdate`. Zwei Einträge gleicher Art in der Konfiguration gehen nicht, das Spiel räumt nur einen weg. |
-| Daten fürs Panel | Am Client vorhanden: Atemweg, Pneumothorax, ACE-Zustand. Puls und Blutdruck fragt ACE schon über `ACE_Medical_NetworkComponent` ab. Übriges (SpO2, Pause, Frist, genauer Blutstand) einmal je Sekunde vom Server, nur solange die Maus darüber steht. |
+| Daten fürs Panel | Am Client vorhanden: Atemweg, Pneumothorax, ACE-Zustand. Puls und Blutdruck fragt ACE schon über `ACE_Medical_NetworkComponent` ab. Übriges (SpO2, Pause, genauer Blutstand) einmal je Sekunde vom Server, nur solange die Maus darüber steht. |
 | Rechte | Der Server prüft bei jeder Anfrage, ob der Spieler wirklich Game Master ist (Editor nicht eingeschränkt, Bearbeitungsmodus). |
 
 Damit sind Mehrfachauswahl, Gamepad und Netzwerk des Fensters schon vorhanden. `GameMasterEnhanced` überschreibt nur `ConfirmEditing` und verträgt sich damit.
@@ -259,14 +269,16 @@ Damit sind Mehrfachauswahl, Gamepad und Netzwerk des Fensters schon vorhanden. `
 - Marker: unsichtbare Entity mit den Feldern aus 3.1, arbeitet beim Missionsstart auf dem Server. Symbol nur in der Workbench.
 - Spawnen: Figur stehend setzen, umfallen lassen, Wunden etwa 1 s nach dem Liegen, nächste Figur nach 1 bis 3 s. Liegend gespawnte Figuren hängen lange (Erfahrung aus MASCAS Trainer Plus).
 - Szenario-Aktionen: abgeleitet von `SCR_ScenarioFrameworkMedicalAction`, eingesetzt in `SCR_ScenarioFrameworkActionMedical`.
-- KI: Bei Bewusstlosen schaltet das Spiel die KI selbst ab. Bei wachen Verwundeten `DeactivateAI()` und liegen lassen. Wacht jemand auf, schaltet das Spiel sie wieder ein: in `OnLifeStateChanged` abfangen.
+- KI: Bei Bewusstlosen schaltet das Spiel die KI selbst ab. Bei wachen Verwundeten `DeactivateAI()` und liegen lassen. Wacht jemand auf, schaltet das Spiel sie wieder ein (`SCR_ChimeraAIAgent.OnLifeStateChanged`): danach erneut abschalten.
+- Kameraden: Eine neue Blutung ruft in der Gruppe von selbst einen Sanitäter (`SCR_AIInfoReaction_Wounded`). Für unsere Verwundeten wird das unterbunden, sonst weckt ein NPC sie.
+- Feinde: Bewusstlose gelten dem Spiel als entwaffnet, wache Verwundete nicht. Feindliche NPC schießen also auf sie, wie auf jeden Verwundeten im Spiel.
 
 ## 14. Schritte
 
 | Schritt | Inhalt | Fertig, wenn |
 |---|---|---|
 | 1 Kern messen | Setzen, Pause, Verlangsamung nur per Skript, ohne Menü | drei NPC mit Oberschenkel schwer und Blut 75 %: normal tot nach rund 1:20 min, x10 nach rund 13 min, pausiert nach 15 min unverändert und danach wie normal |
-| 2 Fälle | alle Vorlagen, nicht zu retten, Tote, KI und Haltung, wach halten, Wecken durch Abstand und Behandlung | jede Zeile aus Abschnitt 7 einmal gemessen, Tabelle berichtigt |
+| 2 Fälle | alle Vorlagen, Tote, KI und Haltung, Wecken durch Abstand und Behandlung, Pause vollständig (Medikamente, Erbrechen, Kleidung), Felder zum Herzstillstand wieder ausbauen | jede Zeile aus Abschnitt 7 einmal gemessen, Tabelle berichtigt |
 | 3 Oberfläche | Fenster, Ausblenden, Panel | jede Einstellung aus 3.1 wirkt an NPC und Spieler, alte Einträge weg |
 | 4 Mission | Marker, Szenario-Aktionen, Beispielwelt mit 25 Verletzten | Welt läuft ohne Game Master, Eingriff geht |
 | 5 Mehrspieler | zwei Spieler, später Beitretende, Dedicated Server, eure ganze Mod-Liste | braucht den Nutzer |
@@ -285,12 +297,13 @@ Hochgeladen wird nur mit dem Ja des Nutzers.
 - Halber Gehirnschaden: geklärt, Faktor 0,5 der Gehirnzone für Hypoxie (im Spiel ausgelesen). In Skripten und Prefabs von ACE steht er nicht, ein Update kann ihn ändern.
 - SpO2-Schwellen der Missionen (Abschnitt 6): Der Nutzer hat außer `ace_einstellungen.txt` keine weiteren Einstellungen (31.12.2026). Es ist also davon auszugehen, dass sie fehlen. Dann gelten sie als 0: Eine Figur mit verlegtem Atemweg blieb auch unter 65 % "stabil" (gemessen).
 - `Math.Pow(x, 2/3)` in ACE (Durchblutung bei Pneumothorax): `2/3` wird als Kommazahl gerechnet (Probe: `Pow(0.5, 2/3)` = 0,63). Die Rechnung hatte das richtig.
-- Defibrillator-Mod (`m_ACE_Medical_Defibrillation`): auf diesem Rechner nicht installiert, nicht gelesen. Betrifft Spieler und NPC mit "Herzstillstand statt Tod".
+- Defibrillator-Mod (`m_ACE_Medical_Defibrillation`): auf diesem Rechner nicht installiert, nicht gelesen. Betrifft Spieler, NPC nur in Missionen mit Herzstillstand für KI.
 - Zusammenspiel mit NIRE Advanced GM (greift in `HijackDamageHandling` ein, das brauchen wir nur im Ausweg) und Advanced Medical Interface.
 - Speichern und Laden einer Game-Master-Sitzung.
 - ACE als Abhängigkeit in der Workbench: geladen und geprüft am 31.12.2026 (ACE Dev, `mod/` und `mod-test/` stehen im Log unter "Loaded addons"). Von selbst sucht sie nicht im Ordner der installierten Mods, `ev wb start` gibt ihn deshalb mit `-addonsDir` an (V01).
 - Das getrennte Test-Addon (`mod-test/`) lädt die Mod als Abhängigkeit, geprüft am 31.12.2026.
-- Nach jedem ACE-Update die sieben Klassen aus Abschnitt 11 ansehen.
+- Dauer eines Verbandes, der Nadel und des Brustpflasters: Die 8 s je Handgriff in Abschnitt 7 sind angenommen. In der Handprobe von Schritt 2 stoppen.
+- Nach jedem ACE-Update die Klassen aus Abschnitt 11 ansehen.
 
 ## 16. Vorbilder
 

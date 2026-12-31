@@ -33,6 +33,7 @@ Reihenfolge der Mittel: **Gegenprobe oder Sperre im Werkzeug** (am besten) > **C
 | V04 | "Unknown operator '%'", danach Fehler in fremden Dateien ("Can't find class Tuple2") | `%` in einem Ausdruck, der mit Kommazahlen weiterrechnet. Die Meldungen in Spieldateien sind nur Folgen | Rest vorher einer `int`-Variablen zuweisen; nur die erste Fehlerzeile in `EV/` beheben und neu übersetzen |
 | V05 | Figur blutet langsamer als gerechnet | Rate je Zone = `m_fBleedingRateScale` x **`MaxHealth` der Zone**; der Höchstwert steht im Prefab der Zone, nicht im Skript | bei jeder Rate auch die Prefabs von Spiel und ACE lesen; Kontrollfigur ohne unsere Mod in jedem Lauf |
 | V03 | `ev`-Befehl endet stumm mit Code 13 | zwei Module laden sich gegenseitig, während `ev.mjs` auf eines wartet | Gemeinsames in ein eigenes Modul; `befehle.test.mjs` ruft jeden Befehl wirklich auf |
+| V06 | Ein Fall stirbt früher als 45 s nach der Pause, oder ein Feld legt fest, wie es ausgeht | Vorlage nur nach Schwere gewählt, ohne die Zeit zu rechnen; Wunsch "stirbt sicher" als Schalter statt als Wunden geplant | `ev test` rechnet jede Vorlage und meldet unter 45 s; neue Felder an der Prüffrage messen (Mod-Plan, Abschnitt 2, Punkt 6) |
 | F12 | Zustand gilt nur auf einem Rechner | `RplComponent` oder `RplProp` fehlt | Server setzt, Clients lesen; Agent `skript-pruefer` |
 
 ## C. Veröffentlichen

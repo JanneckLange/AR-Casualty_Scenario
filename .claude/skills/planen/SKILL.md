@@ -9,7 +9,7 @@ Der Mod-Plan sagt, was entsteht. Hier wird daraus ein Bauplan für **einen** Sch
 
 1. **Stand:** `node werkzeug/ev.mjs stand`, dann `schritte/<nr>_<name>/stand.md` und die dort genannten Abschnitte von `plan/mod-plan.md` lesen. Ist der Schritt davor nicht fertig, das sagen und fragen.
 2. **Nachschlagen:** Jede Klasse, Methode und jedes Feld, das der Schritt anfasst, mit dem Agenten `ace-leser` in den Skripten belegen: Datei und Zeile, genaue Signatur, wer ruft auf, Server oder Client.
-   Mehrere unabhängige Fragen gleichzeitig an mehrere Agenten. Meldet `ev stand` eine geänderte ACE-Version, zuerst die sieben Klassen aus Abschnitt 11 neu ansehen.
+   Mehrere unabhängige Fragen gleichzeitig an mehrere Agenten. Meldet `ev stand` eine geänderte ACE-Version, zuerst die Klassen aus Abschnitt 11 neu ansehen.
 3. **Widersprüche** zwischen Mod-Plan und Skript: Der Mod-Plan wird berichtigt, bevor weitergeplant wird. Ändert sich dadurch, was die Mod kann, den Nutzer fragen.
 4. **`plan.md` schreiben:**
    - *Ziel* in zwei Sätzen und "Fertig, wenn" aus `stand.md`.

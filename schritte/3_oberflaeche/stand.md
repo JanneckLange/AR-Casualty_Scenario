@@ -11,7 +11,9 @@ Nächster Schritt: wartet auf Schritt 2
 
 ## Hinweise
 
-- Den Nutzer beim Planen fragen: Abschnitt 3.1 des Mod-Plans bietet unter "Weitere" die vorhandenen Regler für Blutungstempo und Erholung an, Abschnitt 5 verwirft den Regler Blutungstempo, und nach Abschnitt 6 ist das Tempo nur über die Verlangsamung änderbar. Was gilt?
+- Entschieden (Nutzer 31.12.2026, "Keine weiteren Medizinischen attribute"): Die Mod bietet keine Regler für Blutungstempo, Erholung und Bewusstlosigkeit an.
+- Den Nutzer beim Planen fragen: Sollen diese Regler und "eigene Medizinwerte" des Spiels sichtbar bleiben oder ausgeblendet werden (Mod-Plan, 3.2)?
+- Fällt eine eigene Zusammenstellung unter 45 s, zeigt das Fenster einen Hinweis (Mod-Plan, Abschnitt 7).
 - Texte zweisprachig (deutsch, englisch) über eine Sprachtabelle.
 
 ## Verlauf

@@ -28,8 +28,10 @@ Fünf Schritte (Mod-Plan, Abschnitt 14), einer nach dem anderen. Jeder läuft du
 ## Dauerhafte Vorgaben des Nutzers
 
 - **ACE Dev ist Pflicht und rechnet alles** ("wir nutzen dev", 31.12.2026). Die Mod setzt vorhandene Werte, sie erfindet keine Verletzungen und keine Formeln.
+- **Nur Verletzungen und die Pause** (31.12.2026): Die Mod legt nie fest, wie es ausgeht. Kein Feld wie "soll sterben", "wach halten" oder "Herzstillstand statt Tod". Prüffrage und Liste: Mod-Plan, Abschnitt 2, Punkt 6.
+- Ohne Behandlung stirbt niemand früher als 45 s nach dem Ende der Pause. Tote sind erlaubt, die Verteilung der Fälle und Toten ist einstellbar.
 - Für Spieler ändert sich nichts: keine Anzeige, keine Behandlung, keine Bedienung.
-- Einstellungen der Mission bleiben unberührt. Überschrieben wird nur an der einzelnen Figur und nur, was Abschnitt 6 des Mod-Plans erlaubt.
+- Einstellungen der Mission bleiben unberührt. An der einzelnen Figur ändert die Mod nur das Tempo (Pause, Verlangsamung).
 - Alles geht auch per Skript, eine vorbereitete Mission läuft ohne Game Master.
 - Verlangsamung: Standard aus; ist sie an, gilt Faktor 10.
 - Fremde Mods sind nur Vorbild, ihr Code wird nicht übernommen.
@@ -75,5 +77,5 @@ Spiel und Tools: `D:\SteamLibrary\steamapps\common\`. Installierte Mods: `Docume
 
 ## Stand (31.12.2026)
 
-- **Schritt 1 (`schritte/1_kern/`) ist fertig:** gebaut, gemessen (`messung.md`), Stopp 2 freigegeben, dokumentiert (`docs/skript.md`, `docs/grenzen.md`). Als Nächstes Schritt 2 planen, wenn der Nutzer es sagt.
+- **Schritt 1 (`schritte/1_kern/`) ist fertig:** gebaut, gemessen (`messung.md`), Stopp 2 freigegeben, dokumentiert (`docs/skript.md`, `docs/grenzen.md`). Schritt 2 (`schritte/2_faelle/plan.md`) wartet auf Stopp 1.
 - `ev wb start` ist erprobt und lädt ACE Dev, `mod/` und `mod-test/`. Nicht geprüft: `ev packen` und `ev release hochladen` gegen die echte Workbench.

@@ -12,7 +12,7 @@ Hier zählt eines: **Jede Zahl ist gemessen, und was nicht geprüft ist, steht a
 2. **Einstellungen:** Die Testwelt lädt die Werte aus `plan/ace_einstellungen.txt`. Zu Beginn im Log ausgeben und vergleichen, sonst misst man ACE-Standard. Geladen werden sie über den Missionskopf `mod-test/Missions/EV_Messwelt.conf`, `EV_TestEinstellungen.c` liest sie im Spiel zurück: Im Log muss `EINSTELLUNGEN geprueft=71 falsch=0` stehen.
 3. **Messen:** Der Messhelfer schreibt Zeilen mit `EV_MESS`, Spielzeit, Figur, Blut, Puls, Blutdruck, SpO2, Zustand. Lesen mit `ev log --suche=EV_MESS`. Lange Läufe als Hintergrundaufgabe. Zeiten nie kürzen,
    indem Werte hochgerechnet werden: Wer 15 Minuten Pause prüfen soll, misst 15 Minuten.
-4. **Zufall** (Pneumothorax, Fristen): mehrere Figuren je Fall, Mittelwert und Spanne angeben.
+4. **Zufall** (Pneumothorax): mehrere Figuren je Fall, Mittelwert und Spanne angeben.
 5. **`messung.md`:** Datum, ACE-Version, Commit, Tabelle Fall / erwartet / gemessen / Abweichung / Urteil, dazu "nicht geprüft". Rohzeilen nach `.wz/`.
 6. **Abweichung größer als erlaubt:** zuerst die Ursache finden (Kontrollfigur ansehen), dann den Mod-Plan ändern, dann den Code. Danach die betroffenen Fälle neu messen. Nie die erlaubte Abweichung nachträglich vergrößern.
 7. `ev log`: keine neuen Fehlerzeilen. Eigene Workbench beenden.
