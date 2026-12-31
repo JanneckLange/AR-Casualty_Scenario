@@ -183,7 +183,7 @@ Jeder nötige Fehlerlauf kommt dazu. **Start und Ende macht der Nutzer:** Welt `
 | Annahme | Wirklich |
 |---|---|
 | jede Zone blutet mit 32,5 | die Rate hängt am Höchstwert der Zone: Oberschenkel 22,75, Unterarm 16,25 (Mod-Plan, Abschnitt 10) |
-| Gehirnschaden 0,333 je Sekunde | es wirkt genau die Hälfte, Ursache offen |
+| Gehirnschaden 0,333 je Sekunde | es wirkt genau die Hälfte: Die Gehirnzone nimmt Hypoxie nur mit Faktor 0,5 an (im Messlauf ausgelesen) |
 | Atemweg bei Faktor 1/10: nur die Sättigung ist gebremst | der ganze Takt ist gebremst, also genau zehnmal so lange |
 
 Die erwarteten Werte in Abschnitt 5 sind danach neu gerechnet (`.wz/schritt1_erwartung3.mjs`, `4.mjs`).

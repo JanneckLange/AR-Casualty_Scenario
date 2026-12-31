@@ -95,7 +95,7 @@ Verworfen: der vorhandene Regler "Blutungstempo". Er wirkt nur auf Blut, ersetzt
 | `m_bCardiacArrestForAIEnabled` | 0 | NPC stirbt sofort beim Herzstillstand, keine Wiederbelebung möglich | ja, Feld "Herzstillstand beim NPC" |
 | `m_fBleedingRateScale` | 1,15 | 15 % schnellere Blutung | ja, über die Verlangsamung |
 | Pneumothorax je Minute | 70 %, Schritt 22 %, Ende bei 85 % | schneller als ACE-Standard | ja, über die Verlangsamung |
-| Gehirnschaden bei Herzstillstand | 0,333 je Sekunde nach 10 s | im Spiel wirkt genau die Hälfte (gemessen 31.12.2026): tot rund 10 min nach dem Herzstillstand | ja, über die Verlangsamung |
+| Gehirnschaden bei Herzstillstand | 0,333 je Sekunde nach 10 s | im Spiel wirkt die Hälfte, weil die Gehirnzone Hypoxie nur mit Faktor 0,5 annimmt (gemessen 31.12.2026): tot nach 10:11 min | ja, über die Verlangsamung |
 | `m_fBloodRegenScale` | 0 | Blut kommt nur per Infusion zurück | nein |
 | `m_bInstantUnconOnMassiveBleeding` | 1 | Hals und Leiste: sofort bewusstlos | nein |
 | `m_bSecondChanceForAIEnabled` | 0 | zerstörte Zone an Kopf, Brust oder Bauch tötet den NPC | nein, Wunden lassen mindestens 10 % der Zone stehen |
@@ -234,7 +234,7 @@ Ohne Eintrag ist `f` = 1, und der ACE-Code läuft unverändert.
 - `SetActive` ist der Pausenschalter des Spiels für fortlaufende Effekte (das Tourniquet benutzt ihn). Er hält auch deren Uhren an: Eine Infusion läuft in der Pause nicht ab, und die Wartezeit der Erholung läuft nicht weiter.
   Ausweg, falls er nicht wirkt wie beschrieben: den Schaden in `HijackDamageHandling` verwerfen. Dann laufen diese Uhren weiter.
 - Nicht `Unregister`/`Register` benutzen: Das legt den Zustand neu an und beginnt bei "stabil".
-- Der ACE-Zustandsautomat rechnet jede Sekunde, der Pneumothorax jede Minute.
+- Der ACE-Zustandsautomat rechnet jede Sekunde, der Pneumothorax jede Minute, und zwar für alle Betroffenen im selben Takt (gemessen).
 - Einrechnen vor der Pause: Alles steht, nur der Zustandsautomat läuft etwa 60 s normal, dann steht auch er. Der Atemweg wird so lange frei gehalten und erst am Ende verlegt, sonst sinkt die Sättigung schon. Mindestens 5 s, weil ACE ihn beim Umfallen neu würfelt.
 - Nach den Skripten laufen in der Pause weiter: die Sperrzeit nach dem Erbrechen, das Abklingen von Medikamenten und das Blut auf der Kleidung. Das Blut auf der Kleidung wird in Schritt 2 gelöst.
 - `EV_VerwundeteSystem` (`GameSystem`, nur Server): viermal je Sekunde Abstand der pausierten Figuren zu lebenden Spielerfiguren, dazu die Fristen. Liste nur aus eingetragenen Figuren.
@@ -276,13 +276,13 @@ Hochgeladen wird nur mit dem Ja des Nutzers.
 
 ## 15. Noch nicht geprüft
 
-- Ob Pause und Verlangsamung im laufenden Spiel so wirken wie gelesen, und ob die Effekte auch auf Clients rechnen.
+- Ob die Effekte auch auf Clients rechnen. In der Workbench wirken Pause und Verlangsamung wie gelesen (`schritte/1_kern/messung.md`).
 - Wache Verwundete: ob sie ruhig liegen bleiben und Kameraden sie nicht von selbst verbinden.
 - Blut auf der Kleidung: nimmt in der Pause nach dem Skript weiter zu (Abschnitt 11). Offen ist, was später Beitretende sehen.
-- Erholung der Resilienz: steht in der Pause (Probe, 2 min). Nach dem Wecken wacht ein nur Bewusstloser nach rund 2:15 min auf.
-- `SetActive(false)` hält alle Effekte an, auch in der Pause neu hinzugekommene Wunden und Infusionen (Probe, 2 min Pause). Der Messlauf mit 15 min steht aus.
-- Woher die Hälfte beim Gehirnschaden kommt. In den Skripten steht kein solcher Faktor, der Messlauf gibt die Multiplikatoren der Zone aus.
-- SpO2-Schwellen der Missionen (Abschnitt 6): Der Nutzer hat außer `ace_einstellungen.txt` keine weiteren Einstellungen (31.12.2026). Es ist also davon auszugehen, dass sie fehlen. Was dann gilt, misst Schritt 1.
+- Erholung der Resilienz: steht in der Pause (gemessen, 15 min). Nach dem Wecken wacht ein nur Bewusstloser nach rund 2:15 min auf.
+- `SetActive(false)` hält alle Effekte an, auch in der Pause neu hinzugekommene Wunden und Infusionen (gemessen, 15 min Pause).
+- Halber Gehirnschaden: geklärt, Faktor 0,5 der Gehirnzone für Hypoxie (im Spiel ausgelesen). In Skripten und Prefabs von ACE steht er nicht, ein Update kann ihn ändern.
+- SpO2-Schwellen der Missionen (Abschnitt 6): Der Nutzer hat außer `ace_einstellungen.txt` keine weiteren Einstellungen (31.12.2026). Es ist also davon auszugehen, dass sie fehlen. Dann gelten sie als 0: Eine Figur mit verlegtem Atemweg blieb auch unter 65 % "stabil" (gemessen).
 - `Math.Pow(x, 2/3)` in ACE (Durchblutung bei Pneumothorax): `2/3` wird als Kommazahl gerechnet (Probe: `Pow(0.5, 2/3)` = 0,63). Die Rechnung hatte das richtig.
 - Defibrillator-Mod (`m_ACE_Medical_Defibrillation`): auf diesem Rechner nicht installiert, nicht gelesen. Betrifft Spieler und NPC mit "Herzstillstand statt Tod".
 - Zusammenspiel mit NIRE Advanced GM (greift in `HijackDamageHandling` ein, das brauchen wir nur im Ausweg) und Advanced Medical Interface.

@@ -8,3 +8,5 @@ mod-test/Scripts/WorkbenchGame/EnfusionMCP/
 resourceDatabase.rdb
 site/
 .cache/
+# Prüfungen fremder Dokumente, nur lokal
+pruefung/

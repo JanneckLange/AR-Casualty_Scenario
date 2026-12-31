@@ -6,7 +6,7 @@ const SVR=12.443/(80*95), R=8.3144626, T=310.15, HEM=0.0098, clamp=(x,a,b)=>Math
 /** Blutpunkte je Sekunde bei zerstörter Zone, ohne den Faktor des Servers: 0,325 x MaxHealth der Zone (Hals 5 x, Leistenschlagader 8 x), aus den Prefabs von Spiel und ACE */
 export const ZONE={Kopf:9.75,Hals:125,Brust:32.5,Bauch:32.5,Huefte:32.5,Oberarm:22.75,Unterarm:16.25,Hand:9.75,Oberschenkel:22.75,Unterschenkel:16.25,Fuss:9.75,Leiste:200};
 export const blutung=(zone,zustand)=>{ if(!ZONE[zone]) throw new Error('unbekannte Zone '+zone); return ZONE[zone]*(1-zustand) };
-/** Gehirnpunkte je Sekunde: eingestellt sind 0,333, im Spiel wirkt genau die Hälfte (gemessen, Ursache offen) */
+/** Gehirnpunkte je Sekunde: eingestellt sind 0,333, die Gehirnzone nimmt Hypoxie nur mit Faktor 0,5 an (gemessen und ausgelesen, schritte/1_kern/messung.md) */
 export const HIRN=.1665;
 export function lauf({schritt=.22,maxp=.85,taktN=60/.7,npc=true,sk=1.15,blut=1,rate=0,ptx=0,span=false,frei=true,schmerz=0,tempo=1,bt=null,hirn0=100,innen=0,max=7200,exp=2/3,ptxZufall=false,start=null,infusion=null,bis='tod',spo2=[65,75,85],folge=null}={}){
   let v={hr:80,co:7600,map:12.443,spo2:97.149,palv:13.3}, h=blut, st='STABIL', hirn=hirn0, arrestSeit=0, ev={}, ptxT=0;
