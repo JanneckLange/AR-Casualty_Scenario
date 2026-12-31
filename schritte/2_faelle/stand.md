@@ -17,7 +17,7 @@ Nächster Schritt: Freigabe Stopp 1 (`plan.md`)
 - Ein zweites `Setze` setzt Pause und Tempo auf die Werte des neuen Falls, auch wenn dort nichts angegeben ist (`docs/skript.md`).
 - Heilt der Game Master eine Figur (`FullHeal`), muss unser Eintrag weg: sonst steht ihre Zeit weiter, oder das Einrechnen verlegt den Atemweg wieder. Neuer Eingriff, also in den Plan.
 - Blut auf der Kleidung wird in der Pause immer mehr: `SCR_BloodOnClothesSystem` fragt nicht, ob die Blutung angehalten ist (im Skript gelesen, nicht gemessen).
-- Doku in Phase 4: In `docs/skript.md` entfallen die Felder und der Abschnitt zum Herzstillstand, in `docs/grenzen.md` und `CHANGELOG.md` die Zeilen dazu. Hitzones ist keine Abhängigkeit mehr (`README.md`, `docs/index.md`, `workshop/TEXTE.md`).
+- Doku in Phase 4: In `docs/skript.md` entfallen die Felder und der Abschnitt zum Herzstillstand, dafür ein Verweis auf den Abschnitt "Cardiac arrest for AI" der README, in `docs/grenzen.md` und `CHANGELOG.md` die Zeilen dazu. Hitzones ist keine Abhängigkeit mehr (`README.md`, `docs/index.md`, `workshop/TEXTE.md`).
 - In der Pause laufen auch die Sperrzeit nach dem Erbrechen und das Abklingen von Medikamenten weiter (gelesen, nicht gemessen).
 
 ## Verlauf
@@ -25,3 +25,4 @@ Nächster Schritt: Freigabe Stopp 1 (`plan.md`)
 - 31.12.2026: angelegt, nichts gebaut.
 - 31.12.2026: `plan.md` geschrieben, alle Klassen in den Skripten belegt. Mod-Plan dabei berichtigt: "nicht zu retten", Leiste, Wecken durch Behandlung, Zeiten beim Pneumothorax. Rechenmodell um den Wurf je Minute ergänzt (`werkzeug/modell/zufall.mjs`).
 - 31.12.2026: Stopp 1 nicht freigegeben, der Nutzer hat neue Vorgaben gemacht: nur Verletzungen und die Pause, mindestens 45 s bis zum Tod, Tote erlaubt, Verteilung einstellbar (Mod-Plan, Abschnitt 2, Punkte 6 bis 9). `plan.md` danach neu geschrieben.
+- 31.12.2026: Nutzer: "Plan bleibt. Ändern der einstellung kommt in die Readme, mit info über effekt". Gemessen wird also weiter mit `m_bCardiacArrestForAIEnabled` 0, der Hinweis steht in `README.md`. Stopp 1 ist damit noch nicht freigegeben.
