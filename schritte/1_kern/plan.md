@@ -1,12 +1,12 @@
 # Plan Schritt 1: Kern messen
 
-Stand 31.12.2026. Gebaut und übersetzt, Abweichungen in Abschnitt 9. Alle Signaturen stehen so in den Skripten von ACE Dev 1.5.44 (Core 1.5.45) und des Spiels, gemessen ist davon nichts.
+Stand 31.12.2026. Gebaut, Probe gelaufen, erwartete Werte danach berichtigt (Abschnitt 10), Abweichungen in Abschnitt 9. Alle Signaturen stehen so in den Skripten von ACE Dev 1.5.44 (Core 1.5.45) und des Spiels, gemessen ist davon nichts.
 
 ## 1. Ziel
 
 Per Skript bekommt ein NPC eine Verletzung, und seine ACE-Zeit steht, läuft mit Faktor 1/10 oder normal. Der Schritt zeigt, ob Pause und Verlangsamung im Spiel so wirken wie gerechnet, bevor Menüs und Vorlagen darauf aufbauen.
 
-**Fertig, wenn:** drei NPC mit Oberschenkel schwer und Blut 75 %: normal tot nach rund 1 min, x10 nach rund 9 bis 10 min, pausiert nach 15 min unverändert und danach wie normal.
+**Fertig, wenn:** drei NPC mit Oberschenkel schwer und Blut 75 %: normal tot nach rund 1:20 min, x10 nach rund 13 min, pausiert nach 15 min unverändert und danach wie normal.
 
 **Nicht in diesem Schritt:** Menü, Vorlagen, Wecken durch Abstand oder Behandlung, wach halten, "nicht zu retten", Tote (alles Schritt 2 und 3).
 
@@ -73,21 +73,21 @@ Ein Lauf mit 32 Figuren im Abstand von 5 m, KI aus. Spielzeit statt Uhrzeit. `T`
 
 | Figur | Aufbau | Erwartet | Erlaubt |
 |---|---|---|---|
-| K1 Kontrolle | Oberschenkel links schwer (0,3), Blut 75 %, nur Aufrufe von Spiel und ACE, nichts von uns | tot bei 0:58 | ± 5 s |
-| N1 | derselbe Fall mit `Setze`, Faktor 1 | tot bei 0:58 | ± 5 s, zu K1 ± 3 s |
-| V1 | derselbe Fall, Faktor 1/10 | Blut 59,3 % bei 3:00, 48,8 % bei 5:00, 38,4 % bei 7:00; tot bei 9:20 | ± 1,5 Punkte; ± 30 s |
-| P1 | derselbe Fall, 15:00 Pause, dann geweckt | in der Pause Blut 75,0 %, Puls 80, Blutdruck 9,33 kPa ohne Änderung; tot 0:58 nach dem Wecken | Pause: Blut ± 0,1 Punkte, Rest gleich; ± 5 s |
+| K1 Kontrolle | Oberschenkel links schwer (0,3), Blut 75 %, nur Aufrufe von Spiel und ACE, nichts von uns | tot bei 1:22 | ± 5 s |
+| N1 | derselbe Fall mit `Setze`, Faktor 1 | tot bei 1:22 | ± 5 s, zu K1 ± 3 s |
+| V1 | derselbe Fall, Faktor 1/10 | Blut 64,0 % bei 3:00, 56,7 % bei 5:00, 49,4 % bei 7:00; tot bei 13:19 | ± 1,5 Punkte; ± 30 s |
+| P1 | derselbe Fall, 15:00 Pause, dann geweckt | in der Pause Blut 75,0 %, Puls 80, Blutdruck 9,33 kPa ohne Änderung; tot 1:22 nach dem Wecken | Pause: Blut ± 0,1 Punkte, Rest gleich; ± 5 s |
 
 ### Pause hält wirklich alles an (je 15:00, danach geweckt)
 
 | Figur | Aufbau | Erwartet |
 |---|---|---|
-| P2 | wie P1, bei 5:00 neue Wunde Unterarm mittel | Blut bleibt stehen; nach dem Wecken tot bei 0:38 (± 5 s) |
+| P2 | wie P1, bei 5:00 neue Wunde Unterarm mittel | Blut bleibt stehen; nach dem Wecken tot nach 0:59 (± 5 s) |
 | P3 | Blut 35 %, keine Wunde | bewusstlos, Puls 177, 9,65 kPa, Atemfrequenz über 0, unverändert |
 | P4a bis c | nur bewusstlos, Atemweg frei | Resilienz bleibt 0, Atemweg frei und Atemfrequenz über 0, niemand wacht auf oder erbricht. Ohne Pause würden drei Figuren in 15 min fast sicher (99,9 %) erbrechen |
 | P5 | Pneumothorax 22 % | bleibt 22 % |
 | P6 | Atemweg verlegt | SpO2 bleibt 97,1 % |
-| P7 | Herzstillstand statt Tod | Gehirn bleibt 100 %; nach dem Wecken 10 s Vorlauf, dann 0,333 Punkte je Sekunde |
+| P7 | Herzstillstand statt Tod | Gehirn bleibt 100 %; nach dem Wecken 10 s Vorlauf, dann 0,1665 Punkte je Sekunde |
 | P8 | Blut 60 %, Kochsalz (10 Punkte je Sekunde, 60 s) | Blut bleibt 60 %; nach dem Wecken in 60 s auf 80 %, nichts geht verloren (± 1) |
 
 ### Zweites Setzen, ohne zu heilen (nach dem Gegenlesen ergänzt)
@@ -103,9 +103,9 @@ Ein Lauf mit 32 Figuren im Abstand von 5 m, KI aus. Spielzeit statt Uhrzeit. `T`
 | Figur | Aufbau | Erwartet |
 |---|---|---|
 | V2a bis e | Pneumothorax 22 %, Faktor 1/10 | erster Schritt nicht vor 9:00, höchstens einer bis 18:00 |
-| V3 | Atemweg verlegt, Faktor 1/10; bei 12:00 frei gemacht | SpO2 80,8 % bei 5:00, 75,2 % bei 10:00 (± 1,5); danach normal schnell: 88,6 % nach 30 s, 94,5 % nach 60 s (± 2) |
-| V4 | Herzstillstand statt Tod, Faktor 1/10 | Gehirn 83,3 % bei 10:00, 73,4 % bei 15:00 (± 1) |
-| V5 | wie V1, bei 3:00 Kochsalz wie P8 | Blut steigt in 60 s von 59,3 auf rund 74 %: Behandlung läuft normal schnell (± 2) |
+| V3 | Atemweg verlegt, Faktor 1/10; bei 12:00 frei gemacht | SpO2 95,2 % bei 5:00, 89,4 % bei 10:00 (± 1,5); danach normal schnell: 91,6 % nach 30 s, 95,2 % nach 60 s (± 2) |
+| V4 | Herzstillstand statt Tod, Faktor 1/10 | Gehirn 91,7 % bei 10:00, 86,7 % bei 15:00 (± 1) |
+| V5 | wie V1, bei 3:00 Kochsalz wie P8 | Blut steigt in 60 s von 64,0 auf rund 80 %: Behandlung läuft normal schnell (± 2) |
 
 ### Vergleich ohne Pause
 
@@ -114,13 +114,13 @@ Ein Lauf mit 32 Figuren im Abstand von 5 m, KI aus. Spielzeit statt Uhrzeit. `T`
 | K2 | Blut 35 %, keine Wunde, der Messlauf hält den Atemweg frei | bewusstlos, Puls 177, 9,65 kPa, lebt weiter |
 | K3 | nur bewusstlos, der Messlauf hält den Atemweg frei (sonst erholt ACE niemanden) | Resilienz steigt. Kein Sollwert, die Zeit bis zum Aufwachen wird notiert |
 | K4a bis c | Pneumothorax 22 % | tot im Mittel nach rund 3:50, gewürfelt: 2:00 bis 10:00 |
-| K5 | Atemweg verlegt | SpO2 89,4 % bei 1:00, 73,5 % bei 3:00, 68,6 % bei 5:00 (± 1,5). Fehlt die Schwelle wirklich, bleibt er "stabil" und lebt; gilt sie, wird er unter 75 % kritisch und bewusstlos. ACE würfelt den Atemweg dann neu: verlegt bleibt er in höchstens 30 %, dann tot kurz nach 6:00, sonst erholt er sich |
+| K5 | Atemweg verlegt | SpO2 89,4 % bei 1:00, 73,5 % bei 3:00, 68,6 % bei 5:00 (± 1,5). Die Schwellen fehlen und gelten als 0: Er bleibt "stabil" und lebt |
 | K6 | Herzstillstand ohne Feld | sofort tot (höchstens 2 s) |
-| N2 | Herzstillstand statt Tod, Faktor 1 | lebt, Gehirn sinkt ab 0:10, tot bei 5:11 (± 5 s) |
+| N2 | Herzstillstand statt Tod, Faktor 1 | lebt, Gehirn sinkt ab 0:10, tot bei 10:11 (± 5 s) |
 
-Dazu eine Zeile Sprachprobe: `Math.Pow(0.5, 2/3)` ergibt 1,0, wenn `2/3` eine Ganzzahl ist, sonst 0,63.
+Dazu eine Zeile Sprachprobe: `Math.Pow(0.5, 2/3)` ergibt 0,63, `2/3` ist also eine Kommazahl.
 
-**Bewusst nicht gemessen:** V4 und V2 bis zum Tod (52 und rund 40 min). Das steht in `messung.md` als "nicht geprüft".
+**Bewusst nicht gemessen:** V4 und V2 bis zum Tod (über 1 h 40 und rund 40 min). Das steht in `messung.md` als "nicht geprüft".
 
 ## 6. Reihenfolge beim Bauen
 
@@ -165,3 +165,25 @@ Jeder nötige Fehlerlauf kommt dazu. **Start und Ende macht der Nutzer:** Welt `
 | Figuren S1 bis S3 dazu | messen genau diese Stellen |
 
 **Nicht gebaut, weil nicht freigegeben:** Heilt der Game Master eine Figur mit der Aktion des Spiels, bleibt unser Eintrag stehen (Pause, Faktor, gemerkter Atemweg). Das braucht einen Eingriff in `FullHeal` und steht bei Schritt 2.
+
+## 10. Probe vom 31.12.2026 und was sie geändert hat
+
+32 Figuren, Pause 2 min, Log `logs_2026-12-31_21-40-37`. Zählt nicht als Messung.
+
+| Was | Ergebnis |
+|---|---|
+| Einstellungen und Systeme | 71 von 71 Werten stimmen, alle vier ACE-Systeme laufen, Blutungsfaktor 1,15 |
+| Pause | bei allen 13 Figuren bleibt jeder Wert exakt gleich, auch mit neuer Wunde und Infusion |
+| Nach dem Wecken | P1 tot nach 82,2 s, Kontrolle K1 ohne unseren Code nach 82,6 s, N1 nach 82,8 s |
+| Verlangsamung | Blut, Atemweg und Gehirn laufen genau zehnmal langsamer, Infusion und Erholung normal schnell |
+| S1 bis S3 | wie erwartet |
+
+**Falsch waren nur Werte der Rechnung**, auch bei den Figuren ohne unseren Code:
+
+| Annahme | Wirklich |
+|---|---|
+| jede Zone blutet mit 32,5 | die Rate hängt am Höchstwert der Zone: Oberschenkel 22,75, Unterarm 16,25 (Mod-Plan, Abschnitt 10) |
+| Gehirnschaden 0,333 je Sekunde | es wirkt genau die Hälfte, Ursache offen |
+| Atemweg bei Faktor 1/10: nur die Sättigung ist gebremst | der ganze Takt ist gebremst, also genau zehnmal so lange |
+
+Die erwarteten Werte in Abschnitt 5 sind danach neu gerechnet (`.wz/schritt1_erwartung3.mjs`, `4.mjs`).

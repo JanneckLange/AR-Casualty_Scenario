@@ -31,6 +31,7 @@ Reihenfolge der Mittel: **Gegenprobe oder Sperre im Werkzeug** (am besten) > **C
 | F14 | Skript übersetzt nicht | Enforce kennt keinen Operator `?:` | `if/else`; Regel `enforce-skript` |
 | F15 | Alles steht, Freigabe-Dialog offen | `System.MakeScreenshot` | nicht benutzen; Dialog beantwortet nur der Nutzer |
 | V04 | "Unknown operator '%'", danach Fehler in fremden Dateien ("Can't find class Tuple2") | `%` in einem Ausdruck, der mit Kommazahlen weiterrechnet. Die Meldungen in Spieldateien sind nur Folgen | Rest vorher einer `int`-Variablen zuweisen; nur die erste Fehlerzeile in `EV/` beheben und neu übersetzen |
+| V05 | Figur blutet langsamer als gerechnet | Rate je Zone = `m_fBleedingRateScale` x **`MaxHealth` der Zone**; der Höchstwert steht im Prefab der Zone, nicht im Skript | bei jeder Rate auch die Prefabs von Spiel und ACE lesen; Kontrollfigur ohne unsere Mod in jedem Lauf |
 | V03 | `ev`-Befehl endet stumm mit Code 13 | zwei Module laden sich gegenseitig, während `ev.mjs` auf eines wartet | Gemeinsames in ein eigenes Modul; `befehle.test.mjs` ruft jeden Befehl wirklich auf |
 | F12 | Zustand gilt nur auf einem Rechner | `RplComponent` oder `RplProp` fehlt | Server setzt, Clients lesen; Agent `skript-pruefer` |
 

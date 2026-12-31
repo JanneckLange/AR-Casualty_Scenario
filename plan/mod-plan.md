@@ -1,8 +1,8 @@
 # Mod-Plan: Casualty Scenario, Verwundete für die Massenlage (ACE)
 
-Stand 31.12.2026. **Nur Plan, nichts gebaut, nichts im Spiel gemessen.** Gebaut wird erst, wenn der Nutzer es sagt.
+Stand 31.12.2026. Schritt 1 ist gebaut, eine Probe von 6 min ist im Spiel gelaufen, der Messlauf steht aus. Alles andere ist Plan.
 Grundlage: Skripte des Spiels, ACE Dev 1.5.44 (ACE Core Dev 1.5.45) und installierte Vorbilder auf diesem Rechner, dazu die ACE-Einstellungen der Missionen (`ace_einstellungen.txt`).
-Alle Zeiten sind mit diesen Einstellungen gerechnet.
+Alle Zeiten sind mit diesen Einstellungen gerechnet. Blutung, Gehirnschaden, Sättigung und Blutdruck der Rechnung sind an der Probe geprüft.
 
 Teil A sagt, was die Mod kann. Teil B sagt, wie sie gebaut wird. Beide zusammen genügen für eine frische Sitzung.
 
@@ -79,8 +79,8 @@ Es zeigt nur an. Zum Bearbeiten Rechtsklick. Das vorhandene Panel mit den ACE-Ze
 
 ## 5. Verlangsamung
 
-Entscheidung des Nutzers vom 31.12.2026: ein Schalter, Standard **aus**. Ist er an, gilt **Faktor 10**. Beispiel: Oberschenkel schwer, 75 % Blut, ohne Hilfe tot nach 0:58 min, verlangsamt
-nach 9:20 min.
+Entscheidung des Nutzers vom 31.12.2026: ein Schalter, Standard **aus**. Ist er an, gilt **Faktor 10**. Beispiel: Oberschenkel schwer, 75 % Blut, ohne Hilfe tot nach 1:22 min, verlangsamt
+nach 13:19 min.
 
 - Sie wirkt auf alle Ursachen der Verschlechterung: Blutverlust, Pneumothorax, Erbrechen, sinkende Sättigung bei verlegtem Atemweg, Gehirnschaden.
 - Sie wirkt nie auf die Behandlung: Verbände, Infusion, Medikamente, Wiederbelebung und Erholung laufen normal schnell. Ist der Atemweg frei, steigt die Sättigung normal.
@@ -95,12 +95,12 @@ Verworfen: der vorhandene Regler "Blutungstempo". Er wirkt nur auf Blut, ersetzt
 | `m_bCardiacArrestForAIEnabled` | 0 | NPC stirbt sofort beim Herzstillstand, keine Wiederbelebung möglich | ja, Feld "Herzstillstand beim NPC" |
 | `m_fBleedingRateScale` | 1,15 | 15 % schnellere Blutung | ja, über die Verlangsamung |
 | Pneumothorax je Minute | 70 %, Schritt 22 %, Ende bei 85 % | schneller als ACE-Standard | ja, über die Verlangsamung |
-| Gehirnschaden bei Herzstillstand | 0,333 je Sekunde nach 10 s | tot rund 5 min nach dem Herzstillstand | ja, über die Verlangsamung |
+| Gehirnschaden bei Herzstillstand | 0,333 je Sekunde nach 10 s | im Spiel wirkt genau die Hälfte (gemessen 31.12.2026): tot rund 10 min nach dem Herzstillstand | ja, über die Verlangsamung |
 | `m_fBloodRegenScale` | 0 | Blut kommt nur per Infusion zurück | nein |
 | `m_bInstantUnconOnMassiveBleeding` | 1 | Hals und Leiste: sofort bewusstlos | nein |
 | `m_bSecondChanceForAIEnabled` | 0 | zerstörte Zone an Kopf, Brust oder Bauch tötet den NPC | nein, Wunden lassen mindestens 10 % der Zone stehen |
 | Wiederbelebung, Defibrillator, Medikamente, Verbände | - | Sache der Sanitäter | nein |
-| SpO2-Schwellen `m_fSpO2` (instabil, kritisch, Herzstillstand) | fehlen in `ace_einstellungen.txt` | nach den Skripten gelten sie dann als 0 statt 85 / 75 / 65: Sinkende Sättigung macht niemanden bewusstlos oder tot. In Schritt 1 messen | nein |
+| SpO2-Schwellen `m_fSpO2` (instabil, kritisch, Herzstillstand) | fehlen in `ace_einstellungen.txt` | sie gelten dann als 0 statt 85 / 75 / 65 (im Spiel ausgelesen 31.12.2026): Sinkende Sättigung macht niemanden bewusstlos oder tot, bei 71 % ist die Figur noch "stabil" | nein |
 
 ## 7. Vorlagen
 
@@ -108,16 +108,16 @@ Liste in einer Konfigurationsdatei, frei änderbar, auch die Namen der Klassen. 
 
 | Klasse | Fall | Beim Auffinden | Tot nach, normal | Tot nach, x10 |
 |---|---|---|---|---|
-| T1 | Oberschenkel schwer, Blut 75 % | wach, HF 80, 70 mmHg | 0:58 min | 9:20 min |
-| T1 | Bauch schwer, Arm mittel, Blut 60 % | wach, 56 mmHg | 0:27 min | 4:08 min |
+| T1 | Oberschenkel schwer, Blut 75 % | wach, HF 80, 70 mmHg | 1:22 min | 13:19 min |
+| T1 | Bauch schwer, Arm mittel, Blut 60 % | wach, 56 mmHg | 0:30 min | 4:38 min |
 | T1 | Bauch mittel, Blut 75 % | wach, 70 mmHg | 1:40 min | 16:18 min |
 | T1 | Leiste, Blut 90 % | bewusstlos | 0:27 min | 3:58 min |
 | T1 | Spannungspneumothorax 22 %, Brust mittel, Blut 85 % | wach, HF 88, 40 mmHg | 1:34 min | 15:07 min |
-| T1 | Atemweg verlegt, Kopf mittel, Blut 85 % | bewusstlos, atmet nicht | 5:30 min | 30:03 min |
+| T1 | Atemweg verlegt, Kopf mittel, Blut 85 % | bewusstlos, atmet nicht | 6:35 min | 1:05 h |
 | T2 | Pneumothorax 22 %, Brust leicht, Blut 90 % | wach, HF 88 | 4:17 min | 42:35 min |
-| T2 | Unterschenkel und Unterarm mittel, Blut 85 % | wach, 79 mmHg | 1:01 min | 9:51 min |
-| T3 | Unterarm leicht, Blut 100 % | wach, unauffällig | 4:58 min | 49:16 min |
-| T3 | Hand leicht, Blut 100 % | wach, unauffällig | 9:53 min | 1:38 h |
+| T2 | Unterschenkel und Unterarm mittel, Blut 85 % | wach, 79 mmHg | 2:00 min | 19:38 min |
+| T3 | Unterarm leicht, Blut 100 % | wach, unauffällig | 9:53 min | 1:38 h |
+| T3 | Hand leicht, Blut 100 % | wach, unauffällig | 16:27 min | 2:44 h |
 | Nicht zu retten | innere Blutung: Blut 35 %, keine offene Wunde | bewusstlos, HF 177, 72 mmHg | Frist, 5 bis 12 min | Frist, unverändert |
 | Tot | beliebige Wunden | tot | - | - |
 
@@ -125,7 +125,7 @@ Liste in einer Konfigurationsdatei, frei änderbar, auch die Namen der Klassen. 
   Ist an der Figur "Herzstillstand statt Tod" gewählt, setzt sie vorher das Gehirn auf fast 0. Gelingt trotzdem eine Wiederbelebung, löst sie den Herzstillstand erneut aus.
 - **Tote:** Das Spiel räumt Leichen nach 10 Minuten weg. Unsere Toten werden davon ausgenommen.
 - Bei Pneumothorax sind die Zeiten Mittelwerte, ACE würfelt dort je Minute.
-- Der verlegte Atemweg ist mit den ACE-Schwellen für SpO2 gerechnet. Fehlen sie in der Mission wirklich (Abschnitt 6), stirbt er erst an der Kopfwunde: 6:35 min, verlangsamt 1:05 h. Ohne Wunde stirbt er dann nicht.
+- Beim verlegten Atemweg fehlen in den Missionen die SpO2-Schwellen (Abschnitt 6): Er stirbt an der Kopfwunde, ohne Wunde gar nicht. Mit den Schwellen von ACE wären es 5:30 min, verlangsamt 55 min.
 - Wer nur bewusstlos gesetzt ist, kann nach ACE-Regeln von selbst wieder aufwachen. Das ist gewollt.
 
 ## 8. Vorbereitete Mission
@@ -212,7 +212,8 @@ Reihenfolge: anhalten -> heilen (nur bei Vorlage) -> Wunden -> Blut -> Pneumotho
 - Zonen: `Head Neck Chest Abdomen Hips LArm RArm LForearm RForearm LHand RHand LThigh RThigh LCalf RCalf LFoot RFoot`. "LeftArm" gibt es nicht.
 - Zonen nie auf 0 setzen, sonst stirbt der NPC (Abschnitt 6).
 - Blut unter etwa 26 % führt über den Puls (mehr als 220) sofort zum Herzstillstand. Ein Lebender braucht mindestens 27 %, im Menü 30 %.
-- Blutung in ACE: Zone 32,5 je Sekunde x (1 - Zustand), Kopf 9,75, Hals 125, bezogen auf 3000 Blutpunkte, dazu die 1,15 des Servers.
+- Blutung in ACE je Sekunde: 0,325 x Höchstwert der Zone x (1 - Zustand), bezogen auf 3000 Blutpunkte, dazu die 1,15 des Servers. Höchstwerte: Brust, Bauch, Hüfte 100, Oberarm und Oberschenkel 70, Unterarm und Unterschenkel 50, Kopf, Hand und Fuß 30.
+  Voll zerstört also 32,5 / 22,75 / 16,25 / 9,75. Hals 125, Leistenschlagader 200. Oberschenkel und Unterarm sind im Spiel gemessen, die übrigen aus den Prefabs gelesen.
 
 ## 11. Pause und Verlangsamung
 
@@ -264,7 +265,7 @@ Damit sind Mehrfachauswahl, Gamepad und Netzwerk des Fensters schon vorhanden. `
 
 | Schritt | Inhalt | Fertig, wenn |
 |---|---|---|
-| 1 Kern messen | Setzen, Pause, Verlangsamung nur per Skript, ohne Menü | drei NPC mit Oberschenkel schwer und Blut 75 %: normal tot nach rund 1 min, x10 nach rund 9 bis 10 min, pausiert nach 15 min unverändert und danach wie normal |
+| 1 Kern messen | Setzen, Pause, Verlangsamung nur per Skript, ohne Menü | drei NPC mit Oberschenkel schwer und Blut 75 %: normal tot nach rund 1:20 min, x10 nach rund 13 min, pausiert nach 15 min unverändert und danach wie normal |
 | 2 Fälle | alle Vorlagen, nicht zu retten, Tote, KI und Haltung, wach halten, Wecken durch Abstand und Behandlung | jede Zeile aus Abschnitt 7 einmal gemessen, Tabelle berichtigt |
 | 3 Oberfläche | Fenster, Ausblenden, Panel | jede Einstellung aus 3.1 wirkt an NPC und Spieler, alte Einträge weg |
 | 4 Mission | Marker, Szenario-Aktionen, Beispielwelt mit 25 Verletzten | Welt läuft ohne Game Master, Eingriff geht |
@@ -278,10 +279,11 @@ Hochgeladen wird nur mit dem Ja des Nutzers.
 - Ob Pause und Verlangsamung im laufenden Spiel so wirken wie gelesen, und ob die Effekte auch auf Clients rechnen.
 - Wache Verwundete: ob sie ruhig liegen bleiben und Kameraden sie nicht von selbst verbinden.
 - Blut auf der Kleidung: nimmt in der Pause nach dem Skript weiter zu (Abschnitt 11). Offen ist, was später Beitretende sehen.
-- Erholung der Resilienz: ist nach den Skripten ein fortlaufender Effekt und steht damit in der Pause. In Schritt 1 mitmessen.
-- Ob `SetActive(false)` alle Effekte anhält und beim Hinzufügen neuer Effekte greift. In Schritt 1 als Erstes.
+- Erholung der Resilienz: steht in der Pause (Probe, 2 min). Nach dem Wecken wacht ein nur Bewusstloser nach rund 2:15 min auf.
+- `SetActive(false)` hält alle Effekte an, auch in der Pause neu hinzugekommene Wunden und Infusionen (Probe, 2 min Pause). Der Messlauf mit 15 min steht aus.
+- Woher die Hälfte beim Gehirnschaden kommt. In den Skripten steht kein solcher Faktor, der Messlauf gibt die Multiplikatoren der Zone aus.
 - SpO2-Schwellen der Missionen (Abschnitt 6): Der Nutzer hat außer `ace_einstellungen.txt` keine weiteren Einstellungen (31.12.2026). Es ist also davon auszugehen, dass sie fehlen. Was dann gilt, misst Schritt 1.
-- `Math.Pow(x, 2/3)` in ACE (Durchblutung bei Pneumothorax): `2/3` ist vermutlich eine Ganzzahl und damit 0. Auf die Zeiten in Abschnitt 7 hat das nach der Rechnung keinen Einfluss.
+- `Math.Pow(x, 2/3)` in ACE (Durchblutung bei Pneumothorax): `2/3` wird als Kommazahl gerechnet (Probe: `Pow(0.5, 2/3)` = 0,63). Die Rechnung hatte das richtig.
 - Defibrillator-Mod (`m_ACE_Medical_Defibrillation`): auf diesem Rechner nicht installiert, nicht gelesen. Betrifft Spieler und NPC mit "Herzstillstand statt Tod".
 - Zusammenspiel mit NIRE Advanced GM (greift in `HijackDamageHandling` ein, das brauchen wir nur im Ausweg) und Advanced Medical Interface.
 - Speichern und Laden einer Game-Master-Sitzung.

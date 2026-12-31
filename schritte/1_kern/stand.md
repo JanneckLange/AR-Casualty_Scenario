@@ -1,13 +1,13 @@
 # Schritt 1: Kern messen
 
 Phase: 3 Testen
-Nächster Schritt: Probe im Spielmodus, rund 6 min. Der Nutzer startet sie, danach `ev log --suche=EV_MESS`
+Nächster Schritt: Messlauf im Spielmodus, rund 20 min. Der Nutzer startet ihn, danach `node .wz/probe_auswerten.mjs <console.log>` und `messung.md`
 
 - Stopp 1 Plan des Schritts: **freigegeben** 31.12.2026 (auf die Frage nach der Freigabe zum Bauen: "workbench ist frei. rechte sind angepasst")
 - Stopp 2 Test: offen
 
 **Inhalt:** Setzen, Pause, Verlangsamung nur per Skript, ohne Menü (Mod-Plan, Abschnitte 9 bis 11).
-**Fertig, wenn:** drei NPC mit Oberschenkel schwer und Blut 75 %: normal tot nach rund 1 min, x10 nach rund 9 bis 10 min, pausiert nach 15 min unverändert und danach wie normal.
+**Fertig, wenn:** drei NPC mit Oberschenkel schwer und Blut 75 %: normal tot nach rund 1:20 min, x10 nach rund 13 min, pausiert nach 15 min unverändert und danach wie normal.
 
 ## Hinweise
 
@@ -22,3 +22,4 @@ Nächster Schritt: Probe im Spielmodus, rund 6 min. Der Nutzer startet sie, dana
 - 31.12.2026: angelegt, nichts gebaut.
 - 31.12.2026: `plan.md` geschrieben, alle Klassen in den Skripten belegt. Mod-Plan dabei berichtigt: Pause über `SetActive`, Reihenfolge beim Setzen, wach halten, SpO2-Schwellen der Missionen.
 - 31.12.2026: gebaut, gegengelesen, in der Workbench ohne neue Fehlerzeile übersetzt. ACE Dev, `mod/` und `mod-test/` laden zusammen. Im Spiel noch nichts gelaufen.
+- 31.12.2026: Probe gelaufen (2 min Pause). Pause und Verlangsamung wirken wie geplant, am Mod-Code nichts geändert. Rechenmodell und Mod-Plan berichtigt (`plan.md`, Abschnitt 10), Messlauf auf 900 s gestellt.

@@ -352,11 +352,32 @@ class EV_Messlauf : GenericEntity
 				GibInfusion(figur);
 		}
 		
+		SchreibeMultiplikatoren();
+		
 		m_fBeginn = jetzt;
 		m_iSchritt = 3;
 		m_fNaechster = jetzt;
 		Print(string.Format("EV_MESS GESETZT zeit=%1", jetzt));
 		SCR_HintManagerComponent.ShowCustomHint(string.Format("Messung läuft, noch rund %1 min. Fenster offen lassen.", Math.Ceil((60 + m_fPauseS + NACHLAUF_S) / 60)), "EV Messlauf", 30);
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! Gehirnschaden wirkt nur zur Hälfte: Steckt der Faktor in der Zone?
+	protected void SchreibeMultiplikatoren()
+	{
+		foreach (EV_Messfigur figur : m_aFiguren)
+		{
+			if (figur.m_sName != "N2" || !figur.m_Verwaltung)
+				continue;
+			
+			HitZone hirn = figur.m_Verwaltung.ACE_Medical_GetBrainHitZone();
+			if (!hirn)
+				return;
+			
+			Print(string.Format("EV_MESS HIRN hoechstwert=%1 grundfaktor=%2 hypoxie=%3 bluten=%4 abzug=%5", hirn.GetMaxHealth(), hirn.GetBaseDamageMultiplier(),
+				hirn.GetDamageMultiplier(EDamageType.ACE_MEDICAL_HYPOXIA), hirn.GetDamageMultiplier(EDamageType.BLEEDING), hirn.GetDamageReduction()));
+			return;
+		}
 	}
 	
 	//------------------------------------------------------------------------------------------------
