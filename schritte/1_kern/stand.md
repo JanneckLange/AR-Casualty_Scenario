@@ -1,10 +1,10 @@
 # Schritt 1: Kern messen
 
-Phase: 3 Testen
-Nächster Schritt: Freigabe Stopp 2 (`messung.md`), danach Phase 4 Dokumentieren
+Phase: fertig
+Nächster Schritt: -
 
 - Stopp 1 Plan des Schritts: **freigegeben** 31.12.2026 (auf die Frage nach der Freigabe zum Bauen: "workbench ist frei. rechte sind angepasst")
-- Stopp 2 Test: vorgelegt am 31.12.2026, Freigabe offen
+- Stopp 2 Test: **freigegeben** 31.12.2026 ("Freigegeben")
 
 **Inhalt:** Setzen, Pause, Verlangsamung nur per Skript, ohne Menü (Mod-Plan, Abschnitte 9 bis 11).
 **Fertig, wenn:** drei NPC mit Oberschenkel schwer und Blut 75 %: normal tot nach rund 1:20 min, x10 nach rund 13 min, pausiert nach 15 min unverändert und danach wie normal.
@@ -24,3 +24,4 @@ Nächster Schritt: Freigabe Stopp 2 (`messung.md`), danach Phase 4 Dokumentieren
 - 31.12.2026: gebaut, gegengelesen, in der Workbench ohne neue Fehlerzeile übersetzt. ACE Dev, `mod/` und `mod-test/` laden zusammen. Im Spiel noch nichts gelaufen.
 - 31.12.2026: Probe gelaufen (2 min Pause). Pause und Verlangsamung wirken wie geplant, am Mod-Code nichts geändert. Rechenmodell und Mod-Plan berichtigt (`plan.md`, Abschnitt 10), Messlauf auf 900 s gestellt.
 - 31.12.2026: Messlauf mit 15 min Pause gelaufen, alle 31 Figuren mit Sollwert innerhalb der erlaubten Abweichung (`messung.md`). Ursache des halben Gehirnschadens gefunden.
+- 31.12.2026: Stopp 2 freigegeben, dokumentiert. Beim Dokumentieren aufgefallen: Der Messlauf hat nur `Setze` und `Wecke` benutzt. Der Rest steht in `messung.md` unter "Nicht geprüft" und wird in Schritt 2 gemessen.

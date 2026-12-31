@@ -75,5 +75,5 @@ Spiel und Tools: `D:\SteamLibrary\steamapps\common\`. Installierte Mods: `Docume
 
 ## Stand (31.12.2026)
 
-- Schritt 1 (`schritte/1_kern/`) ist gebaut, gegengelesen und in der Workbench übersetzt. Der Messlauf ist gelaufen, alle 31 Figuren mit Sollwert liegen innerhalb der erlaubten Abweichung (`messung.md`). **Stopp 2 steht aus.**
+- **Schritt 1 (`schritte/1_kern/`) ist fertig:** gebaut, gemessen (`messung.md`), Stopp 2 freigegeben, dokumentiert (`docs/skript.md`, `docs/grenzen.md`). Als Nächstes Schritt 2 planen, wenn der Nutzer es sagt.
 - `ev wb start` ist erprobt und lädt ACE Dev, `mod/` und `mod-test/`. Nicht geprüft: `ev packen` und `ev release hochladen` gegen die echte Workbench.

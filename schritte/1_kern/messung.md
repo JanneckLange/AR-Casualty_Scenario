@@ -72,10 +72,14 @@ Oberschenkel schwer, Blut 75 %.
 
 - **Halber Gehirnschaden:** Die Gehirnzone nimmt die Schadensart Hypoxie nur mit dem Faktor 0,5 an (im Spiel ausgelesen). In den Prefabs von ACE steht der Faktor nicht.
 - **Pneumothorax:** ACE würfelt für alle Betroffenen im selben Minutentakt. Deshalb kamen die drei Schritte bei V2 im selben Moment.
+- **Herzstillstand durch Bluten:** kam bei 24 bis 26 % Blut (K1, N1, V1, P1, P2).
 - **SpO2-Schwellen:** Sie stehen mit den Einstellungen der Missionen auf 0. K5 bleibt auch unter 65 % "stabil".
 
 ## Nicht geprüft
 
+- Die Aufrufe `Pausiere`, `SetzeZeitfaktor` und `IstPausiert` (benutzt wurden nur `Setze` und `Wecke`), dazu die Felder `m_bVorherHeilen`, `m_fSchmerz`, `m_bSpannungspneumothorax` und `m_bErbrochenes`. Nachgetragen beim Dokumentieren, nach der Freigabe von Stopp 2
+- Andere Trefferzonen als Oberschenkel und Unterarm, echte Treffer und Behandlung von Hand in der Pause
+- NPC mit eingeschalteter KI, eine Wiederbelebung bei "Herzstillstand statt Tod", `Wecke` während des Einrechnens, ein zweiter Fall ohne Pause
 - V4 und V2 bis zum Tod (über 1 h 40 und rund 40 min), bewusst nicht gemessen
 - Spieler, Clients, später Beitretende und Dedicated Server: gemessen wurden nur KI-Figuren in der Workbench
 - Ob die Schadenseffekte auch auf Clients rechnen (Schritt 5)

@@ -1,12 +1,12 @@
 # Casualty Scenario
 
-Mod für Arma Reforger mit ACE Medical: Game Master und Missionen stellen Verletzte verschiedener Klassen bereit. Ihr Zustand bleibt stehen, bis die Truppe eintrifft. Für Spieler ändert sich nichts.
+Mod für Arma Reforger mit ACE Medical: Verletzte für die Massenlage, deren Zustand stehen bleibt, bis die Truppe eintrifft. Für Spieler ändert sich nichts.
 
-Noch keine Version. Diese Startseite folgt mit Schritt 4.
+**Es gibt noch keine Version.** Fertig und gemessen ist der Kern: Verletzungen setzen, Pause und Verlangsamung, bisher nur [per Skript](skript.md).
 
 ## Voraussetzung
 
-ACE **Dev** für Arma Reforger: Core, Medical Core, Medical Circulation und Medical Breathing. Medical Hitzones ist nicht zwingend, ohne es fehlt die Leiste als Wunde.
+ACE **Dev** für Arma Reforger: Core, Medical Core, Medical Circulation und Medical Breathing. Medical Hitzones ist nicht zwingend.
 Die Release-Ausgabe von ACE hat andere Kennungen und wird nicht unterstützt.
 
 ## Handbuch

@@ -104,7 +104,7 @@ Verworfen: der vorhandene Regler "Blutungstempo". Er wirkt nur auf Blut, ersetzt
 
 ## 7. Vorlagen
 
-Liste in einer Konfigurationsdatei, frei änderbar, auch die Namen der Klassen. "Tot nach" gilt ab dem Wecken, ohne Hilfe, für NPC mit den Einstellungen aus Abschnitt 6.
+Liste in einer Konfigurationsdatei, frei änderbar, auch die Namen der Klassen. "Tot nach" gilt ab dem Wecken, ohne Hilfe, für NPC mit den Einstellungen aus Abschnitt 6. Im Spiel gemessen ist bisher nur die erste Zeile (31.12.2026), die übrigen sind gerechnet.
 
 | Klasse | Fall | Beim Auffinden | Tot nach, normal | Tot nach, x10 |
 |---|---|---|---|---|
@@ -136,7 +136,7 @@ Alles läuft auf dem Server und mit denselben Einstellungen wie im Menü.
    - "Verwundeter": Figur, Vorlage oder eigene Werte, Pause, Verlangsamung. Er kann auch eine schon platzierte Figur nehmen.
    - "Massenlage": Fläche, Anzahl und Mischung, etwa 4x T1, 6x T2, 10x T3, 2 nicht zu retten, 3 Tote. Die Figuren erscheinen nacheinander, nicht alle auf einmal.
 2. **Scenario Framework:** Aktionen "Verwundung setzen" und "Wecken" in der vorhandenen Sanitätsaktion des Spiels, etwa nach einem Auslöser.
-3. **Skript:**
+3. **Skript.** Gebaut sind bisher `Setze` (hier noch `Anwenden`), `Pausiere(figur)`, `Wecke`, `SetzeZeitfaktor` und `IstPausiert`, beschrieben in `docs/skript.md`. Das Ziel:
 
 ```
 EV_Verwundung v = EV_Verwundung.AusVorlage("T1_Oberschenkel");
@@ -277,6 +277,7 @@ Hochgeladen wird nur mit dem Ja des Nutzers.
 ## 15. Noch nicht geprüft
 
 - Ob die Effekte auch auf Clients rechnen. In der Workbench wirken Pause und Verlangsamung wie gelesen (`schritte/1_kern/messung.md`).
+- `Pausiere`, `SetzeZeitfaktor`, `IstPausiert`, vorher heilen, Schmerz, Spannungspneumothorax und Erbrochenes: gebaut, im Messlauf aber nicht benutzt. Mit Schritt 2 messen.
 - Wache Verwundete: ob sie ruhig liegen bleiben und Kameraden sie nicht von selbst verbinden.
 - Blut auf der Kleidung: nimmt in der Pause nach dem Skript weiter zu (Abschnitt 11). Offen ist, was später Beitretende sehen.
 - Erholung der Resilienz: steht in der Pause (gemessen, 15 min). Nach dem Wecken wacht ein nur Bewusstloser nach rund 2:15 min auf.

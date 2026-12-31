@@ -1,8 +1,8 @@
 # Casualty Scenario (ACE Medical)
 
-Arma Reforger mod for mass casualty training with ACE Medical: Game Masters and mission makers prepare casualties of different triage categories, and their condition is held until the responders arrive.
+Arma Reforger mod for mass casualty training with ACE Medical. The goal: Game Masters and mission makers prepare casualties of different triage categories, and their condition is held until the responders arrive.
 
-> **Status: planning.** There is no playable version yet. The full design is in [plan/mod-plan.md](plan/mod-plan.md) (German).
+> **Status: in development, no release yet.** The core works and has been measured in the Workbench: setting injuries, freezing a casualty and slowing down deterioration, [by script only](docs/skript.md) (German). There is no Game Master interface yet. The full design is in [plan/mod-plan.md](plan/mod-plan.md) (German).
 
 ## Requirements
 
@@ -20,6 +20,8 @@ ACE **Dev** for Arma Reforger. The release edition of ACE uses different IDs and
 
 | Folder | Content |
 |---|---|
+| `mod/` | The mod itself |
+| `mod-test/` | Test world and measurement scripts, never part of the package |
 | `plan/` | Design document and the ACE settings it was calculated with |
 | `schritte/` | Work steps with plan, measurements and status |
 | `docs/` | Documentation website (German) |
@@ -30,7 +32,7 @@ The tools expect Windows, Node 18 and the Arma Reforger Tools. Paths are defined
 
 ## Deutsch
 
-Mod für Arma Reforger mit ACE Medical: Game Master und Missionen stellen Verletzte verschiedener Klassen bereit, deren Zustand stehen bleibt, bis die Truppe eintrifft. Es gibt noch keine spielbare Version.
+Mod für Arma Reforger mit ACE Medical. Das Ziel: Game Master und Missionen stellen Verletzte verschiedener Klassen bereit, deren Zustand stehen bleibt, bis die Truppe eintrifft. Der Kern ist fertig und gemessen, bisher nur [per Skript](docs/skript.md) bedienbar. Eine Version gibt es noch nicht.
 
 ## License
 
