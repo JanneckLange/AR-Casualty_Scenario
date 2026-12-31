@@ -1,0 +1,12 @@
+GameProject {
+ ID "CasualtyScenario"
+ GUID "1CEA8E276FEBC78A"
+ TITLE "Casualty Scenario"
+ Dependencies {
+  "58D0FB3206B6F859"
+  "65AD7D0D9941A380"
+  "6586079789278413"
+  "65AD7D4F994EA327"
+  "671F73D99978B4F2"
+ }
+}

@@ -5,7 +5,7 @@ paths:
 # Regeln für Enforce-Skripte
 
 **Sprache**
-- Kein Operator `?:` (F14). Klassen und Signaturen vor dem Gebrauch nachschlagen (`ace-leser`, `ev suche`, `api_search`), nicht raten.
+- Kein Operator `?:` (F14). `%` nur mit Ganzzahlen und in eigener `int`-Variable (V04). Klassen und Signaturen vor dem Gebrauch nachschlagen (`ace-leser`, `ev suche`, `api_search`), nicht raten.
 - Kein `System.MakeScreenshot` (öffnet den Freigabe-Dialog, F15).
 - Eigene Klassen, Dateien und Felder in fremden Klassen heißen `EV_...` beziehungsweise `m_EV_...`. Bezeichner und Kommentare deutsch.
 

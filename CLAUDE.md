@@ -65,8 +65,8 @@ Fünf Schritte (Mod-Plan, Abschnitt 14), einer nach dem anderen. Jeder läuft du
 |---|---|
 | Mod-Plan, ACE-Einstellungen der Missionen | `plan/` |
 | Schritte: Stand, Plan, Messungen | `schritte/<nr>_<name>/` |
-| Die Mod, genau das wird gepackt | `mod/` (entsteht in Schritt 1) |
-| Testwelt und Messhelfer, nie im Paket | `mod-test/` (entsteht in Schritt 1) |
+| Die Mod, genau das wird gepackt | `mod/` |
+| Testwelt und Messhelfer, nie im Paket | `mod-test/` |
 | Doku-Website, Workshop-Text und -Bilder | `docs/`, `workshop/` |
 | Fehlerkatalog | `wissen/fehlerkatalog.md` |
 | Erwartete Zeiten der Vorlagen | `werkzeug/modell/`, `ev verlauf` |
@@ -75,5 +75,5 @@ Spiel und Tools: `D:\SteamLibrary\steamapps\common\`. Installierte Mods: `Docume
 
 ## Stand (31.12.2026)
 
-- Gerüst steht, Werkzeug mit Gegenproben. **Kein Mod-Code, nichts im Spiel gemessen.** Schritt 1 ist geplant (`schritte/1_kern/plan.md`) und wartet auf Stopp 1.
-- Nicht geprüft, weil es ohne Mod nicht geht: `ev wb start`, `ev packen`, `ev release hochladen` gegen die echte Workbench; ob sie ACE und `mod-test/` lädt.
+- Schritt 1 (`schritte/1_kern/`) ist gebaut, gegengelesen und in der Workbench übersetzt. **Im Spiel ist noch nichts gemessen.** Als Nächstes kommt die Probe, dann der Messlauf.
+- `ev wb start` ist erprobt und lädt ACE Dev, `mod/` und `mod-test/`. Nicht geprüft: `ev packen` und `ev release hochladen` gegen die echte Workbench.

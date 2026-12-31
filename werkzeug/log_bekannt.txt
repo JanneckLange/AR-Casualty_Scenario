@@ -3,3 +3,8 @@
 worlds/Rally_|RallySystems\.conf
 OverlayWidget Frame0 has invalid slot
 needs a entity catalog manager
+# 31.12.2026: Kontrolllauf mit leerer mod/ und mod-test/, nur ACE Dev und Spiel
+Wrong GUID/name for resource @"\{[0-9A-F]+\}Language/ACE_
+Unknown class 'SCR_ChimeraCharacter' at offset
+# Folgezeile der vorigen, ohne Namen. Ein eigener Ladefehler schreibt immer noch eine zweite Fehlerzeile mit Namen
+RESOURCES \(E\): Failed to load\s*$

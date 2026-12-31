@@ -234,7 +234,8 @@ Ohne Eintrag ist `f` = 1, und der ACE-Code läuft unverändert.
   Ausweg, falls er nicht wirkt wie beschrieben: den Schaden in `HijackDamageHandling` verwerfen. Dann laufen diese Uhren weiter.
 - Nicht `Unregister`/`Register` benutzen: Das legt den Zustand neu an und beginnt bei "stabil".
 - Der ACE-Zustandsautomat rechnet jede Sekunde, der Pneumothorax jede Minute.
-- Einrechnen vor der Pause: Alles steht, nur der Zustandsautomat läuft etwa 60 s normal, dann steht auch er. Der Atemweg wird erst am Ende verlegt, sonst sinkt die Sättigung schon.
+- Einrechnen vor der Pause: Alles steht, nur der Zustandsautomat läuft etwa 60 s normal, dann steht auch er. Der Atemweg wird so lange frei gehalten und erst am Ende verlegt, sonst sinkt die Sättigung schon. Mindestens 5 s, weil ACE ihn beim Umfallen neu würfelt.
+- Nach den Skripten laufen in der Pause weiter: die Sperrzeit nach dem Erbrechen, das Abklingen von Medikamenten und das Blut auf der Kleidung. Das Blut auf der Kleidung wird in Schritt 2 gelöst.
 - `EV_VerwundeteSystem` (`GameSystem`, nur Server): viermal je Sekunde Abstand der pausierten Figuren zu lebenden Spielerfiguren, dazu die Fristen. Liste nur aus eingetragenen Figuren.
 - Behandlung weckt: beim Anlegen eines Verbandes, Tourniquets, einer Infusion oder eines Medikaments und beim Beginn der Wiederbelebung.
 
@@ -276,16 +277,16 @@ Hochgeladen wird nur mit dem Ja des Nutzers.
 
 - Ob Pause und Verlangsamung im laufenden Spiel so wirken wie gelesen, und ob die Effekte auch auf Clients rechnen.
 - Wache Verwundete: ob sie ruhig liegen bleiben und Kameraden sie nicht von selbst verbinden.
-- Blut auf der Kleidung in der Pause und bei später Beitretenden.
+- Blut auf der Kleidung: nimmt in der Pause nach dem Skript weiter zu (Abschnitt 11). Offen ist, was später Beitretende sehen.
 - Erholung der Resilienz: ist nach den Skripten ein fortlaufender Effekt und steht damit in der Pause. In Schritt 1 mitmessen.
 - Ob `SetActive(false)` alle Effekte anhält und beim Hinzufügen neuer Effekte greift. In Schritt 1 als Erstes.
-- SpO2-Schwellen der Missionen (Abschnitt 6): ob sie im Missionskopf stehen, weiß nur der Nutzer.
+- SpO2-Schwellen der Missionen (Abschnitt 6): Der Nutzer hat außer `ace_einstellungen.txt` keine weiteren Einstellungen (31.12.2026). Es ist also davon auszugehen, dass sie fehlen. Was dann gilt, misst Schritt 1.
 - `Math.Pow(x, 2/3)` in ACE (Durchblutung bei Pneumothorax): `2/3` ist vermutlich eine Ganzzahl und damit 0. Auf die Zeiten in Abschnitt 7 hat das nach der Rechnung keinen Einfluss.
 - Defibrillator-Mod (`m_ACE_Medical_Defibrillation`): auf diesem Rechner nicht installiert, nicht gelesen. Betrifft Spieler und NPC mit "Herzstillstand statt Tod".
 - Zusammenspiel mit NIRE Advanced GM (greift in `HijackDamageHandling` ein, das brauchen wir nur im Ausweg) und Advanced Medical Interface.
 - Speichern und Laden einer Game-Master-Sitzung.
-- ACE als Abhängigkeit in der Workbench: noch nicht geladen. Sicher ist: Von selbst sucht sie nicht im Ordner der installierten Mods, `ev wb start` gibt ihn deshalb mit `-addonsDir` an (V01).
-- Ob ein getrenntes Test-Addon (`mod-test/`) die Mod als Abhängigkeit lädt. Ausweg: Helfer wie bei `NDS_Schilder` zum Testen in die Mod legen und vor dem Packen herausnehmen.
+- ACE als Abhängigkeit in der Workbench: geladen und geprüft am 31.12.2026 (ACE Dev, `mod/` und `mod-test/` stehen im Log unter "Loaded addons"). Von selbst sucht sie nicht im Ordner der installierten Mods, `ev wb start` gibt ihn deshalb mit `-addonsDir` an (V01).
+- Das getrennte Test-Addon (`mod-test/`) lädt die Mod als Abhängigkeit, geprüft am 31.12.2026.
 - Nach jedem ACE-Update die sieben Klassen aus Abschnitt 11 ansehen.
 
 ## 16. Vorbilder

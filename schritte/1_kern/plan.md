@@ -1,6 +1,6 @@
 # Plan Schritt 1: Kern messen
 
-Stand 31.12.2026. Nur Plan, kein Code. Alle Signaturen stehen so in den Skripten von ACE Dev 1.5.44 (Core 1.5.45) und des Spiels, gemessen ist davon nichts.
+Stand 31.12.2026. Gebaut und übersetzt, Abweichungen in Abschnitt 9. Alle Signaturen stehen so in den Skripten von ACE Dev 1.5.44 (Core 1.5.45) und des Spiels, gemessen ist davon nichts.
 
 ## 1. Ziel
 
@@ -18,7 +18,7 @@ Per Skript bekommt ein NPC eine Verletzung, und seine ACE-Zeit steht, läuft mit
 |---|---|---|
 | `addon.gproj` | - | Name, eigene Kennung, Abhängigkeiten Grundspiel und ACE Dev nach Mod-Plan, Abschnitt 9. Hitzones ist nicht dabei, weil nicht zwingend |
 | `Scripts/Game/EV/Kern/EV_Verwundung.c` | `EV_Verwundung` | Daten eines Falls: Zonen, Blut, Pneumothorax, Atemweg, bewusstlos, Schmerz, Herzstillstand, "Herzstillstand statt Tod", Pause, Faktor, Dauer des Einrechnens |
-| `Scripts/Game/EV/Kern/EV_Verwundete.c` | `EV_Verwundete` | Aufrufe nur auf dem Server: `Setze(figur, verwundung)`, `Pausiere(figur)`, `Wecke(figur)`, `SetzeFaktor(figur, faktor)`, `IstPausiert(figur)` |
+| `Scripts/Game/EV/Kern/EV_Verwundete.c` | `EV_Verwundete` | Aufrufe nur auf dem Server: `Setze(figur, verwundung)`, `Pausiere(figur)`, `Wecke(figur)`, `SetzeZeitfaktor(figur, faktor)`, `IstPausiert(figur)` |
 | `Scripts/Game/EV/Ace/EV_Schadensverwaltung.c` | modded `SCR_CharacterDamageManagerComponent` | Zeitfaktor je Figur, Effekte anhalten und wieder starten |
 | `Scripts/Game/EV/Ace/EV_Blutverlust.c`, `EV_Gehirnschaden.c`, `EV_Pneumothorax.c`, `EV_Erbrechen.c`, `EV_Zustandsautomat.c`, `EV_Herzstillstand.c` | je eine modded class aus Abschnitt 3 | Pause und Verlangsamung |
 
@@ -55,7 +55,7 @@ An die Figur kommen Aufträge und Automat über `m_pContext.m_pDamageManager` (`
 **Ablauf von `Setze`:**
 1. Faktor auf 0, Einrechnen an. Muss zuerst kommen, weil ACE beim Pneumothorax und Erbrechen sofort nach dem Anmelden würfelt.
 2. Heilen, wenn verlangt. Dann Wunden (`SetHealthScaled`, `AddBleedingEffectOnHitZone`), Blut, Pneumothorax, Schmerz, Bewusstsein, Herzstillstand.
-3. Der Zustandsautomat läuft 60 s allein und rechnet Puls, Blutdruck und Sättigung ein. Er zählt die Zeit selbst, ein eigenes System ist nicht nötig.
+3. Der Zustandsautomat läuft 60 s allein und rechnet Puls, Blutdruck und Sättigung ein. Er zählt die Zeit selbst, ein eigenes System ist nicht nötig. Der Atemweg wird dabei vor jedem Takt frei gehalten.
 4. Atemweg ausdrücklich setzen, auch auf frei. ACE würfelt ihn beim Umfallen neu (`BR` Character/SCR_CharacterControllerComponent.c:6). Ist er verlegt, dazu die Atemfrequenz auf 0, sonst zeigt die Figur in der Pause noch die alte.
 5. In der Pause bleiben oder mit Faktor 1 oder f loslaufen. Ab hier zählt "tot nach".
 
@@ -63,11 +63,11 @@ An die Figur kommen Aufträge und Automat über `m_pContext.m_pDamageManager` (`
 
 Ein Missionskopf greift im Spielmodus der Workbench vermutlich nicht, weil die Welt ohne Mission startet. `EV_TestEinstellungen` überschreibt deshalb `OnAfterInit(BaseWorld world)`: zuerst `super` (ACE lädt seine Vorgaben), dann `MissionHeader.ReadMissionHeader("...EV_Messwelt.conf")` und `ACE_ApplyToSettingsConfig(...)`.
 Das ist derselbe Weg, den ACE in einer echten Mission geht (`.wz/ace/ACECoreDev/scripts/Game/ACE_Core/ArmaReforgerScripted.c:11` und `:23`), und er liegt vor allen Stellen, die Werte zwischenspeichern.
-Der Messlauf gibt zu Beginn jeden medizinischen Wert aus, dazu die drei SpO2-Schwellen, den Blutungsfaktor und ob die vier ACE-Systeme laufen. Weicht einer von der Datei ab, wird nicht gemessen.
+Der Messlauf vergleicht zu Beginn alle 71 medizinischen Werte mit der Datei und gibt Anzahl und Abweichungen aus, dazu die drei SpO2-Schwellen, den Blutungsfaktor und ob die vier ACE-Systeme laufen. Weicht einer von der Datei ab, wird nicht gemessen.
 
 ## 5. Messliste
 
-Ein Lauf mit 29 Figuren im Abstand von 5 m, KI aus. Spielzeit statt Uhrzeit. `T` beginnt nach dem Einrechnen. Erwartete Werte aus dem Rechenmodell (`ev verlauf`, Einzelwerte `.wz/schritt1_erwartung*.mjs`) oder direkt aus dem Skript.
+Ein Lauf mit 32 Figuren im Abstand von 5 m, KI aus. Spielzeit statt Uhrzeit. `T` beginnt nach dem Einrechnen. Erwartete Werte aus dem Rechenmodell (`ev verlauf`, Einzelwerte `.wz/schritt1_erwartung*.mjs`) oder direkt aus dem Skript.
 
 ### Kern (entscheidet über "Fertig")
 
@@ -83,12 +83,20 @@ Ein Lauf mit 29 Figuren im Abstand von 5 m, KI aus. Spielzeit statt Uhrzeit. `T`
 | Figur | Aufbau | Erwartet |
 |---|---|---|
 | P2 | wie P1, bei 5:00 neue Wunde Unterarm mittel | Blut bleibt stehen; nach dem Wecken tot bei 0:38 (± 5 s) |
-| P3 | Blut 35 %, keine Wunde | bewusstlos, Puls 177, 9,65 kPa, unverändert |
-| P4a bis c | nur bewusstlos, Atemweg frei | Resilienz bleibt 0, niemand wacht auf oder erbricht. Ohne Pause würden drei Figuren in 15 min fast sicher (99,9 %) erbrechen |
+| P3 | Blut 35 %, keine Wunde | bewusstlos, Puls 177, 9,65 kPa, Atemfrequenz über 0, unverändert |
+| P4a bis c | nur bewusstlos, Atemweg frei | Resilienz bleibt 0, Atemweg frei und Atemfrequenz über 0, niemand wacht auf oder erbricht. Ohne Pause würden drei Figuren in 15 min fast sicher (99,9 %) erbrechen |
 | P5 | Pneumothorax 22 % | bleibt 22 % |
 | P6 | Atemweg verlegt | SpO2 bleibt 97,1 % |
 | P7 | Herzstillstand statt Tod | Gehirn bleibt 100 %; nach dem Wecken 10 s Vorlauf, dann 0,333 Punkte je Sekunde |
 | P8 | Blut 60 %, Kochsalz (10 Punkte je Sekunde, 60 s) | Blut bleibt 60 %; nach dem Wecken in 60 s auf 80 %, nichts geht verloren (± 1) |
+
+### Zweites Setzen, ohne zu heilen (nach dem Gegenlesen ergänzt)
+
+| Figur | Aufbau | Erwartet |
+|---|---|---|
+| S1 | Atemweg verlegt, 10 s später, noch beim Einrechnen, eine Wunde Unterarm mittel | in der Pause Atemweg verlegt **und** Blutung über 0 |
+| S2 | Atemweg verlegt, in der Pause auf frei gesetzt | danach Atemfrequenz über 0, Sättigung nicht gefallen |
+| S3 | wie P1, in der Pause Oberschenkel auf heil gesetzt | Blutung 0; nach dem Wecken bleibt das Blut stehen |
 
 ### Verlangsamung
 
@@ -106,7 +114,7 @@ Ein Lauf mit 29 Figuren im Abstand von 5 m, KI aus. Spielzeit statt Uhrzeit. `T`
 | K2 | Blut 35 %, keine Wunde, der Messlauf hält den Atemweg frei | bewusstlos, Puls 177, 9,65 kPa, lebt weiter |
 | K3 | nur bewusstlos, der Messlauf hält den Atemweg frei (sonst erholt ACE niemanden) | Resilienz steigt. Kein Sollwert, die Zeit bis zum Aufwachen wird notiert |
 | K4a bis c | Pneumothorax 22 % | tot im Mittel nach rund 3:50, gewürfelt: 2:00 bis 10:00 |
-| K5 | Atemweg verlegt | SpO2 89,4 % bei 1:00, 73,5 % bei 3:00, 68,6 % bei 5:00 (± 1,5). Fehlt die Schwelle wirklich, bleibt er "stabil" und lebt; gilt sie, wird er unter 75 % kritisch und stirbt kurz nach 6:00 |
+| K5 | Atemweg verlegt | SpO2 89,4 % bei 1:00, 73,5 % bei 3:00, 68,6 % bei 5:00 (± 1,5). Fehlt die Schwelle wirklich, bleibt er "stabil" und lebt; gilt sie, wird er unter 75 % kritisch und bewusstlos. ACE würfelt den Atemweg dann neu: verlegt bleibt er in höchstens 30 %, dann tot kurz nach 6:00, sonst erholt er sich |
 | K6 | Herzstillstand ohne Feld | sofort tot (höchstens 2 s) |
 | N2 | Herzstillstand statt Tod, Faktor 1 | lebt, Gehirn sinkt ab 0:10, tot bei 5:11 (± 5 s) |
 
@@ -128,9 +136,8 @@ Das Unsicherste zuerst. Nach jedem Punkt übersetzen und Log lesen.
 
 | Lauf | Wann | Dauer |
 |---|---|---|
-| Probe 1 | nach Punkt 3 | rund 3 min |
-| Probe 2 | nach Punkt 4, Pause auf 2 min verkürzt; zählt nicht als Messung | rund 5 min |
-| Messlauf | am Ende, alle 29 Figuren | rund 20 min |
+| Probe | alle 32 Figuren, Pause auf 2 min verkürzt (`m_fPauseS 120` in `default.layer`); zählt nicht als Messung | rund 6 min |
+| Messlauf | danach mit `m_fPauseS 900`, alle 32 Figuren | rund 20 min |
 
 Jeder nötige Fehlerlauf kommt dazu. **Start und Ende macht der Nutzer:** Welt `EV_Messwelt` öffnen, Spielmodus starten, Fenster offen lassen, am Ende Esc. Den Rest erledigt der Messlauf selbst. Der Grund: `wb_play` ist gesperrt, und ein Umweg über die Net API würde die Sperre umgehen.
 
@@ -146,3 +153,15 @@ Jeder nötige Fehlerlauf kommt dazu. **Start und Ende macht der Nutzer:** Welt `
 | NPC verbindet sich selbst, wird abgeschaltet oder steht wieder auf | KI aus (`AIControlComponent.DeactivateAI()`), Lebenszustand mitschreiben |
 | Workbench läuft im Hintergrund langsamer | nur Spielzeit zählt, dazu die Uhrzeit im Log |
 | Schadenseffekte rechnen auch auf Clients | in der Workbench nicht prüfbar, Schritt 5. Der Faktor wird schon jetzt repliziert |
+
+## 9. Abweichungen beim Bauen (31.12.2026)
+
+| Was | Warum |
+|---|---|
+| Alles auf einmal geschrieben statt in fünf Teilen, eine Probe statt zwei | spart dem Nutzer einen Start des Spielmodus. Die Kontrollfigur ist in der Probe dabei und wird zuerst ausgewertet |
+| Einrechnen dauert mindestens 5 s, auch beim Wecken mittendrin | ACE würfelt den Atemweg beim Umfallen neu und würde unseren überschreiben. Ob 5 s reichen, zeigt die Probe |
+| Zweites Setzen während des Einrechnens behält den gemerkten Atemweg | Befund beim Gegenlesen, sonst ginge er verloren |
+| Zone auf 1 gesetzt beendet ihre Blutung | Befund beim Gegenlesen, ACE rechnet eine vorhandene Blutung nicht von selbst neu |
+| Figuren S1 bis S3 dazu | messen genau diese Stellen |
+
+**Nicht gebaut, weil nicht freigegeben:** Heilt der Game Master eine Figur mit der Aktion des Spiels, bleibt unser Eintrag stehen (Pause, Faktor, gemerkter Atemweg). Das braucht einen Eingriff in `FullHeal` und steht bei Schritt 2.

@@ -13,6 +13,10 @@ Nächster Schritt: wartet auf Schritt 1
 
 - Erwartete Zeiten: `node werkzeug/ev.mjs verlauf`. Bei Pneumothorax sind es Mittelwerte, ACE würfelt je Minute: mehrere Figuren je Fall.
 
+- Heilt der Game Master eine Figur (`FullHeal`), muss unser Eintrag weg: sonst steht ihre Zeit weiter, oder das Einrechnen verlegt den Atemweg wieder. Neuer Eingriff, also in den Plan.
+- Blut auf der Kleidung wird in der Pause immer mehr: `SCR_BloodOnClothesSystem` fragt nicht, ob die Blutung angehalten ist (im Skript gelesen, nicht gemessen).
+- In der Pause laufen auch die Sperrzeit nach dem Erbrechen und das Abklingen von Medikamenten weiter (gelesen, nicht gemessen).
+
 ## Verlauf
 
 - 31.12.2026: angelegt, nichts gebaut.
