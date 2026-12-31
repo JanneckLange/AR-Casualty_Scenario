@@ -17,7 +17,7 @@ PerceptionManager PerceptionManager : "{028DAEAD63E056BE}Prefabs/World/Game/Perc
 SCR_AIWorld AIWorld : "{E0A05C76552E7F58}Prefabs/AI/SCR_AIWorld.et" {
  coords 90 1 114
 }
-EV_Messlauf Messlauf {
+EV_Messlauf2 Messlauf {
  coords 100 1 100
- m_fPauseS 900
+ m_eLauf PROBE_1
 }

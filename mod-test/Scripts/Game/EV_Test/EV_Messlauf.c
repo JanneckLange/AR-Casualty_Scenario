@@ -1,34 +1,3 @@
-//------------------------------------------------------------------------------------------------
-//! Eine Figur des Messlaufs mit ihrem Fall und ihrem Zeitplan
-class EV_Messfigur
-{
-	string m_sName;
-	ref EV_Verwundung m_Fall;           //!< leer = Vergleichsfigur, gesetzt nur mit Aufrufen von Spiel und ACE
-	bool m_bWecken = false;             //!< am Ende der Pause
-	bool m_bNeueWunde = false;          //!< nach einem Drittel der Pause
-	bool m_bInfusionSofort = false;
-	bool m_bInfusionSpaeter = false;    //!< nach einem Fünftel der Pausendauer
-	bool m_bAtemwegFreimachen = false;  //!< nach vier Fünfteln der Pausendauer
-	bool m_bAtemwegFreihalten = false;
-	ref EV_Verwundung m_ZweiterFall;    //!< wird später auf dieselbe Figur gesetzt
-	float m_fZweiterNachS;              //!< ab dem ersten Setzen
-	
-	IEntity m_Figur;
-	SCR_CharacterDamageManagerComponent m_Verwaltung;
-	SCR_CharacterControllerComponent m_Steuerung;
-	ACE_Medical_VitalsComponent m_Werte;
-	float m_fStart = -1;                //!< Spielzeit in s, ab hier zählt T
-	float m_fGeweckt = -1;
-	bool m_bTot = false;
-	
-	//------------------------------------------------------------------------------------------------
-	void EV_Messfigur(string name, EV_Verwundung fall = null)
-	{
-		m_sName = name;
-		m_Fall = fall;
-	}
-}
-
 [EntityEditorProps(category: "EV/Test", description: "Messlauf Schritt 1: erzeugt die Figuren, setzt die Fälle, schreibt Messzeilen")]
 class EV_MesslaufClass : GenericEntityClass
 {
@@ -104,16 +73,18 @@ class EV_Messlauf : GenericEntity
 		bool pneu = ACE_Medical_PneumothoraxSystem.GetInstance(welt) != null;
 		bool erbrechen = ACE_Medical_VomitSystem.GetInstance(welt) != null;
 		bool takt = ACE_FrameJobSystem.GetInstance() != null;
+		bool eigenes = EV_VerwundeteSystem.GetInstance() != null;
 		
 		float blutung = -1;
 		SCR_BaseGameMode modus = SCR_BaseGameMode.Cast(GetGame().GetGameMode());
 		if (modus && modus.GetGameModeHealthSettings())
 			blutung = modus.GetGameModeHealthSettings().GetBleedingScale();
 		
-		Print(string.Format("EV_MESS SYSTEME automat=%1 pneumothorax=%2 erbrechen=%3 takt=%4 blutungsfaktor=%5 pause=%6", automat, pneu, erbrechen, takt, blutung, m_fPauseS));
+		Print(string.Format("EV_MESS SYSTEME automat=%1 pneumothorax=%2 erbrechen=%3 takt=%4 blutungsfaktor=%5 dauer=%6", automat, pneu, erbrechen, takt, blutung, GetDauerS()));
+		Print(string.Format("EV_MESS SYSTEME_EIGEN verwundete=%1", eigenes));
 		Print(string.Format("EV_MESS SPRACHE Pow(0.5,2/3)=%1", Math.Pow(0.5, 2/3)));
 		
-		if (!gut || !automat || !pneu || !erbrechen || !takt || Math.AbsFloat(blutung - 1.15) > 0.001)
+		if (!gut || !automat || !pneu || !erbrechen || !takt || !eigenes || Math.AbsFloat(blutung - 1.15) > 0.001)
 		{
 			Print("EV_MESS FEHLER Vorprüfung nicht bestanden, es wird nicht gemessen", LogLevel.ERROR);
 			SCR_HintManagerComponent.ShowCustomHint("Vorprüfung nicht bestanden. Du kannst mit Esc beenden.", "EV Messlauf", 60);
@@ -271,21 +242,55 @@ class EV_Messlauf : GenericEntity
 	}
 	
 	//------------------------------------------------------------------------------------------------
+	protected float GetDauerS()
+	{
+		return 60 + m_fPauseS + NACHLAUF_S;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected float GetTaktS()
+	{
+		return 1;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected vector GetPlatz(EV_Messfigur figur, int nr)
+	{
+		if (figur.m_bEigenerPlatz)
+			return GetOrigin() + figur.m_vPlatz;
+
+		vector ort = GetOrigin();
+		int reihe = nr / JE_REIHE;
+		int spalte = nr - reihe * JE_REIHE;
+		ort[0] = ort[0] + spalte * ABSTAND_M;
+		ort[2] = ort[2] + reihe * ABSTAND_M;
+		return ort;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Alle Figuren stehen, gesetzt wird 3 s später
+	protected void NachErzeugen()
+	{
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void Abschluss()
+	{
+	}
+
+	//------------------------------------------------------------------------------------------------
 	protected void Erzeuge(float jetzt)
 	{
 		if (m_iErzeugt >= m_aFiguren.Count())
 		{
 			m_iSchritt = 2;
+			NachErzeugen();
 			m_fNaechster = jetzt + 3;
 			return;
 		}
 		
 		EV_Messfigur figur = m_aFiguren[m_iErzeugt];
-		vector ort = GetOrigin();
-		int reihe = m_iErzeugt / JE_REIHE;
-		int spalte = m_iErzeugt - reihe * JE_REIHE;
-		ort[0] = ort[0] + spalte * ABSTAND_M;
-		ort[2] = ort[2] + reihe * ABSTAND_M;
+		vector ort = GetPlatz(figur, m_iErzeugt);
 		m_iErzeugt++;
 		m_fNaechster = jetzt + 0.1;
 		
@@ -294,7 +299,11 @@ class EV_Messlauf : GenericEntity
 		Math3D.MatrixIdentity4(angaben.Transform);
 		angaben.Transform[3] = ort;
 		
-		figur.m_Figur = GetGame().SpawnEntityPrefab(Resource.Load(FIGUR), GetGame().GetWorld(), angaben);
+		ResourceName prefab = FIGUR;
+		if (!figur.m_sPrefab.IsEmpty())
+			prefab = figur.m_sPrefab;
+
+		figur.m_Figur = GetGame().SpawnEntityPrefab(Resource.Load(prefab), GetGame().GetWorld(), angaben);
 		SCR_ChimeraCharacter charakter = SCR_ChimeraCharacter.Cast(figur.m_Figur);
 		if (!charakter)
 		{
@@ -338,7 +347,7 @@ class EV_Messlauf : GenericEntity
 		m_iSchritt = 3;
 		m_fNaechster = jetzt;
 		Print(string.Format("EV_MESS GESETZT zeit=%1", jetzt));
-		SCR_HintManagerComponent.ShowCustomHint(string.Format("Messung läuft, noch rund %1 min. Fenster offen lassen.", Math.Ceil((60 + m_fPauseS + NACHLAUF_S) / 60)), "EV Messlauf", 30);
+		SCR_HintManagerComponent.ShowCustomHint(string.Format("Messung läuft, noch rund %1 min. Fenster offen lassen.", Math.Ceil(GetDauerS() / 60)), "EV Messlauf", 30);
 	}
 	
 	//------------------------------------------------------------------------------------------------
@@ -434,7 +443,7 @@ class EV_Messlauf : GenericEntity
 	//------------------------------------------------------------------------------------------------
 	protected void Messe(float jetzt)
 	{
-		m_fNaechster = m_fNaechster + 1;
+		m_fNaechster = m_fNaechster + GetTaktS();
 		
 		foreach (EV_Messfigur figur : m_aFiguren)
 		{
@@ -461,10 +470,11 @@ class EV_Messlauf : GenericEntity
 				FolgeZeitplan(figur, jetzt - figur.m_fStart, jetzt);
 		}
 		
-		if (jetzt - m_fBeginn < 60 + m_fPauseS + NACHLAUF_S)
+		if (jetzt - m_fBeginn < GetDauerS())
 			return;
 		
 		m_iSchritt = 4;
+		Abschluss();
 		Print(string.Format("EV_MESS ENDE zeit=%1", jetzt));
 		SCR_HintManagerComponent.ShowCustomHint("Fertig. Du kannst mit Esc beenden.", "EV Messlauf", 600);
 	}
