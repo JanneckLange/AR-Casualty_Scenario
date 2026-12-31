@@ -17,9 +17,11 @@ Fünf Schritte (Mod-Plan, Abschnitt 14), einer nach dem anderen. Jeder läuft du
 | 5 Veröffentlichen | `veroeffentlichen` | Tag, Website, Workshop | **STOPP 3: Ja des Nutzers für genau diese Version** |
 
 - Sitzung beginnen: `node werkzeug/ev.mjs stand` (läuft von selbst beim Start). Der Pfeil zeigt Schritt, Phase und was als Nächstes kommt.
-- Freigaben kommen nur vom Nutzer im Chat und werden mit Datum als `**freigegeben**` in `stand.md` eingetragen. Nie selbst freigeben.
+- Einen Schritt beginnt der Nutzer ("Schritt 1", "weiter"), auch das Planen. Ist einer fertig, den nächsten vorschlagen und warten.
+- Freigaben kommen nur vom Nutzer im Chat. Stopp 1 und 2 mit Datum als `**freigegeben**` in `stand.md` eintragen, Stopp 3 gilt je Version und steht beim Upload in `.wz/workshop/<x.y.z>/freigabe.txt`. Nie selbst freigeben.
 - Weicht eine Messung von der Rechnung ab, wird zuerst der Mod-Plan geändert, dann der Code.
-- Phase 5 nur, wenn der Nutzer eine Version will. Kleine Korrekturen an Fertigem beginnen bei Phase 2 und enden mit Phase 4.
+- Phase 5 nur, wenn der Nutzer eine Version will. Kleine Korrekturen beginnen bei Phase 2, Stopp 2 gilt auch für sie. Klein heißt: ein Fehler wird behoben, die Mod kann danach nichts anderes,
+  und es kommt kein neuer Eingriff in eine fremde Klasse dazu.
 - Jede Anmerkung des Nutzers und jeder neue Fehler: Skill `erkenntnis`.
 - Nach jedem Stopp ist ein guter Zeitpunkt für eine frische Sitzung: `stand.md` und `plan.md` genügen. Dem Nutzer vorschlagen.
 
@@ -39,7 +41,7 @@ Fünf Schritte (Mod-Plan, Abschnitt 14), einer nach dem anderen. Jeder läuft du
   fremden Code einchecken.
 - Committen und pushen auf `main` darfst du selbst nach jedem geprüften Stand (Nutzer 31.12.2026). Tag, Version und Workshop nur mit seinem Ja für genau diese Nummer.
 - Commits laufen in diesem Repo über die noreply-Adresse von GitHub (`git config user.email`), das bleibt so.
-- Lizenz GPL-2.0 wie Casualty Inspect Plus. Doku-Seite deutsch, README und Workshop-Text englisch mit deutschem Absatz.
+- Lizenz GPL-2.0 wie bei Casualty Inspect Plus, der anderen ACE-Mod des Nutzers (`JanneckLange/AR-Casualty_Inspect_Plus`, öffentlich). Doku-Seite deutsch, README und Workshop-Text englisch mit deutschem Absatz.
 
 ## Werkzeug und Tokens sparen
 
@@ -73,5 +75,5 @@ Spiel und Tools: `D:\SteamLibrary\steamapps\common\`. Installierte Mods: `Docume
 
 ## Stand (31.12.2026)
 
-- Gerüst steht, Werkzeug mit Gegenproben. **Kein Mod-Code, nichts im Spiel gemessen.** Schritt 1 beginnt, wenn der Nutzer es sagt.
+- Gerüst steht, Werkzeug mit Gegenproben. **Kein Mod-Code, nichts im Spiel gemessen.** Schritt 1 wartet auf das Startwort des Nutzers.
 - Nicht geprüft, weil es ohne Mod nicht geht: `ev wb start`, `ev packen`, `ev release hochladen` gegen die echte Workbench; ob sie ACE und `mod-test/` lädt.

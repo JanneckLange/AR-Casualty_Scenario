@@ -13,11 +13,12 @@ Alle `release`-Befehle enden mit 0 = bereit, 1 = etwas fehlt, 2 = nur offene Pun
    - `CHANGELOG.md`: "Unveröffentlicht" leeren, Inhalt unter `## x.y.z`.
    - `workshop/TEXTE.md`: Version, `## Changelog x.y.z` (englisch, kurz), Summary (höchstens 200 Zeichen), Description mit ACE Dev, GPL-2.0 und Adresse der Website. Bilder nach `workshop/`.
    - `docs/index.md`: "Version x.y.z". `version.json`: `{ "version": "x.y.z", "datum": "JJJJ-MM-TT" }`. Beim ersten Mal anlegen, ihre Änderung löst den Bau der Website aus.
-3. Commit und Push, dann `ev packen` und `ev release pruefen x.y.z`: kein `FEHLT` mehr.
+   - Kommt die Version vor Schritt 5: Seiten zu Funktionen, die es noch nicht gibt, aus `docs/`, `zensical.toml` und den Verweisen in `docs/index.md` nehmen.
+3. Agent `doku-pruefer` über `docs/`, README, Änderungsliste und Workshop-Text. Commit und Push, dann `ev packen` und `ev release pruefen x.y.z`: kein `FEHLT` mehr.
 4. **STOPP 3.** Vorlegen: Nummer, Änderungen in Sätzen, jeder offene Punkt, was nicht geprüft ist, was damit öffentlich wird, wer in den Workshop hochlädt. Nach GitHub **und** Workshop zusammen fragen, dann warten.
    Ein Ja zu einer früheren Version oder zu etwas anderem zählt nicht.
 5. **GitHub:** `git tag vx.y.z`, `git push origin main vx.y.z`.
-   Bei der **ersten** Version vorher der Nutzer: Verlauf auf Privates durchsehen, Repo auf öffentlich stellen, `Settings > Pages > Source: GitHub Actions`. Danach den Lauf "Doku" von Hand starten, falls er schon ohne Pages lief.
+   Bei der **ersten** Version vorher der Nutzer: Verlauf auf Privates durchsehen (Pfade dieses Rechners stehen in `CLAUDE.md`, Skills und `werkzeug/`, das ihm sagen), Repo auf öffentlich stellen, `Settings > Pages > Source: GitHub Actions`. Danach den Lauf "Doku" von Hand starten, falls er schon ohne Pages lief.
 6. **Workshop:** `ev release workshop x.y.z` legt Texte und Bilder nach `.wz/workshop/x.y.z/`.
    - *Erste Version, Summary oder Description neu:* der Nutzer, in der Workbench unter `Workbench > Publish Project`. Ihm Schritte und Ordner nennen, Lizenz GPL-2.0.
    - *Sonst:* du, als Hintergrundaufgabe: `ev release hochladen x.y.z --freigabe="<Wortlaut des Nutzers>"`. Den Wortlaut nie erfinden. `GESPERRT` beheben, nicht umgehen. Anmeldung und Skript-Freigabe macht der Nutzer.

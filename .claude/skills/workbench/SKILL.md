@@ -9,7 +9,7 @@ description: Arbeiten mit der Enfusion Workbench für Casualty Scenario - starte
 
 ## Regeln
 - Starten: `ev wb start` **als Hintergrundaufgabe**, rund eine Minute warten, nichts dahinter verketten (F115). Öffnet `mod-test/`, sonst `mod/`; `--mod` nur die Mod. Für den Nutzer: `--nutzer`, dann beendet sie niemand ohne Rückfrage.
-- Beenden: `ev wb stop`. Nie nach Programmname.
+- Beenden: `ev wb stop`. Nie nach Programmname. Ist sie für den Nutzer offen, erst fragen, dann mit `--ja`.
 - Läuft eine fremde (Nutzer oder Schilder-Projekt): nicht daneben starten, fragen. Beide brauchen Port 5775.
 - "Script Authorization Required" beantwortet nur der Nutzer.
 - Skripte geändert: `ev wb start --neu`. Die Workbench lädt im Hintergrund nicht zuverlässig nach.
@@ -19,7 +19,7 @@ description: Arbeiten mit der Enfusion Workbench für Casualty Scenario - starte
 Nach jedem Teil das Ergebnis lesen, bevor der nächste kommt.
 
 ## Steuern
-`netz(funktion, daten)` in `werkzeug/pak.mjs` ruft Helfer in der laufenden Workbench auf. Sie müssen als Skripte in `mod-test/Scripts/WorkbenchGame/` liegen; das entsteht in Schritt 1. Vorlagen (nur lesen):
+`netz(funktion, daten)` in `werkzeug/pak.mjs` ruft Helfer in der laufenden Workbench auf. Sie müssen als Skripte in `mod-test/Scripts/WorkbenchGame/` liegen; das entsteht in Schritt 1, ein eigener `ev`-Befehl dafür auch. Vorlagen (nur lesen):
 `C:/Users/lange/Documents/Claude_Blender/NDS_Schilder/dev/Scripts/WorkbenchGame/` und die Befehle in `.../NDS_Schilder/wb.sh`. Was sich bewährt, hier eintragen.
 
 ## Wenn etwas hängt

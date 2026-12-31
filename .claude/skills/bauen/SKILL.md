@@ -5,7 +5,7 @@ description: Phase 2 eines Schritts der Mod Casualty Scenario - schreibt den Enf
 
 # Phase 2: Bauen
 
-**Voraussetzung:** In `stand.md` steht Stopp 1 als `**freigegeben**`. Fehlt das, zurück zu `planen`. Ausnahme: kleine Korrekturen an bereits getestetem Code.
+**Voraussetzung:** In `stand.md` steht Stopp 1 als `**freigegeben**`. Fehlt das, zurück zu `planen`. Ausnahme: kleine Korrekturen nach `CLAUDE.md`.
 
 1. **Reihenfolge:** das Unsicherste aus `plan.md` zuerst, in der kleinsten Form, die sich messen lässt. Nicht alles schreiben und dann das erste Mal übersetzen.
 2. **Schreiben** nach `.claude/rules/enforce-skript.md`. Ist beim Schreiben eine Signatur unklar: nachschlagen, nicht raten.

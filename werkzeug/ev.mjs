@@ -14,15 +14,15 @@ async function stand() {
 const HILFE = `node werkzeug/ev.mjs <Befehl>
   stand                          Schritte mit Phase, Mod, Workbench, ACE-Version, Git
   wb start [--mod] [--neu] [--nutzer]   eigene Workbench (Hintergrundaufgabe); --nutzer = für den Nutzer offen lassen
-  wb stop                        nur die eigene beenden
-  log [--max=15] [--suche=<Regex>]      Fehlerzeilen der letzten Workbench-Sitzung, zusammengefasst
+  wb stop [--ja]                 nur die eigene beenden; --ja nach dem Ja des Nutzers, wenn sie für ihn offen ist
+  log [--max=15] [--suche=<Regex>] [--datei=<console.log>]   Fehlerzeilen der letzten Workbench-Sitzung, zusammengefasst
   packen                         Mod packen und Inhalt prüfen
   lies <Pfad oder Name> [--von=] [--zeilen=]     Spieldatei zeigen
   ordner [Pfad oder Wort]        Spielordner, findet auch Namensteile
   suche "<Regex>" ["<Pfadfilter>"]      Spielskripte durchsuchen
   mods <Mod> [version | liste | suche "<Regex>" | lies <Name>]   installierte Mods ansehen, auch ACE
   verlauf                        erwartete Zeiten der Vorlagen aus dem Rechenmodell
-  release stand | pruefen | workshop | hochladen | nachher <x.y.z>    Veröffentlichen (Skill veroeffentlichen)
+  release stand | pruefen | workshop | hochladen | nachher <x.y.z>    Veröffentlichen (Skill veroeffentlichen); hochladen braucht --freigabe="<Wortlaut>"
   test                           alle Gegenproben des Werkzeugs`;
 
 export function zerlegeAufruf(roh) { const opt = {}, arg = []; for (const a of roh) { const m = /^--([a-z-]+)(?:=([\s\S]*))?$/.exec(a); if (m) opt[m[1]] = m[2] ?? true; else arg.push(a); } return { befehl: arg.shift(), arg, opt }; }

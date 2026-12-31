@@ -11,6 +11,7 @@ Nächster Schritt: wartet auf Schritt 2
 
 ## Hinweise
 
+- Den Nutzer beim Planen fragen: Abschnitt 3.1 des Mod-Plans bietet unter "Weitere" die vorhandenen Regler für Blutungstempo und Erholung an, Abschnitt 5 verwirft den Regler Blutungstempo, und nach Abschnitt 6 ist das Tempo nur über die Verlangsamung änderbar. Was gilt?
 - Texte zweisprachig (deutsch, englisch) über eine Sprachtabelle.
 
 ## Verlauf

@@ -11,7 +11,7 @@ Lies zuerst `.claude/rules/enforce-skript.md`, das `plan.md` des Schritts und di
 Prüfe:
 1. **Signaturen:** Jede überschriebene Methode gibt es genau so in `.wz/ace/` oder `.wz/spiel/` (Rückgabe, Parameter, `protected`, `out`). Fundstelle nennen.
 2. **Ohne Eintrag unverändert:** Läuft eine Figur ohne unsere Werte exakt durch den alten ACE-Code? Jeden Weg durchgehen.
-3. **Pause und Verlangsamung:** wirken auf alle in Abschnitt 11 genannten Stellen, nie auf Behandlung und Erholung.
+3. **Pause und Verlangsamung:** wirken auf alle in Abschnitt 11 genannten Stellen. Die Pause hält auch die Erholung an, die Verlangsamung nie. Behandlung läuft immer normal schnell und weckt aus der Pause.
 4. **Server und Client:** Zustand nur auf dem Server, `RplProp` für das, was Clients lesen, Rechteprüfung bei Anfragen.
 5. **Absturz:** `null`, gelöschte Figuren in Listen, Teilen durch 0, Zonen auf 0, Schalter der Mission, die nach einem Fehler umgestellt bleiben.
 6. **Plan:** Fehlt etwas aus `plan.md`? Ist etwas dazugekommen, das dort nicht steht?

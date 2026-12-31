@@ -18,7 +18,7 @@ paths:
 
 **Zonen**
 - Namen aus Abschnitt 10 des Mod-Plans (`LThigh`, nicht `LeftLeg`). Schlagadern über den Zonennamen suchen, nie über die Klasse: Hitzones ist nicht zwingend.
-- Nie auf 0 setzen, sonst stirbt der NPC. Jede Zone auf `null` prüfen.
+- Körperzonen nie auf 0 setzen, sonst stirbt der NPC. Ausnahme ist die Resilienz: 0 heißt dort bewusstlos (Abschnitt 10). Jede Zone auf `null` prüfen.
 
 **Ablage**
 - `mod/Scripts/Game/EV/` nach Abschnitt 9 des Mod-Plans. Test- und Messhelfer nur in `mod-test/`, Workbench-Helfer dort unter `Scripts/WorkbenchGame/`.

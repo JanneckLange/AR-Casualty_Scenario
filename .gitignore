@@ -2,6 +2,8 @@
 .wz/
 .claude/settings.local.json
 node_modules/
+# Helfer von enfusion-mcp für den Test in der Workbench: fremder Code, nur lokal
+mod-test/Scripts/WorkbenchGame/EnfusionMCP/
 # von der Workbench und beim Bauen der Website erzeugt
 resourceDatabase.rdb
 site/
