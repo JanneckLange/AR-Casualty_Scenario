@@ -35,6 +35,7 @@ Reihenfolge der Mittel: **Gegenprobe oder Sperre im Werkzeug** (am besten) > **C
 | V03 | `ev`-Befehl endet stumm mit Code 13 | zwei Module laden sich gegenseitig, während `ev.mjs` auf eines wartet | Gemeinsames in ein eigenes Modul; `befehle.test.mjs` ruft jeden Befehl wirklich auf |
 | V06 | Ein Fall stirbt früher als 45 s nach der Pause, oder ein Feld legt fest, wie es ausgeht | Vorlage nur nach Schwere gewählt, ohne die Zeit zu rechnen; Wunsch "stirbt sicher" als Schalter statt als Wunden geplant | `ev test` rechnet jede Vorlage und meldet unter 45 s; neue Felder an der Prüffrage messen (Mod-Plan, Abschnitt 2, Punkt 6) |
 | V07 | Nutzer muss fast jeden Nachschlage-Befehl bestätigen, obwohl `ev lies` und `ev suche` erlaubt sind | die Erlaubnis gilt für den nackten Befehl. Verpackt in `cd`, Variablen, Funktionen und Umleitungen passt sie nicht, und ein `rm` darin fragt immer | mehrere Fragen in einem Aufruf (`lies A.c:70-130 B.c`, `suche "X" + "Y"`), Gegenprobe vorhanden; Regel in `CLAUDE.md` und im Agent `ace-leser` |
+| V08 | Messung "KI ist aus" ist gut, beweist aber nichts | einzeln mit `SpawnEntityPrefab` erzeugte Figuren haben nie eine laufende KI, erst Gruppe oder Editor schalten sie ein | `EV_Messlauf2` schaltet sie vor dem Setzen ein und meldet `EV_MESS KI_EIN an= von=`; dazu eine Kontrollfigur, die ihre KI behält |
 | F12 | Zustand gilt nur auf einem Rechner | `RplComponent` oder `RplProp` fehlt | Server setzt, Clients lesen; Agent `skript-pruefer` |
 
 ## C. Veröffentlichen

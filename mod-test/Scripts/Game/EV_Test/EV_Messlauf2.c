@@ -147,7 +147,7 @@ class EV_Messlauf2 : EV_Messlauf
 			{
 				BaueRolle();
 				BaueProbe1();
-				BaueHaltungsVergleich();
+				BaueHaltungsKontrolle();
 				break;
 			}
 
@@ -233,24 +233,19 @@ class EV_Messlauf2 : EV_Messlauf
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! Falls der Weg der Mod nicht reicht: zwei andere Wege, eine Figur hinzulegen
-	protected void BaueHaltungsVergleich()
+	//! Kontrolle zu A1: hingelegt wie von der Mod, aber die KI läuft weiter. Bleibt auch sie liegen, sagt A1 über die KI nichts aus
+	protected void BaueHaltungsKontrolle()
 	{
-		EV_Messfigur figur = Gesund("HB");
+		EV_Messfigur figur = Gesund("HK");
 		figur.m_bZusatz = true;
 		figur.Dann(5, EV_EBefehl.HINLEGEN);
-		figur.Dann(8, EV_EBefehl.KI_AUS);
-
-		figur = Gesund("HC");
-		figur.m_bZusatz = true;
-		figur.Dann(5, EV_EBefehl.HALTUNG_ZWANG);
-		figur.Dann(5, EV_EBefehl.KI_AUS);
 	}
 
 	//------------------------------------------------------------------------------------------------
 	//! Plan 6.2 bis 6.6, ohne die Figuren aus Probe 1
 	protected void BaueRest()
 	{
+		BaueHaltungsKontrolle();
 		BaueRetten();
 		BaueWecken();
 		BaueEingefroren();
@@ -586,9 +581,39 @@ class EV_Messlauf2 : EV_Messlauf
 
 		BildeGruppe("A3", "A3s");
 		BildeGruppe("A3k", "A3ks");
+		BildeGruppe("A1");
+		BildeGruppe("A2");
+		BildeGruppe("HK");
+		SchalteKiEin();
 
 		if (m_eLauf == EV_ELauf.HANDPROBE && m_Helfer && m_Helfer.m_Figur)
 			GibMaterial(m_Helfer.m_Figur);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Einzeln erzeugte Figuren haben keine laufende KI. Dann bewiese der Lauf nicht, dass die Mod sie abschaltet
+	protected void SchalteKiEin()
+	{
+		int soll = 0;
+		int an = 0;
+		foreach (EV_Messfigur figur : m_aFiguren)
+		{
+			if (!figur.m_Figur || figur == m_Spieler || (!figur.m_Fall && !figur.m_bKiAn))
+				continue;
+
+			soll++;
+			AIControlComponent ki = AIControlComponent.Cast(figur.m_Figur.FindComponent(AIControlComponent));
+			if (!ki)
+				continue;
+
+			if (!ki.IsAIActivated())
+				ki.ActivateAI();
+
+			if (ki.IsAIActivated())
+				an++;
+		}
+
+		Print(string.Format("EV_MESS KI_EIN an=%1 von=%2", an, soll));
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -636,11 +661,15 @@ class EV_Messlauf2 : EV_Messlauf
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected void BildeGruppe(string erster, string zweiter)
+	//! \param[in] zweiter leer: Gruppe mit nur einer Figur
+	protected void BildeGruppe(string erster, string zweiter = "")
 	{
 		EV_Messfigur a = FindeFigur(erster);
 		EV_Messfigur b = FindeFigur(zweiter);
-		if (!a || !b || !a.m_Figur || !b.m_Figur)
+		if (!a || !a.m_Figur)
+			return;
+
+		if (!zweiter.IsEmpty() && (!b || !b.m_Figur))
 			return;
 
 		EntitySpawnParams angaben = new EntitySpawnParams();
@@ -656,7 +685,11 @@ class EV_Messlauf2 : EV_Messlauf
 		}
 
 		gruppe.InitFactionKey("US");
-		bool gut = gruppe.AddAIEntityToGroup(b.m_Figur) && gruppe.AddAIEntityToGroup(a.m_Figur);
+		bool gut = true;
+		if (b)
+			gut = gruppe.AddAIEntityToGroup(b.m_Figur);
+
+		gut = gruppe.AddAIEntityToGroup(a.m_Figur) && gut;
 		Print(string.Format("EV_MESS GRUPPE %1 mit %2 gut=%3 mitglieder=%4", erster, zweiter, gut, gruppe.GetAgentsCount()));
 	}
 

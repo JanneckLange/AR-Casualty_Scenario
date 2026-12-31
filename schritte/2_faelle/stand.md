@@ -1,7 +1,7 @@
 # Schritt 2: Fälle
 
 Phase: 3 Testen
-Nächster Schritt: Probe 1 (`m_eLauf PROBE_1` ist eingestellt, rund 8 min), dann Probe 2, Messlauf, Handprobe (`handprobe.md`)
+Nächster Schritt: Probe 2 (`m_eLauf PROBE_2` ist eingestellt, rund 11 min), dann Messlauf, Handprobe (`handprobe.md`)
 
 - Stopp 1 Plan des Schritts: **freigegeben** 31.12.2026
 - Stopp 2 Test: offen
@@ -28,3 +28,4 @@ Nächster Schritt: Probe 1 (`m_eLauf PROBE_1` ist eingestellt, rund 8 min), dann
 - 31.12.2026: Nutzer: "Plan bleibt. Ändern der einstellung kommt in die Readme, mit info über effekt". Gemessen wird also weiter mit `m_bCardiacArrestForAIEnabled` 0, der Hinweis steht in `README.md`. Stopp 1 ist damit noch nicht freigegeben.
 - 31.12.2026: Stopp 1 freigegeben (Nutzer: "Freigegeben / Ich baue alles nach Plan, das Unsicherste zuerst. Der Langlauf bleibt freiwillig").
 - 31.12.2026: gebaut, einmal gegengelesen, Befunde behoben, ohne Fehlerzeile übersetzt. Im Spiel ist noch nichts davon gelaufen. Abweichungen und Grenzen: `plan.md`, Abschnitt 9.
+- 01.01.2027: Probe 1 gelaufen (`messung.md`). Haltung, Abstand, Medikamente und Zeiten bis zum Tod passen. Die KI lief dabei bei keiner Figur, das prüft erst Probe 2.

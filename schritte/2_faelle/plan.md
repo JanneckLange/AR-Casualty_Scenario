@@ -243,12 +243,14 @@ Alle klein, an dem, was freigegeben ist, ändern sie nichts.
 - Ist die Zunge verlegt, liegt der Bewusstlose auf dem Rücken: Nur dort gibt es in ACE den Handgriff dagegen.
 - "Vorher heilen" beendet auch laufende Infusionen (`FullHeal(false)`).
 - Ein Merker `m_EV_bEingefroren` sagt auch den Clients, dass die Kleidung nicht weiter blutig wird.
-- Probe 1 enthält zwei Vergleichsfiguren zur Haltung: `HB` legt sich hin und verliert die KI erst 3 s später, `HC` wird mit `ForceStance` gezwungen.
+- Probe 1 enthielt zwei Vergleichsfiguren zur Haltung: `HB` legt sich hin und verliert die KI erst 3 s später, `HC` wird mit `ForceStance` gezwungen. Letzteres wirkt nicht. Ab Probe 2 stattdessen die Kontrolle `HK`: hingelegt, aber mit laufender KI.
+- Einzeln erzeugte Figuren haben keine laufende KI. Der Lauf schaltet sie ab Probe 2 vor dem Setzen ein und meldet, wie viele an sind (`EV_MESS KI_EIN`).
 - Die fünf `T2_Pneumothorax` werden im Abstand von 12 s geweckt, weil ACE für alle im selben Minutentakt würfelt.
 
 Grenzen, die in die Doku gehören:
 
 - Übernimmt ein Game Master einen Verwundeten und gibt ihn wieder frei, schaltet das Spiel dessen KI ein (`SCR_PlayerController.c`:392). Gehört zu Schritt 3.
+- Wird eine Figur erst verwundet und danach in eine Gruppe aufgenommen, schaltet das Spiel ihre KI ein (`SCR_AIGroup.c`:1941, nur gelesen): erst die Gruppe, dann `Setze`. Wichtig für Schritt 4.
 - Ein versorgter NPC bleibt liegen, bis er geheilt wird (`FullHeal`). Kameraden kümmern sich so lange nicht um ihn.
 - Wird der Atemweg in den ersten 5 s nach dem Setzen behandelt, ist er danach wieder verlegt.
 - Schmerz ohne Verletzung klingt mit den Standardwerten von ACE ab, in den Missionen nicht.
