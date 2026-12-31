@@ -77,8 +77,10 @@ Es zeigt nur an. Zum Bearbeiten Rechtsklick. Das vorhandene Panel mit den ACE-Ze
 
 ## 4. Pause
 
-- Der Zustand ist eingefroren (Nutzer, 31.12.2026: "Ist ein patient freezed ist sein zustand eingefroren"). Für diese Figur vergeht keine ACE-Zeit: kein Blutverlust, kein Gehirnschaden, keine Erholung, Kreislauf und Lunge stehen, Medikamente klingen nicht ab, die Sperrzeit nach dem Erbrechen läuft nicht. Die ACE-Werte bleiben eingetragen.
-- Kommt zum ersten Mal ein Spieler in den Radius, der lebt, wach ist und nicht selbst als Verwundeter eingetragen ist, läuft ACE ab dort weiter: normal, oder verlangsamt, wenn das an ist. Von selbst geht es nicht zurück in die Pause.
+- Der Zustand ist eingefroren (Nutzer, 31.12.2026: "Ist ein patient freezed ist sein zustand eingefroren"). Für diese Figur vergeht keine ACE-Zeit: kein Blutverlust, kein Gehirnschaden, keine Erholung, Kreislauf und Lunge stehen, Medikamente altern nicht und wirken nicht weiter, die Sperrzeit nach dem Erbrechen läuft nicht. Die ACE-Werte bleiben eingetragen.
+- **Sie beginnt nur auf Befehl:** durch ein Skript, durch den Game Master oder durch die Einstellung eines vorbereiteten Falls in der Mission. Entfernt sich ein Spieler, setzt sie nicht wieder ein. Nutzer, 01.01.2027: "freeze setzt nicht wieder ein, wenn spieler sich entfernt. Freeze startet nur per befehl durch script oder gm".
+- Hat eine Figur beim Pausieren schon Medikamente, steht auch deren Wirkung still und läuft nach dem Wecken an derselben Stelle weiter. Nutzer, 01.01.2027: "Hat ein NPC medikamente und wird dann eingefrohren, dann soll auch die wirklung still stehen".
+- Kommt zum ersten Mal ein Spieler in den Radius, der lebt und wach ist, läuft ACE ab dort weiter: normal, oder verlangsamt, wenn das an ist. Ein Spieler, der selbst ein unversorgter Verwundeter ist, zählt nicht mit.
 - Nicht geweckt wird durch die Kamera des Game Masters, den Verwundeten selbst und andere NPC. Eine Behandlung weckt immer.
 - Der Abstand zählt räumlich, auch durch Wände und aus Fahrzeugen.
 - Schüsse und Explosionen wirken auch in der Pause.
@@ -214,7 +216,7 @@ Reihenfolge: anhalten -> heilen (nur bei Vorlage) -> Wunden -> Blut -> Pneumotho
 | Pneumothorax | `ACE_Medical_VitalsComponent.SetPneumothoraxScale(x)`, `SetHasTensionPneumothorax(b)`. Nur `SetPneumothoraxScale` meldet die Figur beim ACE-System an, ein Spannungspneumothorax braucht deshalb immer auch einen Wert über 0 |
 | Atemweg | `SetIsAirwayObstructed(b)` Zunge, `SetIsAirwayOccluded(b)` Erbrochenes |
 | Bewusstlos | `GetResilienceHitZone().SetHealthScaled(0)` und `UpdateConsciousness()` |
-| Schmerz | `ACE_Medical_GetPainHitZone().SetHealthScaled(1 - x)` |
+| Schmerz | `ACE_Medical_GetPainHitZone().SetHealthScaled(1 - x)`. ACE rechnet nicht geradlinig: unter x = 0,2 kein Schmerz, darüber Stärke x / 0,667, ab 0,67 voll. Bei 0,5 also Stärke 0,75 und Puls 117,5 (gemessen 01.01.2027) |
 | Tot | zuerst `SCR_GarbageSystem.GetByEntityWorld(e).UpdateBlacklist(e, true)`, dann `Kill(GetInstigator())` |
 
 - Zonen: `Head Neck Chest Abdomen Hips LArm RArm LForearm RForearm LHand RHand LThigh RThigh LCalf RCalf LFoot RFoot`. "LeftArm" gibt es nicht.

@@ -257,11 +257,13 @@ class EV_Messlauf2 : EV_Messlauf
 	protected void BaueRetten()
 	{
 		EV_Messfigur figur = MitFall("H1", Vorlage("T4_Mehrfach"));
+		figur.m_bAtemwegFreihalten = true; // Bewusstlose erbrechen nach einigen Minuten, hier geht es um Blutung und Lunge
 		figur.Dann(PAUSE_VORLAGE_S, EV_EBefehl.WECKEN);
 		BehandleT4(figur, PAUSE_VORLAGE_S + 10);
 
 		// Geweckt kurz vor dem Minutenwurf von ACE: So fallen zwei Würfe in die Behandlung. Darum das Pflaster gleich nach der Nadel
 		figur = MitFall("H1b", Vorlage("T4_Mehrfach"));
+		figur.m_bAtemwegFreihalten = true;
 		figur.Dann(PAUSE_VORLAGE_S - 5, EV_EBefehl.WECKEN);
 		BehandleT4(figur, PAUSE_VORLAGE_S + 5, true);
 

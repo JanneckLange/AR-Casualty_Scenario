@@ -54,7 +54,7 @@ Was du hier nicht angibst, bleibt an der Figur, wie es ist. Einzige Ausnahme: We
 | `m_fBlut` | unverändert | Blutmenge, 0 bis 1 |
 | `m_fPneumothorax` | unverändert | Lungenverlust, 0 bis 1 |
 | `m_bSpannungspneumothorax` | `false` | wirkt nur zusammen mit `m_fPneumothorax` über 0 |
-| `m_fSchmerz` | unverändert | 0 = keiner, 1 = stärkster |
+| `m_fSchmerz` | unverändert | 0 = keiner, ab 0,2 spürbar, ab 0,67 am stärksten |
 | `m_bBewusstlos` | `false` | macht bewusstlos. ACE lässt die Figur später von selbst aufwachen, wenn ihr Zustand es zulässt |
 | `m_bHerzstillstand` | `false` | löst den Herzstillstand aus |
 | `m_bAtemwegSetzen` | `false` | muss `true` sein, damit die beiden nächsten Felder gelten |

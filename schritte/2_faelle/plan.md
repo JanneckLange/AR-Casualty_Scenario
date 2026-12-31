@@ -141,8 +141,10 @@ Behandelt wird mit den echten Gegenständen über `ApplyItemEffect`, ein Handgri
 |---|---|---|
 | H1 | `T4_Mehrfach`, Beginn 0:10: Nadel, fünf Verbände, Brustpflaster, eine Infusion (25 % Blut in 90 s) | überlebt. Tiefstes Blut rund 50 %, am Ende rund 75 % (± 3), Pneumothorax 0 |
 | H1b | dasselbe, geweckt kurz vor dem Minutenwurf von ACE, das Pflaster gleich nach der Nadel | überlebt, tiefstes Blut rund 42 % (± 3) |
-| H2 | dasselbe, Beginn 0:40 | tot bei rund 1:10 (± 5 s) |
+| H2 | dasselbe wie H1, Beginn 0:40 | tot bei rund 1:10 (± 5 s). Löst der Wurf von ACE bei rund 1:00 eine neue Spannung aus (10 %), schon 1 s danach |
 | H3 | `T1_Huefte`, ein Verband bei 0:30 | überlebt, Blut bleibt bei 48,8 % (± 1,5) |
+
+Bei H1 und H1b hält der Lauf den Atemweg frei. Beide bleiben bewusstlos, und ACE lässt Bewusstlose nach einigen Minuten erbrechen: In Probe 2 erbrach H1 3 min nach dem Wecken, ohne Absaugen wäre er später doch gestorben. Hier soll die Zeile nur Blutung und Lunge prüfen.
 
 Gerechnet (`.wz/schritt2_h1b.mjs`): Fallen zwei Würfe in die Behandlung und kommt das Pflaster zuletzt, überlebt T4 nur in rund einem Viertel der Fälle, mit dem Pflaster gleich nach der Nadel immer.
 
@@ -189,7 +191,7 @@ H1 und H2 zeigen, dass bei T4 allein die Behandlung entscheidet, H3 den Untersch
 | R2 | `T1_Oberschenkel` ohne Pause, `SetzeZeitfaktor` 0,1 bei 0:30, 1 bei 3:00 | 47,5 % bei 3:00 (± 1), tot bei 3:37 ± 5 s |
 | R3 | verwundete Figur, dann `T3_Unterarm` mit vorher heilen | nur noch eine Blutung, 3,7 Punkte je Sekunde |
 | R3b | `T4_Mehrfach`, dann `T1_Oberschenkel` mit vorher heilen, danach wecken | blutet nur am Oberschenkel, tot nach 1:22 ± 5 s. Klärt, ob die alte Blutung derselben Zone die neue mitnimmt |
-| R4 | Schmerz 50 % | Puls 105, 16,3 kPa, bleibt |
+| R4 | Schmerz 50 % | Stärke 0,75, Puls 117,5, 18,3 kPa, bleibt. Vor Probe 2 stand hier Puls 105: Die Schwellen von ACE (0,8 und 0,333, `DamageManager_Character_Base.ct`:21) fehlten in der Rechnung |
 | R5 | Erbrochenes | Atemfrequenz 0, SpO2 in der Pause unverändert |
 | R7a bis c | Blut 35 %, bewusstlos, x10 | erstes Erbrechen nicht vor 9:00 |
 

@@ -54,7 +54,7 @@ class EV_Vorlage
 	[Attribute("0", UIWidgets.CheckBox, "Bewusstlos. ACE lässt ihn später selbst aufwachen, wenn sein Zustand es zulässt")]
 	bool m_bBewusstlos;
 	
-	[Attribute("0", UIWidgets.Slider, "Schmerz: 0 = keiner, 1 = stärkster", "0 1 0.05")]
+	[Attribute("0", UIWidgets.Slider, "Schmerz: 0 = keiner, ab 0,2 spürbar, ab 0,67 am stärksten", "0 1 0.05")]
 	float m_fSchmerz;
 	
 	[Attribute("0", UIWidgets.CheckBox, "Tot. Die Figur hat die Wunden, bleibt liegen und wird nicht aufgeräumt")]

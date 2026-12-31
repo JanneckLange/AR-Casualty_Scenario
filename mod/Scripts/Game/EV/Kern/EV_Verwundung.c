@@ -15,7 +15,7 @@ class EV_Verwundung
 	float m_fBlut = UNVERAENDERT;           //!< 0 bis 1
 	float m_fPneumothorax = UNVERAENDERT;   //!< 0 bis 1
 	bool m_bSpannungspneumothorax = false;  //!< wirkt nur zusammen mit m_fPneumothorax über 0
-	float m_fSchmerz = UNVERAENDERT;        //!< 0 = keiner, 1 = stärkster
+	float m_fSchmerz = UNVERAENDERT;        //!< 0 = keiner, ab 0,2 spürbar, ab 0,67 am stärksten
 	bool m_bBewusstlos = false;
 	
 	bool m_bAtemwegSetzen = false;          //!< sonst gelten die Werte, die die Figur vorher hatte

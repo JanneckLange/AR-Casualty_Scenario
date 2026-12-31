@@ -8,6 +8,8 @@ export const ZONE={Kopf:9.75,Hals:125,Brust:32.5,Bauch:32.5,Huefte:32.5,Oberarm:
 export const blutung=(zone,zustand)=>{ if(!ZONE[zone]) throw new Error('unbekannte Zone '+zone); return ZONE[zone]*(1-zustand) };
 /** Gehirnpunkte je Sekunde: eingestellt sind 0,333, die Gehirnzone nimmt Hypoxie nur mit Faktor 0,5 an (gemessen und ausgelesen, schritte/1_kern/messung.md) */
 export const HIRN=.1665;
+/** Schmerzstärke in ACE aus dem gesetzten Wert (0 bis 1): Schwellen 0,8 und 0,333 der Schmerzzone, gemessen in Schritt 2 */
+export const schmerzStaerke=x=>1-x>.8?0:Math.min(1,x/.667);
 export function lauf({schritt=.22,maxp=.85,taktN=60/.7,npc=true,sk=1.15,blut=1,rate=0,ptx=0,span=false,frei=true,schmerz=0,tempo=1,bt=null,hirn0=100,innen=0,max=7200,exp=2/3,ptxZufall=false,start=null,infusion=null,bis='tod',spo2=[65,75,85],folge=null}={}){
   let v={hr:80,co:7600,map:12.443,spo2:97.149,palv:13.3}, h=blut, st='STABIL', hirn=hirn0, arrestSeit=0, ev={}, ptxT=0;
   const merk=(k,t)=>{ if(ev[k]===undefined) ev[k]=t }, dt=1;
@@ -18,7 +20,7 @@ export function lauf({schritt=.22,maxp=.85,taktN=60/.7,npc=true,sk=1.15,blut=1,r
     if(st!=='ARREST'){
       const rr=frei?Math.min(40,14.573/(1-ptx)):0; let base=80+(rr>14.573?2*(rr-14.573):0);
       if(st==='KRITISCH'&&h<0.4) base=v.hr*14.3*lerp(.5,1,h)/Math.max(6,v.map);
-      const ziel=Math.max(base,80+50*schmerz); v.hr=lerp(v.hr,ziel,.5); v.rr=rr;
+      const ziel=Math.max(base,80+50*schmerzStaerke(schmerz)); v.hr=lerp(v.hr,ziel,.5); v.rr=rr;
       v.co=v.hr*95*h*(span?.455:1); v.map=v.co*SVR;
     } else { v.hr=0; v.co=0; v.map=0; v.rr=0 }
     // Atmung

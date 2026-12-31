@@ -1,7 +1,7 @@
 # Schritt 2: Fälle
 
 Phase: 3 Testen
-Nächster Schritt: Probe 2 (`m_eLauf PROBE_2` ist eingestellt, rund 11 min), dann Messlauf, Handprobe (`handprobe.md`)
+Nächster Schritt: Messlauf (`m_eLauf MESSLAUF` ist eingestellt, rund 23 min), dann Handprobe (`handprobe.md`)
 
 - Stopp 1 Plan des Schritts: **freigegeben** 31.12.2026
 - Stopp 2 Test: offen
@@ -20,6 +20,8 @@ Nächster Schritt: Probe 2 (`m_eLauf PROBE_2` ist eingestellt, rund 11 min), dan
 - Doku in Phase 4: In `docs/skript.md` entfallen die Felder und der Abschnitt zum Herzstillstand, dafür ein Verweis auf den Abschnitt "Cardiac arrest for AI" der README, in `docs/grenzen.md` und `CHANGELOG.md` die Zeilen dazu. Hitzones ist keine Abhängigkeit mehr (`README.md`, `docs/index.md`, `workshop/TEXTE.md`).
 - In der Pause laufen auch die Sperrzeit nach dem Erbrechen und das Abklingen von Medikamenten weiter (gelesen, nicht gemessen).
 
+- Zu Stopp 2 fragen: Die Vorlagen setzen keinen Schmerz, ein echter Treffer macht in ACE welchen (R6 in Probe 2: Stärke 1). Morphin hat bei unseren Verwundeten also nichts zu lindern.
+
 ## Verlauf
 
 - 31.12.2026: angelegt, nichts gebaut.
@@ -29,3 +31,4 @@ Nächster Schritt: Probe 2 (`m_eLauf PROBE_2` ist eingestellt, rund 11 min), dan
 - 31.12.2026: Stopp 1 freigegeben (Nutzer: "Freigegeben / Ich baue alles nach Plan, das Unsicherste zuerst. Der Langlauf bleibt freiwillig").
 - 31.12.2026: gebaut, einmal gegengelesen, Befunde behoben, ohne Fehlerzeile übersetzt. Im Spiel ist noch nichts davon gelaufen. Abweichungen und Grenzen: `plan.md`, Abschnitt 9.
 - 01.01.2027: Probe 1 gelaufen (`messung.md`). Haltung, Abstand, Medikamente und Zeiten bis zum Tod passen. Die KI lief dabei bei keiner Figur, das prüft erst Probe 2.
+- 01.01.2027: Probe 2 gelaufen (`messung.md`). Zwei Erwartungen waren falsch gerechnet (Schmerz, H2) und sind berichtigt, an der Mod war nichts zu ändern. Nutzer dazu: Die Pause beginnt nur auf Befehl, Medikamente stehen in der Pause still (Mod-Plan, Abschnitt 4).
