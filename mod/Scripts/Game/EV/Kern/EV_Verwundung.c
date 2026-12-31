@@ -16,14 +16,16 @@ class EV_Verwundung
 	bool m_bSpannungspneumothorax = false;  //!< wirkt nur zusammen mit m_fPneumothorax über 0
 	float m_fSchmerz = UNVERAENDERT;        //!< 0 = keiner, 1 = stärkster
 	bool m_bBewusstlos = false;
-	bool m_bHerzstillstand = false;
-	bool m_bHerzstillstandStattTod = false; //!< NPC geht in den Herzstillstand, statt sofort zu sterben
 	
 	bool m_bAtemwegSetzen = false;          //!< sonst gelten die Werte, die die Figur vorher hatte
 	bool m_bZungeVerlegt = false;
 	bool m_bErbrochenes = false;
 	
+	bool m_bTot = false;                    //!< Bekommt nur Wunden und Blutverlust und ist dann tot. Keine Pause, die Figur wird nicht aufgeräumt
+	
 	bool m_bPause = false;
+	bool m_bPauseNurNpc = false;            //!< so bei Vorlagen: Spieler werden nicht pausiert
+	float m_fWeckRadiusM = 0;               //!< So nah muss ein Spieler kommen, damit die Pause endet. 0 = nur Skript oder Behandlung wecken
 	float m_fZeitfaktor = 1;                //!< gilt, sobald die Figur nicht pausiert: 1 = normal, 0.1 = zehnmal langsamer
 	float m_fEinrechnenS = 60;              //!< so lange stellt ACE Puls, Druck und Sättigung ein, während alles andere steht. Mindestens 5
 	

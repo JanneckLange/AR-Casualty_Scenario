@@ -15,14 +15,15 @@ class EV_Verwundete
 	}
 	
 	//------------------------------------------------------------------------------------------------
-	//! Hält die ACE-Zeit der Figur an, die Werte bleiben stehen
-	static bool Pausiere(IEntity figur)
+	//! Hält die ACE-Zeit der Figur an, die Werte bleiben stehen. Ein NPC legt sich dafür hin, seine KI bleibt aus.
+	//! \param[in] weckRadiusM so nah muss ein Spieler kommen, damit die Pause endet. 0 = nur Skript oder Behandlung wecken
+	static bool Pausiere(IEntity figur, float weckRadiusM = 0)
 	{
 		SCR_CharacterDamageManagerComponent verwaltung = GetVerwaltung(figur);
 		if (!verwaltung)
 			return false;
 		
-		verwaltung.EV_Pausiere();
+		verwaltung.EV_Pausiere(weckRadiusM);
 		return true;
 	}
 	
@@ -55,6 +56,38 @@ class EV_Verwundete
 	{
 		SCR_CharacterDamageManagerComponent verwaltung = GetVerwaltung(figur);
 		return verwaltung && verwaltung.EV_GetZeitfaktor() == 0;
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! true, sobald ein Fall gesetzt oder die Figur pausiert wurde, bis sie geheilt wird oder stirbt
+	static bool IstVerwundeter(IEntity figur)
+	{
+		SCR_CharacterDamageManagerComponent verwaltung = GetVerwaltung(figur);
+		return verwaltung && verwaltung.EV_IstVerwundeter();
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! Ereignis am Ende jeder Pause. Parameter: Verwundeter, wer ihn geweckt hat (null, wenn es ein Skript war)
+	//! \return null auf Clients und solange keine Welt läuft
+	static ScriptInvokerEntity2 GetOnGeweckt()
+	{
+		EV_VerwundeteSystem system = EV_VerwundeteSystem.GetInstance();
+		if (!system)
+			return null;
+		
+		return system.GetOnGeweckt();
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! Ereignis, wenn ein Verwundeter stirbt. Parameter: Verwundeter. Als Tote gesetzte Figuren melden sich nicht
+	//! \return null auf Clients und solange keine Welt läuft
+	static ScriptInvokerEntity GetOnGestorben()
+	{
+		EV_VerwundeteSystem system = EV_VerwundeteSystem.GetInstance();
+		if (!system)
+			return null;
+		
+		return system.GetOnGestorben();
 	}
 	
 	//------------------------------------------------------------------------------------------------
