@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "deny": [
+      "Edit(//d/SteamLibrary/**)",
+      "mcp__enfusion-mcp__wb_cleanup",
+      "mcp__enfusion-mcp__wb_clipboard",
+      "mcp__enfusion-mcp__wb_component",
+      "mcp__enfusion-mcp__wb_connect",
+      "mcp__enfusion-mcp__wb_entity_create",
+      "mcp__enfusion-mcp__wb_entity_delete",
+      "mcp__enfusion-mcp__wb_entity_inspect",
+      "mcp__enfusion-mcp__wb_entity_list",
+      "mcp__enfusion-mcp__wb_entity_modify",
+      "mcp__enfusion-mcp__wb_entity_select",
+      "mcp__enfusion-mcp__wb_execute_action",
+      "mcp__enfusion-mcp__wb_launch",
+      "mcp__enfusion-mcp__wb_layers",
+      "mcp__enfusion-mcp__wb_localization",
+      "mcp__enfusion-mcp__wb_open_resource",
+      "mcp__enfusion-mcp__wb_play",
+      "mcp__enfusion-mcp__wb_prefabs",
+      "mcp__enfusion-mcp__wb_projects",
+      "mcp__enfusion-mcp__wb_reload",
+      "mcp__enfusion-mcp__wb_resources",
+      "mcp__enfusion-mcp__wb_save",
+      "mcp__enfusion-mcp__wb_script_editor",
+      "mcp__enfusion-mcp__wb_state",
+      "mcp__enfusion-mcp__wb_stop",
+      "mcp__enfusion-mcp__wb_terrain",
+      "mcp__enfusion-mcp__wb_undo_redo",
+      "mcp__enfusion-mcp__wb_validate"
+    ],
+    "ask": [
+      "Bash(rm *)",
+      "Bash(rmdir *)",
+      "PowerShell(Remove-Item *)",
+      "Bash(node werkzeug/ev.mjs wb * --ja*)",
+      "PowerShell(node werkzeug/ev.mjs wb * --ja*)",
+      "Bash(node werkzeug/ev.mjs release hochladen *)",
+      "PowerShell(node werkzeug/ev.mjs release hochladen *)",
+      "Bash(git tag *)",
+      "PowerShell(git tag *)",
+      "Bash(git push * v*)",
+      "PowerShell(git push * v*)",
+      "Bash(git push *--tags*)",
+      "PowerShell(git push *--tags*)",
+      "Bash(git push *--force*)",
+      "PowerShell(git push *--force*)",
+      "Bash(gh repo edit *)",
+      "PowerShell(gh repo edit *)",
+      "mcp__enfusion-mcp__mod_build"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|clear",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/werkzeug/ev.mjs",
+              "stand"
+            ],
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/waechter.mjs"
+            ],
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

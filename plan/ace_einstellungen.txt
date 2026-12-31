@@ -1,0 +1,127 @@
+"missionHeader": {
+                "m_ACE_Settings": {
+                    "m_ACE_Medical_Core": {
+                        "m_fDefaultResilienceRegenScale": 0.15,
+                        "m_fResilienceDamageScale": 1.15,
+                        "m_fMinHealthScaledForEpinephrine": 0.33,
+                        "m_bPlayerCannotDie": 0,
+                        "m_bLitterEnabled": 1,
+                        "m_fLitterCleanUpTime": 900.0,
+                        "m_bBleedOutForPlayersEnabled": 1,
+                        "m_fBleedingRateScale": 1.15,
+                        "m_fMaxTotalBleedingRate": -1.0,
+                        "m_fBloodRegenScale": 0.0,
+                        "m_fMedicalKitMaxHealScaled": 0.5,
+                        "m_fMedicalKitHealingPerExecution": 2.5,
+                        "m_ePainScreenEffectType": 4,
+                        "m_fSecondChanceResilienceRegenScale": 0.0,
+                        "m_fDefaultSecondChance": 0.5,
+                        "m_fSecondChanceOnHead": 0.0,
+                        "m_fSecondChanceOnChest": 0.45,
+                        "m_fSecondChanceOnAbdomen": 0.65,
+                        "m_bSecondChanceForFallDamageEnabled": 0,
+                        "m_bSecondChanceForAIEnabled": 0
+                    },
+                    "m_ACE_Medical_Hitzones": {
+                        "m_bOrganHitZonesEnabled": 1,
+                        "m_fSecondChanceOnHeart": 0.0,
+                        "m_bInstantUnconOnMassiveBleeding": 1
+                    },
+                    "m_ACE_Medical_Circulation": {
+                        "m_fDefaultHeartRateBPM": 80.0,
+                        "m_fDefaultStrokeVolumeML": 95.0,
+                        "m_fDefaultMeanArterialPressureKPA": 12.443,
+                        "m_fDefaultPulsePressureKPA": 5.3329,
+                        "m_UnstableThresholds": {
+                            "m_fHeartRateLowBPM": 40.0,
+                            "m_fHeartRateHighBPM": 220.0,
+                            "m_fMeanArterialPressureLowKPA": 7.11,
+                            "m_fMeanArterialPressureHighKPA": 29.5,
+                            "m_fMaxHeartForMeanArterialPressureLowBPM": 80.0,
+                            "m_eBloodState": 3
+                        },
+                        "m_CriticalThresholds": {
+                            "m_fHeartRateLowBPM": 30.0,
+                            "m_fHeartRateHighBPM": 220.0,
+                            "m_fMeanArterialPressureLowKPA": 5.21,
+                            "m_fMeanArterialPressureHighKPA": 29.5,
+                            "m_fMaxHeartForMeanArterialPressureLowBPM": 40.0,
+                            "m_eBloodState": 4
+                        },
+                        "m_CardiacArrestThresholds": {
+                            "m_fHeartRateLowBPM": 20.0,
+                            "m_fHeartRateHighBPM": 220.0,
+                            "m_fMeanArterialPressureLowKPA": 5.21,
+                            "m_fMeanArterialPressureHighKPA": 29.5,
+                            "m_fMaxHeartForMeanArterialPressureLowBPM": 30.0,
+                            "m_eBloodState": 5
+                        },
+                        "m_CardiacArrestDamageEffect": {
+                            "m_fBrainDamageRate": 0.333,
+                            "m_fEffectStartDelayS": 10.0
+                        },
+                        "m_bCardiacArrestForAIEnabled": 0,
+                        "m_fCPRStrokeVolumeScale": 0.23,
+                        "m_fCPRSuccessCheckTimeoutS": 30.0,
+                        "m_fCPRSuccessChanceMin": 0.0,
+                        "m_fCPRSuccessChanceMax": 0.2,
+                        "m_fAmmoniumCarbonateSuccessChanceMin": 0.1,
+                        "m_fAmmoniumCarbonateSuccessChanceMax": 0.75,
+                        "m_fMaxRevivalResilienceRecoveryScale": 0.15,
+                        "m_fCardiacArrestMaxTotalBleedingRate": 20.0
+                    },
+                    "m_ACE_Medical_Breathing": {
+                        "m_fAirwayObstructionChance": 0.3,
+                        "m_fVomitChancePerMinute": 0.2,
+                        "m_fVomitCooldown": 4.0,
+                        "m_fPneumothoraxChance": 0.7,
+                        "m_fPneumothoraxDeteriorationChancePerMinute": 0.7,
+                        "m_fMaxPneumothoraxScale": 0.85,
+                        "m_fPneumothoraxScaleDeteriorationStep": 0.22,
+                        "m_fPneumothoraxArrestEnabled": 1,
+                        "m_fTensionPneumothoraxChance": 0.3,
+                        "m_fDeteriorateToTensionPneumothoraxChancePerMinute": 0.1,
+                        "m_fDefaultRespiratoryRateBPM": 14.573,
+                        "m_fMaxRespiratoryRateBPM": 40.0,
+                        "m_fDefaultSpO2": 97.149,
+                        "m_fDefaultPalvCO2KPA": 5.21,
+                        "m_bPaCO2Enabled": 1
+                    },
+                    "m_ACE_Finger_Settings": {
+                        "m_fMaxPointingDistanceM": 100.0,
+                        "m_bCanPingAttach": 0,
+                        "m_fPingRangeM": 5.0,
+                        "m_fMapPointingRangeM": 3.0
+                    },
+                    "m_ACE_Explosives_Settings": {
+                        "m_bAnyMetalDetectionEnabled": 1,
+                        "m_bDeadManSwitchOnlyActiveInHand": 1
+                    },
+                    "m_ACE_Captives_Settings": {
+                        "m_eTakePlayerCaptiveRequirements": 0,
+                        "m_eTakeAICaptiveRequirements": 0
+                    },
+                    "m_ACE_Weather": {
+                        "m_bAirTemperatureSimulationEnabled": true
+                    },
+                    "m_ACE_Medical_Defibrillation": {
+                        "m_bEnabled": true,
+                        "m_bDefibIsMandatory": false,
+                        "m_eDefibSettingPreset": 3,
+                        "m_fAED_AnalysisDuration": 3.0,
+                        "m_fAED_CPRCooldownDuration": 120.0,
+                        "m_bAED_PlayCPRPacingBeats": true,
+                        "m_bPunishSpamShocks": true,
+                        "m_fPunishSpamShocksTimeout": 108.0,
+                        "m_bShockChanceDecay": true,
+                        "m_fShockSuccessDecayRate": 0.92,
+                        "m_eShockDecayFormula": 0,
+                        "m_fBaseShockSuccessChance": 0.9,
+                        "m_fMinShockSuccessChance": 0.0,
+                        "m_bReviveBonusDecay": true,
+                        "m_fReviveBonusDecayRate": 0.85,
+                        "m_eReviveBonusDecayFormula": 0,
+                        "m_fBaseReviveBonus": 0.25,
+                        "m_fMaxTotalReviveBonus": 0.9
+                    }
+                },

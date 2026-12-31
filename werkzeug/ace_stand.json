@@ -1,0 +1,13 @@
+{
+ "hinweis": "ACE-Versionen, deren Skripte für den Mod-Plan gelesen wurden (31.12.2026 bytegleich mit .wz/ace). Nach einem Update: Klassen aus Abschnitt 11 neu ansehen, dann hier nachtragen.",
+ "gelesen": {
+  "ACEAllinOneDev_65AD7BE594439A52": "1.5.44",
+  "ACECaptivesDev_65AD7C249E4ECDFB": "1.5.44",
+  "ACECarryingDev_65AD7C379CBD394D": "1.5.44",
+  "ACECoreDev_65AD7D0D9941A380": "1.5.45",
+  "ACEMedicalBreathingDev_671F73D99978B4F2": "1.5.44",
+  "ACEMedicalCirculationDev_65AD7D4F994EA327": "1.5.44",
+  "ACEMedicalCoreDev_6586079789278413": "1.5.44",
+  "ACEMedicalHitzonesDev_65B343F799FB521B": "1.5.44"
+ }
+}

@@ -1,0 +1,8 @@
+# Zwischenstände, ausgelesene ACE- und Spielskripte, Pakete: nie ins Git
+.wz/
+.claude/settings.local.json
+node_modules/
+# von der Workbench und beim Bauen der Website erzeugt
+resourceDatabase.rdb
+site/
+.cache/

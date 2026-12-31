@@ -1,0 +1,32 @@
+// Gegenproben zu Workbench-Start, Log, Lesen, Paket, Stand und Rechenmodell
+import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'fs'; import path from 'path';
+import { ausListe, startGrund, werteAus, unseres } from '../workbench.mjs'; import { finde, sauber, ausschnitt } from '../lesen.mjs'; import { dateien, fehlendeVerweise } from '../paket.mjs'; import { zerlegeAufruf } from '../ev.mjs'; import { standVon, schritte } from '../schritte.mjs'; import { bisTod, zeit } from '../modell/vorlagen.mjs'; import { PIDDATEI } from '../pfade.mjs';
+
+test('eigene und fremde Workbench werden unterschieden', () => { const L = ausListe('"explorer.exe","1"\r\n"ArmaReforgerWorkbenchSteamDiag.exe","17824","Console"\r\n"ArmaReforgerWorkbenchSteamDiag.exe","55","Console"', '55'); assert.deepEqual(L.map(w => [w.pid, w.eigen]), [['17824', false], ['55', true]]); });
+test('Merkdatei ist nicht die des Schilder-Projekts', () => assert.ok(!PIDDATEI.includes('pruefbericht')));
+const eigen = [{ pid: '5', eigen: true }], fremd = [{ pid: '6', eigen: false }], projekt = 'mod/addon.gproj';
+test('Start: freie Bahn', () => { assert.equal(startGrund({ laufende: [], projekt }), null); assert.equal(startGrund({ laufende: eigen, projekt, neu: true }), null); });
+test('Start: ohne Mod', () => assert.match(startGrund({ laufende: [], projekt: undefined }), /Schritt 1/));
+test('Start: neben fremder nie, auch nicht mit --neu --ja', () => assert.match(startGrund({ laufende: fremd, projekt, neu: true, ja: true }), /fremde/));
+test('Start: eigene läuft schon', () => assert.match(startGrund({ laufende: eigen, projekt }), /läuft schon/));
+test('Start: für den Nutzer offen', () => { assert.match(startGrund({ laufende: eigen, projekt, neu: true, nutzer: true }), /für den Nutzer/); assert.equal(startGrund({ laufende: eigen, projekt, neu: true, nutzer: true, ja: true }), null); });
+
+const LOG = ['10:00:00.001 ENGINE : ok', "10:00:01.002 SCRIPT (E): Can't compile \"Game\" script module!", '10:00:02.003 SCRIPT (E): Virtual Machine Exception 0xAB12 at 12345', '10:00:03.004 SCRIPT (E): Virtual Machine Exception 0xCD34 at 67890', '10:00:04.005 WORLD (E): OverlayWidget Frame0 has invalid slot'].join('\r\n');
+test('Log: Fehler zählen, gleiche zusammenfassen, bekannte abziehen', () => { const r = werteAus(LOG, [/OverlayWidget/]); assert.equal(r.fehler, 3); assert.equal(r.egal, 1); assert.deepEqual(r.arten.map(a => [a.n, a.zeile]), [[1, 2], [2, 3]]); });
+test('Log: sauberes Log hat keine Fehler', () => assert.equal(werteAus('10:00 ENGINE : ok').fehler, 0));
+test('Log: nur das eigene Projekt', () => { const W = 'C:\\Users\\x\\Documents\\Claude_Medical'; assert.ok(unseres('1 ENGINE : CLI Params: -gproj C:\\Users\\x\\Documents\\Claude_Medical\\mod-test\\addon.gproj', W)); assert.ok(!unseres('1 ENGINE : CLI Params: -gproj C:\\Users\\x\\Documents\\My Games\\NDS_Schilder\\addon.gproj', W)); assert.ok(!unseres('Text mit C:/Users/x/Documents/Claude_Medical/ ohne Startzeile', W)); });
+
+test('Dateien finden: genaueste Stufe zuerst', () => { const P = ['a/Foo.c', 'b/FooBar.c', 'b/Foo.et']; assert.deepEqual(finde(P, 'a/Foo.c').treffer, ['a/Foo.c']); assert.equal(finde(P, 'Foo').treffer.length, 2); assert.equal(finde(P, 'bar').stufe, 'namensteil'); assert.equal(finde(P, 'gibtsnicht').treffer.length, 0); assert.equal(sauber('"{58D0FB3206B6F859}Prefabs\\X.et"'), 'Prefabs/X.et'); });
+test('Ausschnitt sagt, was fehlt', () => { const t = ausschnitt('a\nb\nc\nd', 2, 2); assert.match(t, /Zeilen 1 bis 1 ausgelassen/); assert.match(t, /2: b\n3: c/); assert.match(t, /1 weitere Zeilen, weiter mit --von=4/); });
+test('Paketliste wird gelesen', () => { const eintrag = (art, name, rest) => Buffer.concat([Buffer.from([art, name.length]), Buffer.from(name), rest]), u32 = n => { const b = Buffer.alloc(4); b.writeUInt32LE(n); return b; };
+  const block = Buffer.concat([Buffer.from([0, 0]), u32(1), eintrag(0, 'Scripts', u32(1)), eintrag(1, 'EV_A.c', Buffer.concat([u32(0), u32(321), Buffer.alloc(16)]))]), kopf = Buffer.alloc(8); kopf.write('FILE'); kopf.writeUInt32BE(block.length, 4); assert.deepEqual(dateien(Buffer.concat([Buffer.alloc(12), kopf, block])), [{ name: 'Scripts/EV_A.c', groesse: 321 }]); });
+test('fehlende Verweise: nur eigene Dateien, .st ausgenommen', () => { const t = [['a.conf', '"{0123456789ABCDEF}Configs/EV/Vorlagen.conf" "{0123456789ABCDEF}UI/layouts/EV/Panel.layout" "{0123456789ABCDEF}Prefabs/Vanilla.et" "{0123456789ABCDEF}Language/EV_text.st"']]; assert.deepEqual(fehlendeVerweise(t, ['Configs/EV/Vorlagen.conf']), ['UI/layouts/EV/Panel.layout <- a.conf']); });
+
+test('stand.md wird gelesen', () => { const s = standVon('Phase: 3 Testen\nNächster Schritt: messen\n\n- Stopp 1 Plan: **freigegeben** 1.1.2027\n- Stopp 2 Test: offen\n'); assert.deepEqual(s, { phase: '3 Testen', nr: 3, naechster: 'messen', frei: [1] }); assert.equal(standVon('Phase: fertig').nr, 6); });
+test('alle fünf Schritte sind da und lesbar', () => { const L = schritte(); assert.equal(L.length, 5); for (const s of L) { assert.ok(s.nr >= 1, s.name + ': Phase fehlt'); assert.notEqual(s.naechster, '?', s.name); } });
+test('Aufruf: Werte mit Gleichheitszeichen und Zeilen bleiben ganz', () => assert.deepEqual(zerlegeAufruf(['release', 'hochladen', '1.0.0', '--freigabe=Ja, a=b']), { befehl: 'release', arg: ['hochladen', '1.0.0'], opt: { freigabe: 'Ja, a=b' } }));
+
+// Werte der Rechnung vom 31.12.2026 (Mod-Plan, Abschnitt 7). Ändert sich das Modell absichtlich, hier nachtragen.
+const SOLL = { 'Oberschenkel schwer, Blut 75': ['0:58', '9:20'], 'Bauch schwer, Arm mittel, Blut 60': ['0:27', '4:08'], 'Bauch mittel, Blut 75': ['1:40', '16:18'], 'Leiste, Blut 90': ['0:27', '3:58'], 'Spannungspneumothorax 22, Brust mittel, Blut 85': ['1:34', '15:07'], 'Atemweg verlegt, Kopf mittel, Blut 85': ['5:30', '30:03'], 'Pneumothorax 22, Brust leicht, Blut 90': ['4:17', '42:35'], 'Unterschenkel und Unterarm mittel, Blut 85': ['1:01', '9:51'], 'Unterarm leicht, Blut 100': ['4:58', '49:16'], 'Hand leicht, Blut 100': ['9:53', '98:29'] };
+for (const [v, [normal, langsam]] of Object.entries(SOLL)) test('Rechenmodell: ' + v, () => assert.deepEqual([zeit(bisTod(v)), zeit(bisTod(v, 10))], [normal, langsam]));
+test('ACE-Stand ist eingetragen', () => { const g = JSON.parse(fs.readFileSync(path.join(import.meta.dirname ?? path.dirname(new URL(import.meta.url).pathname.slice(1)), '../ace_stand.json'), 'utf8')).gelesen; assert.ok(Object.keys(g).some(k => /MedicalCirculation/.test(k))); });

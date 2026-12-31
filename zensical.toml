@@ -1,0 +1,29 @@
+[project]
+site_name = "Casualty Scenario"
+site_description = "Verwundete für die Massenlage in Arma Reforger mit ACE Medical"
+site_url = "https://jannecklange.github.io/AR-Casualty_Scenario/"
+docs_dir = "docs"
+site_dir = "site"
+nav = [
+  { "Start" = "index.md" },
+  { "Handbuch" = [
+    { "Game Master" = "game-master.md" },
+    { "Missionen bauen" = "mission.md" },
+    { "Skript-Aufrufe" = "skript.md" },
+    { "Vorlagen" = "vorlagen.md" },
+  ] },
+  { "Grenzen" = "grenzen.md" },
+]
+
+[project.theme]
+language = "de"
+
+[[project.theme.palette]]
+scheme = "default"
+toggle.icon = "lucide/sun"
+toggle.name = "Dunkel"
+
+[[project.theme.palette]]
+scheme = "slate"
+toggle.icon = "lucide/moon"
+toggle.name = "Hell"

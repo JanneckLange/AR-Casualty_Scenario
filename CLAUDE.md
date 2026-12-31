@@ -1,0 +1,77 @@
+# Casualty Scenario: Verwundete für die Massenlage (Arma Reforger, ACE)
+
+Deutsch, "du". Der Nutzer ist Softwareentwickler, aber neu in der Workbench.
+Ziel: Game Master und Missionen stellen Verletzte verschiedener Klassen bereit, deren Zustand stehen bleibt, bis die Truppe eintrifft. Gerechnet wird alles von ACE.
+Was die Mod kann und wie sie gebaut wird, steht vollständig in `plan/mod-plan.md`. Er ist die Quelle, hier steht nur, wie gearbeitet wird.
+
+## So wird gearbeitet
+
+Fünf Schritte (Mod-Plan, Abschnitt 14), einer nach dem anderen. Jeder läuft durch diese Phasen, Stand und Freigaben stehen in `schritte/<nr>_<name>/stand.md`.
+
+| Phase | Skill | Ergebnis | Halt |
+|---|---|---|---|
+| 1 Planen | `planen` | `plan.md` des Schritts mit nachgeschlagenen Signaturen und Messliste | **STOPP 1: Freigabe des Nutzers.** Vorher entsteht kein Code |
+| 2 Bauen | `bauen` | Code in `mod/`, gegengelesen, in der Workbench ohne Fehlerzeile übersetzt | - |
+| 3 Testen | `testen` | `messung.md`: erwartet, gemessen, Abweichung | **STOPP 2: Freigabe des Nutzers** |
+| 4 Dokumentieren | `dokumentieren` | Doku, Änderungsliste, Mod-Plan berichtigt, Commit und Push | - |
+| 5 Veröffentlichen | `veroeffentlichen` | Tag, Website, Workshop | **STOPP 3: Ja des Nutzers für genau diese Version** |
+
+- Sitzung beginnen: `node werkzeug/ev.mjs stand` (läuft von selbst beim Start). Der Pfeil zeigt Schritt, Phase und was als Nächstes kommt.
+- Freigaben kommen nur vom Nutzer im Chat und werden mit Datum als `**freigegeben**` in `stand.md` eingetragen. Nie selbst freigeben.
+- Weicht eine Messung von der Rechnung ab, wird zuerst der Mod-Plan geändert, dann der Code.
+- Phase 5 nur, wenn der Nutzer eine Version will. Kleine Korrekturen an Fertigem beginnen bei Phase 2 und enden mit Phase 4.
+- Jede Anmerkung des Nutzers und jeder neue Fehler: Skill `erkenntnis`.
+- Nach jedem Stopp ist ein guter Zeitpunkt für eine frische Sitzung: `stand.md` und `plan.md` genügen. Dem Nutzer vorschlagen.
+
+## Dauerhafte Vorgaben des Nutzers
+
+- **ACE Dev ist Pflicht und rechnet alles** ("wir nutzen dev", 31.12.2026). Die Mod setzt vorhandene Werte, sie erfindet keine Verletzungen und keine Formeln.
+- Für Spieler ändert sich nichts: keine Anzeige, keine Behandlung, keine Bedienung.
+- Einstellungen der Mission bleiben unberührt. Überschrieben wird nur an der einzelnen Figur und nur, was Abschnitt 6 des Mod-Plans erlaubt.
+- Alles geht auch per Skript, eine vorbereitete Mission läuft ohne Game Master.
+- Verlangsamung: Standard aus; ist sie an, gilt Faktor 10.
+- Fremde Mods sind nur Vorbild, ihr Code wird nicht übernommen.
+- Nur Geprüftes als geprüft melden. Ungeprüftes steht als "nicht geprüft" da.
+
+## Git und Veröffentlichen
+
+- Ein Repo: `JanneckLange/AR-Casualty_Scenario`, privat bis zur ersten Version. Auf öffentlich stellt es der Nutzer, dann ist auch der Verlauf sichtbar: nie Zugangsdaten, private Adressen oder
+  fremden Code einchecken.
+- Committen und pushen auf `main` darfst du selbst nach jedem geprüften Stand (Nutzer 31.12.2026). Tag, Version und Workshop nur mit seinem Ja für genau diese Nummer.
+- Commits laufen in diesem Repo über die noreply-Adresse von GitHub (`git config user.email`), das bleibt so.
+- Lizenz GPL-2.0 wie Casualty Inspect Plus. Doku-Seite deutsch, README und Workshop-Text englisch mit deutschem Absatz.
+
+## Werkzeug und Tokens sparen
+
+- `node werkzeug/ev.mjs` (ohne Angabe: Hilfe) statt langer Befehle: `stand`, `wb`, `log`, `packen`, `lies`, `ordner`, `suche`, `mods`, `verlauf`, `release`, `test`. Nach Änderungen am Werkzeug: `ev test`.
+- ACE und Spiel nachschlagen: Agent `ace-leser`, er liefert Fundstellen statt Dateien. Einzelne Stellen selbst mit Grep in `.wz/ace/` und `.wz/spiel/`; fehlen die Ordner, `ev mods` und `ev suche`.
+- Vor einer Fehlersuche `wissen/fehlerkatalog.md` durchsuchen.
+- Der Mod-Plan ist lang: über die Abschnittsnummern gezielt lesen.
+
+## Grenzen
+
+- Nur die eigene Workbench starten und beenden (`ev wb`). Läuft eine andere (Nutzer oder Schilder-Projekt, beide brauchen Port 5775): nicht daneben starten, sondern fragen.
+- `wb_*`-Werkzeuge von enfusion-mcp sind gesperrt, sie können eine laufende Workbench hart beenden (F40). `api_search` und `wiki_search` sind frei. Spieldateien nicht mit `game_read` lesen (F74).
+- "Script Authorization Required" beantwortet nur der Nutzer.
+- `C:\Users\lange\Documents\Claude_Blender` (Schilder-Projekt) nur lesen. Spieldateien unter `D:\SteamLibrary` nie ändern.
+- Eigene Rechte nicht erweitern: Vorschläge stehen in `werkzeug/rechte_vorschlag.json`, eintragen tut sie der Nutzer.
+- Hilfsskripte und Zwischenstände nach `.wz/` (nicht im Git) und dort liegen lassen.
+
+## Orte
+
+| Was | Wo |
+|---|---|
+| Mod-Plan, ACE-Einstellungen der Missionen | `plan/` |
+| Schritte: Stand, Plan, Messungen | `schritte/<nr>_<name>/` |
+| Die Mod, genau das wird gepackt | `mod/` (entsteht in Schritt 1) |
+| Testwelt und Messhelfer, nie im Paket | `mod-test/` (entsteht in Schritt 1) |
+| Doku-Website, Workshop-Text und -Bilder | `docs/`, `workshop/` |
+| Fehlerkatalog | `wissen/fehlerkatalog.md` |
+| Erwartete Zeiten der Vorlagen | `werkzeug/modell/`, `ev verlauf` |
+
+Spiel und Tools: `D:\SteamLibrary\steamapps\common\`. Installierte Mods: `Documents\My Games\ArmaReforger\addons`. Node 18; in der Bash gibt es kein `python`.
+
+## Stand (31.12.2026)
+
+- Gerüst steht, Werkzeug mit Gegenproben. **Kein Mod-Code, nichts im Spiel gemessen.** Schritt 1 beginnt, wenn der Nutzer es sagt.
+- Nicht geprüft, weil es ohne Mod nicht geht: `ev wb start`, `ev packen`, `ev release hochladen` gegen die echte Workbench; ob sie ACE und `mod-test/` lädt.

@@ -1,0 +1,5 @@
+# Fehlerzeilen, die das Spiel ohne unser Zutun schreibt (ein regulärer Ausdruck je Zeile). "ev log" zählt sie nur.
+# Neue Einträge nur, wenn dieselbe Zeile auch ohne unsere Mod erscheint (Kontrolllauf) und mit Datum.
+worlds/Rally_|RallySystems\.conf
+OverlayWidget Frame0 has invalid slot
+needs a entity catalog manager
