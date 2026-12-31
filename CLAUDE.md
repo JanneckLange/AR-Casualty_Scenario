@@ -49,6 +49,8 @@ Fünf Schritte (Mod-Plan, Abschnitt 14), einer nach dem anderen. Jeder läuft du
 
 - `node werkzeug/ev.mjs` (ohne Angabe: Hilfe) statt langer Befehle: `stand`, `wb`, `log`, `packen`, `lies`, `ordner`, `suche`, `mods`, `verlauf`, `release`, `test`. Nach Änderungen am Werkzeug: `ev test`.
 - ACE und Spiel nachschlagen: Agent `ace-leser`, er liefert Fundstellen statt Dateien. Einzelne Stellen selbst mit Grep in `.wz/ace/` und `.wz/spiel/`; fehlen die Ordner, `ev mods` und `ev suche`.
+- **Nachschlagen ohne Rückfrage an den Nutzer** (V07): ein nackter Befehl `node werkzeug/ev.mjs lies|suche|ordner|mods ...`, ohne `cd`, Variablen, Funktionen, Schleifen, Umleitung oder `rm` drumherum.
+  Mehreres auf einmal: `lies A.c:70-130 B.c:1-40`, `suche "X" + "Y" "AI"`. Eigene Dateien mit Read und Grep, Skripte nach `.wz/` mit Write statt Heredoc. Alte Zwischenstände überschreiben, nie löschen.
 - Vor einer Fehlersuche `wissen/fehlerkatalog.md` durchsuchen.
 - Der Mod-Plan ist lang: über die Abschnittsnummern gezielt lesen.
 

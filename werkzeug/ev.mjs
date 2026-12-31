@@ -17,9 +17,9 @@ const HILFE = `node werkzeug/ev.mjs <Befehl>
   wb stop [--ja]                 nur die eigene beenden; --ja nach dem Ja des Nutzers, wenn sie für ihn offen ist
   log [--max=15] [--suche=<Regex>] [--datei=<console.log>]   Fehlerzeilen der letzten Workbench-Sitzung, zusammengefasst
   packen                         Mod packen und Inhalt prüfen
-  lies <Pfad oder Name> [--von=] [--zeilen=]     Spieldatei zeigen
+  lies <Pfad oder Name>[:von-bis] ... [--von=] [--zeilen=]     Spieldateien zeigen, mehrere auf einmal
   ordner [Pfad oder Wort]        Spielordner, findet auch Namensteile
-  suche "<Regex>" ["<Pfadfilter>"]      Spielskripte durchsuchen
+  suche "<Regex>" ["<Pfadfilter>"] [+ "<Regex>" ...]      Spielskripte durchsuchen, mehrere Fragen mit + getrennt
   mods <Mod> [version | liste | suche "<Regex>" | lies <Name>]   installierte Mods ansehen, auch ACE
   verlauf                        erwartete Zeiten der Vorlagen aus dem Rechenmodell
   release stand | pruefen | workshop | hochladen | nachher <x.y.z>    Veröffentlichen (Skill veroeffentlichen); hochladen braucht --freigabe="<Wortlaut>"

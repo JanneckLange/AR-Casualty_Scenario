@@ -34,8 +34,16 @@ function sucheIn(q, muster, filter, max) {
   console.log(n ? `${n} Stellen in ${dateien} Dateien${n > max ? `, gezeigt ${max} (--max=)` : ''}` : 'nichts gefunden'); return n ? 0 : 1;
 }
 
-export async function lies(eingaben, o) { if (!eingaben.length) { console.log('lies <Pfad oder Name> ... [--von=1] [--zeilen=150] [--breite=300]'); return 2; } const s = await spiel(); return Math.max(...eingaben.map(e => liesAus(s, e, o))); }
-export async function suche([muster, filter = '\\.c$'], o) { if (!muster) { console.log('suche "<Regex>" ["<Pfadfilter>"] [--max=40]'); return 2; } return sucheIn(await spiel(), muster, filter, +o.max || 40); }
+/** "Datei.c:70-130" oder "Datei.c:70" -> eigener Ausschnitt je Datei. Ohne Angabe gelten --von und --zeilen */
+export function stelle(eingabe, o = {}) { const m = /^(.+?):(\d+)(?:-(\d+))?$/.exec(eingabe); if (!m) return [eingabe, o]; return [m[1], { ...o, von: +m[2], ...(m[3] ? { zeilen: Math.max(1, m[3] - m[2] + 1) } : {}) }]; }
+/** Mehrere Fragen in einem Aufruf, getrennt durch ein einzelnes "+" */
+export function fragen(arg) { const L = [[]]; for (const a of arg) if (a === '+') L.push([]); else L[L.length - 1].push(a); return L.filter(f => f.length); }
+
+export async function lies(eingaben, o) { eingaben = eingaben.filter(e => e !== '+'); if (!eingaben.length) { console.log('lies <Pfad oder Name>[:von-bis] ... [--von=1] [--zeilen=150] [--breite=300]'); return 2; } const s = await spiel(); return Math.max(...eingaben.map(e => liesAus(s, ...stelle(e, o)))); }
+export async function suche(arg, o) {
+  const L = fragen(arg); if (!L.length) { console.log('suche "<Regex>" ["<Pfadfilter>"] [+ "<Regex>" ["<Pfadfilter>"] ...] [--max=40]'); return 2; }
+  const s = await spiel(); return Math.max(...L.map(([muster, filter = '\\.c$']) => { if (L.length > 1) console.log('## ' + muster); return sucheIn(s, muster, filter, +o.max || 40); }));
+}
 export async function ordner([eingabe = ''], o) {
   const alle = (await spiel()).pfade(), q = sauber(eingabe).toLowerCase(), D = new Map(); // Ordner -> Zahl der Dateien darunter
   for (const p of alle) for (let d = P.dirname(p); d !== '.'; d = P.dirname(d)) D.set(d, (D.get(d) || 0) + 1);

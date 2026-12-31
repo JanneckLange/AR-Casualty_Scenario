@@ -1,35 +1,38 @@
 {
-  "hinweis": "Vorschlag. Claude trägt Erlaubnisse nicht selbst ein: Gewünschte Zeilen selbst nach .claude/settings.local.json unter permissions.allow übernehmen, additionalDirectories nach permissions.additionalDirectories.",
-  "allow": [
-    "Bash(node werkzeug/ev.mjs stand)",
-    "Bash(node werkzeug/ev.mjs log *)",
-    "Bash(node werkzeug/ev.mjs lies *)",
-    "Bash(node werkzeug/ev.mjs ordner *)",
-    "Bash(node werkzeug/ev.mjs suche *)",
-    "Bash(node werkzeug/ev.mjs mods *)",
-    "Bash(node werkzeug/ev.mjs verlauf)",
-    "Bash(node werkzeug/ev.mjs test)",
-    "Bash(node werkzeug/ev.mjs packen)",
-    "Bash(node werkzeug/ev.mjs wb start)",
-    "Bash(node werkzeug/ev.mjs wb start --neu)",
-    "Bash(node werkzeug/ev.mjs wb stop)",
-    "Bash(node werkzeug/ev.mjs release stand)",
-    "Bash(node werkzeug/ev.mjs release pruefen *)",
-    "Bash(node werkzeug/ev.mjs release workshop *)",
-    "Bash(node werkzeug/ev.mjs release nachher *)",
-    "Edit(/**)",
-    "Read(//c/Users/lange/Documents/My Games/ArmaReforgerWorkbench/**)",
-    "Read(//c/Users/lange/Documents/My Games/ArmaReforger/addons/**)",
-    "Bash(git status *)",
-    "Bash(git diff *)",
-    "Bash(git log *)",
-    "Bash(git add *)",
-    "Bash(git commit *)",
-    "Bash(git push origin main)",
-    "mcp__enfusion-mcp__api_search",
-    "mcp__enfusion-mcp__wiki_search"
-  ],
-  "additionalDirectories": [
-    "C:/Users/lange/Documents/My Games/ArmaReforgerWorkbench/logs"
-  ]
+  "hinweis": "Vorschlag, aufgebaut wie .claude/settings.json. Claude trägt Erlaubnisse nicht selbst ein: Gewünschtes übernimmt der Nutzer. additionalDirectories wirkt nur innerhalb von permissions.",
+  "permissions": {
+    "allow": [
+      "Bash(node werkzeug/ev.mjs stand)",
+      "Bash(node werkzeug/ev.mjs log)",
+      "Bash(node werkzeug/ev.mjs log *)",
+      "Bash(node werkzeug/ev.mjs lies *)",
+      "Bash(node werkzeug/ev.mjs ordner *)",
+      "Bash(node werkzeug/ev.mjs suche *)",
+      "Bash(node werkzeug/ev.mjs mods *)",
+      "Bash(node werkzeug/ev.mjs verlauf)",
+      "Bash(node werkzeug/ev.mjs test)",
+      "Bash(node werkzeug/ev.mjs packen)",
+      "Bash(node werkzeug/ev.mjs wb start)",
+      "Bash(node werkzeug/ev.mjs wb start --neu)",
+      "Bash(node werkzeug/ev.mjs wb stop)",
+      "Bash(node werkzeug/ev.mjs release stand)",
+      "Bash(node werkzeug/ev.mjs release pruefen *)",
+      "Bash(node werkzeug/ev.mjs release workshop *)",
+      "Bash(node werkzeug/ev.mjs release nachher *)",
+      "Edit(/**)",
+      "Read(//c/Users/lange/Documents/My Games/ArmaReforgerWorkbench/**)",
+      "Read(//c/Users/lange/Documents/My Games/ArmaReforger/addons/**)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git push origin main)",
+      "mcp__enfusion-mcp__api_search",
+      "mcp__enfusion-mcp__wiki_search"
+    ],
+    "additionalDirectories": [
+      "C:/Users/lange/Documents/My Games/ArmaReforgerWorkbench/logs"
+    ]
+  }
 }
