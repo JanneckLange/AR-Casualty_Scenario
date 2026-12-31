@@ -67,7 +67,8 @@ class EV_Verwundete
 	}
 	
 	//------------------------------------------------------------------------------------------------
-	//! Ereignis am Ende jeder Pause. Parameter: Verwundeter, wer ihn geweckt hat (null, wenn es ein Skript war)
+	//! Ereignis beim Wecken. Parameter: Verwundeter, wer ihn geweckt hat (null bei Skript und Wiederbelebung).
+	//! Endet die Pause durch Heilen, Tod oder einen neuen Fall ohne Pause, kommt es nicht
 	//! \return null auf Clients und solange keine Welt läuft
 	static ScriptInvokerEntity2 GetOnGeweckt()
 	{

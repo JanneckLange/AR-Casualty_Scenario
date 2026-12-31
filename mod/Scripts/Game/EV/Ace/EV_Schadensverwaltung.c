@@ -28,6 +28,7 @@ modded class SCR_CharacterDamageManagerComponent
 	protected bool m_EV_bDanachPause = false;
 	protected bool m_EV_bZungeVerlegt = false;
 	protected bool m_EV_bErbrochenes = false;
+	protected bool m_EV_bLageGeprueft = false;
 	protected ref array<SCR_PersistentDamageEffect> m_EV_aAngehalten = {};
 	
 	//------------------------------------------------------------------------------------------------
@@ -127,6 +128,7 @@ modded class SCR_CharacterDamageManagerComponent
 		bool warBeimEinrechnen = EV_IstBeimEinrechnen();
 		m_EV_fEinrechnenRestS = Math.Max(verwundung.m_fEinrechnenS, EV_EINRECHNEN_MINDESTENS_S);
 		m_EV_fEingerechnetS = 0;
+		m_EV_bLageGeprueft = false;
 		
 		// Zuerst anhalten: ACE würfelt bei Pneumothorax und Erbrechen sofort nach dem Anmelden
 		EV_WendeZeitfaktorAn(0);
@@ -194,7 +196,9 @@ modded class SCR_CharacterDamageManagerComponent
 			aufraeumen.UpdateBlacklist(GetOwner(), true);
 		
 		Kill(GetInstigator());
-		return true;
+		
+		// Eine Mission kann Spieler unsterblich machen
+		return GetState() == EDamageState.DESTROYED;
 	}
 	
 	//------------------------------------------------------------------------------------------------
@@ -316,10 +320,30 @@ modded class SCR_CharacterDamageManagerComponent
 		m_EV_fEinrechnenRestS -= timeSlice;
 		m_EV_fEingerechnetS += timeSlice;
 		
+		if (!m_EV_bLageGeprueft && m_EV_fEingerechnetS >= EV_EINRECHNEN_MINDESTENS_S)
+			EV_LegeAufRuecken();
+		
 		if (m_EV_fEinrechnenRestS <= 0)
 			EV_BeendeEinrechnen();
 	}
 	
+	//------------------------------------------------------------------------------------------------
+	//! Die Zunge verlegt den Atemweg in ACE nur auf dem Rücken, und nur dort gibt es den Handgriff dagegen.
+	//! So früh wie möglich, denn beim Umlagern würfelt ACE den Atemweg neu
+	protected void EV_LegeAufRuecken()
+	{
+		m_EV_bLageGeprueft = true;
+		if (!m_EV_bZungeVerlegt)
+			return;
+
+		SCR_CharacterControllerComponent steuerung = SCR_CharacterControllerComponent.Cast(EV_GetSteuerung());
+		if (!steuerung || steuerung.GetLifeState() != ECharacterLifeState.INCAPACITATED)
+			return;
+
+		if (steuerung.ACE_Medical_GetUnconsciousPose() != ACE_Medical_EUnconsciousPose.BACK)
+			steuerung.ACE_Medical_Reposition(ACE_Medical_EUnconsciousPose.BACK);
+	}
+
 	//------------------------------------------------------------------------------------------------
 	protected void EV_BeendeEinrechnen()
 	{

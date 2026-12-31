@@ -81,11 +81,11 @@ Der Eingriff in `ACE_Medical_CardiacArrestState.OnEnter` aus Schritt 1 entfällt
 
 **Tote:** Wunden wie bei jedem anderen, dann `SCR_GarbageSystem.GetByEntityWorld(e).UpdateBlacklist(e, true)`, dann `Kill(GetInstigator())`. Kein Einrechnen, keine Pause.
 
-**Warnung unter 45 s:** Nach dem Einrechnen fragt die Mod ACE nach der Blutung (`GetDamageOverTime(EDamageType.BLEEDING)`, `scripts/Game/generated/Components/DamageManagerComponent.c`:82) und teilt das Blut darüber: bis 27 %, mit Spannungspneumothorax bis 40 %. Reicht es keine 45 s, steht eine Warnung im Log. Am Verletzten ändert sich nichts.
+**Warnung unter 45 s:** Nach dem Einrechnen fragt die Mod ACE nach der Blutung (`GetTotalBleedingAmount()` der Blutzone, stimmt auch in der Pause: gemessen in Schritt 1) und teilt das Blut darüber: bis 27 %, mit Spannungspneumothorax bis 40 %. Reicht es keine 45 s, steht eine Warnung im Log. Am Verletzten ändert sich nichts.
 
 **KI und Haltung:** nur bei NPC. `SetStanceChange(ECharacterStanceChange.STANCECHANGE_TOPRONE)`, dann `AIControlComponent.DeactivateAI()`. Wird der Eintrag durch Heilen gelöscht, schaltet die Mod nur eine KI wieder ein, die sie selbst abgeschaltet hat.
 
-**Abstand:** `PlayerManager.GetPlayers`, `GetPlayerControlledEntity`, `GetLifeState() == ALIVE`, Position aus `GetWorldTransform`. Gezählt wird nur, wer selbst nicht als Verwundeter eingetragen ist: Sonst wecken sich zwei verwundete Spieler gegenseitig.
+**Abstand:** `PlayerManager.GetPlayers`, `GetPlayerControlledEntity`, `GetLifeState() == ALIVE`, Position aus `GetWorldTransform`. Ein verwundeter Spieler zählt erst wieder, wenn er nicht mehr blutet: Sonst wecken sich zwei verwundete Spieler gegenseitig. Geweckt wird erst nach dem Einrechnen.
 
 ## 5. Vorlagen
 
@@ -140,8 +140,11 @@ Behandelt wird mit den echten Gegenständen über `ApplyItemEffect`, ein Handgri
 | Figur | Aufbau | Erwartet |
 |---|---|---|
 | H1 | `T4_Mehrfach`, Beginn 0:10: Nadel, fünf Verbände, Brustpflaster, eine Infusion (25 % Blut in 90 s) | überlebt. Tiefstes Blut rund 50 %, am Ende rund 75 % (± 3), Pneumothorax 0 |
+| H1b | dasselbe, geweckt kurz vor dem Minutenwurf von ACE, das Pflaster gleich nach der Nadel | überlebt, tiefstes Blut rund 42 % (± 3) |
 | H2 | dasselbe, Beginn 0:40 | tot bei rund 1:10 (± 5 s) |
 | H3 | `T1_Huefte`, ein Verband bei 0:30 | überlebt, Blut bleibt bei 48,8 % (± 1,5) |
+
+Gerechnet (`.wz/schritt2_h1b.mjs`): Fallen zwei Würfe in die Behandlung und kommt das Pflaster zuletzt, überlebt T4 nur in rund einem Viertel der Fälle, mit dem Pflaster gleich nach der Nadel immer.
 
 H1 und H2 zeigen, dass bei T4 allein die Behandlung entscheidet, H3 den Unterschied zu T1: ein Handgriff genügt.
 
@@ -172,7 +175,7 @@ H1 und H2 zeigen, dass bei T4 allein die Behandlung entscheidet, H3 den Untersch
 | Figur | Aufbau | Erwartet |
 |---|---|---|
 | A1 | `T1_Oberschenkel`, 5 min Pause | wach, liegt, bewegt sich höchstens 0,5 m, KI aus |
-| A2 | nur bewusstlos, ohne Pause | wacht nach rund 2:15 auf, bleibt liegen, KI bleibt aus |
+| A2 | nur bewusstlos, ohne Pause | wacht nach rund 2:15 auf, bleibt liegen, KI bleibt aus. Der Lauf hält den Atemweg frei, sonst würfelt ACE ihm in gut einem Drittel der Fälle vorher Erbrochenes |
 | A3 | Verwundeter in einer Gruppe mit einem Sanitäter daneben, Radius 0, 5 min | niemand behandelt, bleibt in der Pause |
 | A3k | dasselbe ohne unsere Klassen | der Sanitäter kommt. Tut er es nicht, sagt A3 nichts aus |
 
@@ -185,6 +188,7 @@ H1 und H2 zeigen, dass bei T4 allein die Behandlung entscheidet, H3 den Untersch
 | X1 | eigene Zusammenstellung: `Neck` 0,3 | Warnung im Log, Werte wie angegeben. Bei keiner Vorlage steht eine Warnung |
 | R2 | `T1_Oberschenkel` ohne Pause, `SetzeZeitfaktor` 0,1 bei 0:30, 1 bei 3:00 | 47,5 % bei 3:00 (± 1), tot bei 3:37 ± 5 s |
 | R3 | verwundete Figur, dann `T3_Unterarm` mit vorher heilen | nur noch eine Blutung, 3,7 Punkte je Sekunde |
+| R3b | `T4_Mehrfach`, dann `T1_Oberschenkel` mit vorher heilen, danach wecken | blutet nur am Oberschenkel, tot nach 1:22 ± 5 s. Klärt, ob die alte Blutung derselben Zone die neue mitnimmt |
 | R4 | Schmerz 50 % | Puls 105, 16,3 kPa, bleibt |
 | R5 | Erbrochenes | Atemfrequenz 0, SpO2 in der Pause unverändert |
 | R7a bis c | Blut 35 %, bewusstlos, x10 | erstes Erbrechen nicht vor 9:00 |
@@ -229,7 +233,27 @@ Der Langlauf hält Stopp 2 nicht auf. Ohne ihn stehen die vier Zeiten in der Dok
 | Andere Missionen mit stärkerer Blutung (`m_fBleedingRateScale` über 1,15) | die 45 s gelten für die Einstellungen der Missionen, sonst warnt das Log. Kommt in die Grenzen |
 | Über 60 Figuren mit anfangs aktiver KI bremsen die Workbench | nur Spielzeit zählt; sonst auf zwei Läufe teilen |
 
-## 9. Reihenfolge beim Bauen
+## 9. Abweichungen beim Bauen
+
+Alle klein, an dem, was freigegeben ist, ändern sie nichts.
+
+- Die Ereignisse hängen am `EV_VerwundeteSystem`. `GetOnGeweckt` meldet das Wecken, nicht das Ende der Pause durch Heilen, Tod oder einen neuen Fall.
+- Neues Feld `m_bPauseNurNpc`: Vorlagen pausieren keine Spielerfiguren.
+- `Pausiere` an einem bisher Unverletzten legt auch ihn hin und schaltet seine KI ab. Wacht ein Verwundeter auf, wird er erneut hingelegt.
+- Ist die Zunge verlegt, liegt der Bewusstlose auf dem Rücken: Nur dort gibt es in ACE den Handgriff dagegen.
+- "Vorher heilen" beendet auch laufende Infusionen (`FullHeal(false)`).
+- Ein Merker `m_EV_bEingefroren` sagt auch den Clients, dass die Kleidung nicht weiter blutig wird.
+- Probe 1 enthält zwei Vergleichsfiguren zur Haltung: `HB` legt sich hin und verliert die KI erst 3 s später, `HC` wird mit `ForceStance` gezwungen.
+- Die fünf `T2_Pneumothorax` werden im Abstand von 12 s geweckt, weil ACE für alle im selben Minutentakt würfelt.
+
+Grenzen, die in die Doku gehören:
+
+- Übernimmt ein Game Master einen Verwundeten und gibt ihn wieder frei, schaltet das Spiel dessen KI ein (`SCR_PlayerController.c`:392). Gehört zu Schritt 3.
+- Ein versorgter NPC bleibt liegen, bis er geheilt wird (`FullHeal`). Kameraden kümmern sich so lange nicht um ihn.
+- Wird der Atemweg in den ersten 5 s nach dem Setzen behandelt, ist er danach wieder verlegt.
+- Schmerz ohne Verletzung klingt mit den Standardwerten von ACE ab, in den Missionen nicht.
+
+## 10. Reihenfolge beim Bauen
 
 Das Unsicherste zuerst, nach jedem Punkt übersetzen und Log lesen.
 

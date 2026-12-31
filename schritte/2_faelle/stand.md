@@ -1,7 +1,7 @@
 # Schritt 2: Fälle
 
-Phase: 2 Bauen
-Nächster Schritt: bauen nach `plan.md`, Abschnitt 9, dann Probe 1
+Phase: 3 Testen
+Nächster Schritt: Probe 1 (`m_eLauf PROBE_1` ist eingestellt, rund 8 min), dann Probe 2, Messlauf, Handprobe (`handprobe.md`)
 
 - Stopp 1 Plan des Schritts: **freigegeben** 31.12.2026
 - Stopp 2 Test: offen
@@ -27,3 +27,4 @@ Nächster Schritt: bauen nach `plan.md`, Abschnitt 9, dann Probe 1
 - 31.12.2026: Stopp 1 nicht freigegeben, der Nutzer hat neue Vorgaben gemacht: nur Verletzungen und die Pause, mindestens 45 s bis zum Tod, Tote erlaubt, Verteilung einstellbar (Mod-Plan, Abschnitt 2, Punkte 6 bis 9). `plan.md` danach neu geschrieben.
 - 31.12.2026: Nutzer: "Plan bleibt. Ändern der einstellung kommt in die Readme, mit info über effekt". Gemessen wird also weiter mit `m_bCardiacArrestForAIEnabled` 0, der Hinweis steht in `README.md`. Stopp 1 ist damit noch nicht freigegeben.
 - 31.12.2026: Stopp 1 freigegeben (Nutzer: "Freigegeben / Ich baue alles nach Plan, das Unsicherste zuerst. Der Langlauf bleibt freiwillig").
+- 31.12.2026: gebaut, einmal gegengelesen, Befunde behoben, ohne Fehlerzeile übersetzt. Im Spiel ist noch nichts davon gelaufen. Abweichungen und Grenzen: `plan.md`, Abschnitt 9.

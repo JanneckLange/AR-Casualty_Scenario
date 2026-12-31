@@ -104,7 +104,7 @@ class EV_VerwundeteSystem : GameSystem
 	}
 	
 	//------------------------------------------------------------------------------------------------
-	//! Nur wer lebt, wach ist und nicht selbst als Verwundeter eingetragen ist
+	//! Nur wer lebt und wach ist. Verwundete Spieler zählen erst wieder, wenn sie versorgt sind: Sonst wecken zwei sich gegenseitig
 	protected void SammleSpieler(notnull array<IEntity> spieler, notnull array<vector> orte)
 	{
 		PlayerManager verzeichnis = GetGame().GetPlayerManager();
@@ -122,7 +122,7 @@ class EV_VerwundeteSystem : GameSystem
 				continue;
 			
 			SCR_CharacterDamageManagerComponent verwaltung = SCR_CharacterDamageManagerComponent.Cast(figur.GetDamageManager());
-			if (verwaltung && verwaltung.EV_IstVerwundeter())
+			if (verwaltung && verwaltung.EV_IstVerwundeter() && (verwaltung.EV_GetZeitfaktor() == 0 || verwaltung.IsBleeding()))
 				continue;
 			
 			spieler.Insert(figur);

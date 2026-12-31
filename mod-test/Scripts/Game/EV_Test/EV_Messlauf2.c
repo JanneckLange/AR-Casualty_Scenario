@@ -75,7 +75,7 @@ class EV_Messlauf2 : EV_Messlauf
 			case EV_ELauf.HANDPROBE: return 3600;
 		}
 
-		return 10100;
+		return 10300;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -190,6 +190,7 @@ class EV_Messlauf2 : EV_Messlauf
 	{
 		m_Spieler = Gesund("SP");
 		m_Spieler.SetzePlatz(-50, 30);
+		m_Spieler.m_bZusatz = true;
 
 		m_Helfer = Neu("HE");
 		m_Helfer.m_sPrefab = SANITAETER;
@@ -207,6 +208,7 @@ class EV_Messlauf2 : EV_Messlauf
 		fall.m_bBewusstlos = true;
 		figur = MitFall("A2", fall);
 		figur.m_bZusatz = true;
+		figur.m_bAtemwegFreihalten = true; // sonst würfelt ACE ihm vor dem Aufwachen vielleicht Erbrochenes
 
 		// Spieler auf 6 m, dann auf 4 m
 		fall = Vorlage("T1_Bauch");
@@ -263,6 +265,11 @@ class EV_Messlauf2 : EV_Messlauf
 		figur.Dann(PAUSE_VORLAGE_S, EV_EBefehl.WECKEN);
 		BehandleT4(figur, PAUSE_VORLAGE_S + 10);
 
+		// Geweckt kurz vor dem Minutenwurf von ACE: So fallen zwei Würfe in die Behandlung. Darum das Pflaster gleich nach der Nadel
+		figur = MitFall("H1b", Vorlage("T4_Mehrfach"));
+		figur.Dann(PAUSE_VORLAGE_S - 5, EV_EBefehl.WECKEN);
+		BehandleT4(figur, PAUSE_VORLAGE_S + 5, true);
+
 		figur = MitFall("H2", Vorlage("T4_Mehrfach"));
 		figur.Dann(PAUSE_VORLAGE_S, EV_EBefehl.WECKEN);
 		BehandleT4(figur, PAUSE_VORLAGE_S + 40);
@@ -274,15 +281,25 @@ class EV_Messlauf2 : EV_Messlauf
 
 	//------------------------------------------------------------------------------------------------
 	//! Wie gerechnet: Jeder Handgriff wirkt nach 8 s
-	protected void BehandleT4(EV_Messfigur figur, float beginn)
+	protected void BehandleT4(EV_Messfigur figur, float beginn, bool pflasterZuerst = false)
 	{
+		float verbaende = beginn + 2 * HANDGRIFF_S;
+		float pflaster = beginn + 7 * HANDGRIFF_S;
+		if (pflasterZuerst)
+		{
+			pflaster = beginn + 2 * HANDGRIFF_S;
+			verbaende = beginn + 3 * HANDGRIFF_S;
+		}
+
 		figur.Dann(beginn + HANDGRIFF_S, EV_EBefehl.GEGENSTAND, 0, NADEL, "Chest");
-		figur.Dann(beginn + 2 * HANDGRIFF_S, EV_EBefehl.GEGENSTAND, 0, VERBAND, "Chest");
-		figur.Dann(beginn + 3 * HANDGRIFF_S, EV_EBefehl.GEGENSTAND, 0, VERBAND, "Abdomen");
-		figur.Dann(beginn + 4 * HANDGRIFF_S, EV_EBefehl.GEGENSTAND, 0, VERBAND, "LThigh");
-		figur.Dann(beginn + 5 * HANDGRIFF_S, EV_EBefehl.GEGENSTAND, 0, VERBAND, "LArm");
-		figur.Dann(beginn + 6 * HANDGRIFF_S, EV_EBefehl.GEGENSTAND, 0, VERBAND, "Head");
-		figur.Dann(beginn + 7 * HANDGRIFF_S, EV_EBefehl.GEGENSTAND, 0, PFLASTER, "Chest");
+		figur.Dann(pflaster, EV_EBefehl.GEGENSTAND, 0, PFLASTER, "Chest");
+
+		array<string> zonen = {"Chest", "Abdomen", "LThigh", "LArm", "Head"};
+		foreach (int i, string zone : zonen)
+		{
+			figur.Dann(verbaende + i * HANDGRIFF_S, EV_EBefehl.GEGENSTAND, 0, VERBAND, zone);
+		}
+
 		figur.Dann(beginn + 7 * HANDGRIFF_S + 10, EV_EBefehl.GEGENSTAND, 0, KOCHSALZ, "RArm");
 	}
 
@@ -419,6 +436,12 @@ class EV_Messlauf2 : EV_Messlauf
 		figur.m_ZweiterFall = Vorlage("T3_Unterarm");
 		figur.m_fZweiterNachS = 75;
 
+		// Dieselbe Zone zweimal: Hält die neue Blutung, obwohl die alte gerade beendet wurde?
+		figur = MitFall("R3b", Vorlage("T4_Mehrfach"));
+		figur.m_ZweiterFall = Vorlage("T1_Oberschenkel");
+		figur.m_fZweiterNachS = 75;
+		figur.Dann(140, EV_EBefehl.WECKEN);
+
 		fall = new EV_Verwundung();
 		fall.m_fSchmerz = 0.5;
 		MitFall("R4", fall);
@@ -456,7 +479,8 @@ class EV_Messlauf2 : EV_Messlauf
 
 		for (int i = 0; i < 5; i++)
 		{
-			BaueVorlage("T2_Pneumothorax", 1, i + 1);
+			// Gestaffelt geweckt: ACE würfelt für alle im selben Minutentakt
+			BaueVorlage("T2_Pneumothorax", 1, i + 1, PAUSE_VORLAGE_S + 12 * i);
 		}
 
 		BaueVorlage("T4_Mehrfach", 1, 1);
@@ -479,7 +503,7 @@ class EV_Messlauf2 : EV_Messlauf
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected void BaueVorlage(string kennung, float faktor, int nr = 0)
+	protected void BaueVorlage(string kennung, float faktor, int nr = 0, float weckenS = PAUSE_VORLAGE_S)
 	{
 		EV_Verwundung fall = Vorlage(kennung);
 		fall.m_fZeitfaktor = faktor;
@@ -492,7 +516,7 @@ class EV_Messlauf2 : EV_Messlauf
 			name += "_" + nr.ToString();
 
 		EV_Messfigur figur = MitFall(name, fall);
-		figur.Dann(PAUSE_VORLAGE_S, EV_EBefehl.WECKEN);
+		figur.Dann(weckenS, EV_EBefehl.WECKEN);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -915,7 +939,8 @@ class EV_Messlauf2 : EV_Messlauf
 		string zeile = string.Format("EV_MESS %1 %2 T=%3 haltung=%4 ki=%5 leben=%6 wegMax=%7 ort=%8", art, figur.m_sName, seitStart.ToString(-1, 2), figur.m_Steuerung.GetStance(), kiAn,
 			figur.m_Steuerung.GetLifeState(), figur.m_fWegMaxM.ToString(-1, 2), figur.m_Figur.GetOrigin());
 
-		zeile += string.Format(" eintrag=%1 gabe=%2 kleidung=%3 sperrzeit=%4", figur.m_Verwaltung.EV_IstVerwundeter(), GetAlterDerGabe(figur), GetBlutAufKleidung(figur), GetSperrzeit(figur).ToString(-1, 1));
+		zeile += string.Format(" eintrag=%1 gabe=%2 kleidung=%3 sperrzeit=%4 schmerz=%5 gelindert=%6 lage=%7", figur.m_Verwaltung.EV_IstVerwundeter(), GetAlterDerGabe(figur), GetBlutAufKleidung(figur), GetSperrzeit(figur).ToString(-1, 1),
+			figur.m_Verwaltung.ACE_Medical_GetPainIntensity().ToString(-1, 3), figur.m_Verwaltung.ACE_Medical_GetPainSuppression().ToString(-1, 3), figur.m_Steuerung.ACE_Medical_GetUnconsciousPose());
 		Print(zeile);
 	}
 
