@@ -1,9 +1,9 @@
 # Schritt 2: Fälle
 
-Phase: 1 Planen
-Nächster Schritt: Freigabe Stopp 1 (`plan.md`)
+Phase: 2 Bauen
+Nächster Schritt: bauen nach `plan.md`, Abschnitt 9, dann Probe 1
 
-- Stopp 1 Plan des Schritts: offen
+- Stopp 1 Plan des Schritts: **freigegeben** 31.12.2026
 - Stopp 2 Test: offen
 
 **Inhalt:** alle Vorlagen, Tote, KI und Haltung, Wecken durch Abstand und Behandlung, Pause vollständig, Felder zum Herzstillstand ausbauen (Mod-Plan, Abschnitte 2, 4, 7, 10, 11 und 13).
@@ -26,3 +26,4 @@ Nächster Schritt: Freigabe Stopp 1 (`plan.md`)
 - 31.12.2026: `plan.md` geschrieben, alle Klassen in den Skripten belegt. Mod-Plan dabei berichtigt: "nicht zu retten", Leiste, Wecken durch Behandlung, Zeiten beim Pneumothorax. Rechenmodell um den Wurf je Minute ergänzt (`werkzeug/modell/zufall.mjs`).
 - 31.12.2026: Stopp 1 nicht freigegeben, der Nutzer hat neue Vorgaben gemacht: nur Verletzungen und die Pause, mindestens 45 s bis zum Tod, Tote erlaubt, Verteilung einstellbar (Mod-Plan, Abschnitt 2, Punkte 6 bis 9). `plan.md` danach neu geschrieben.
 - 31.12.2026: Nutzer: "Plan bleibt. Ändern der einstellung kommt in die Readme, mit info über effekt". Gemessen wird also weiter mit `m_bCardiacArrestForAIEnabled` 0, der Hinweis steht in `README.md`. Stopp 1 ist damit noch nicht freigegeben.
+- 31.12.2026: Stopp 1 freigegeben (Nutzer: "Freigegeben / Ich baue alles nach Plan, das Unsicherste zuerst. Der Langlauf bleibt freiwillig").
