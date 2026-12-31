@@ -100,6 +100,7 @@ Verworfen: der vorhandene Regler "Blutungstempo". Er wirkt nur auf Blut, ersetzt
 | `m_bInstantUnconOnMassiveBleeding` | 1 | Hals und Leiste: sofort bewusstlos | nein |
 | `m_bSecondChanceForAIEnabled` | 0 | zerstörte Zone an Kopf, Brust oder Bauch tötet den NPC | nein, Wunden lassen mindestens 10 % der Zone stehen |
 | Wiederbelebung, Defibrillator, Medikamente, Verbände | - | Sache der Sanitäter | nein |
+| SpO2-Schwellen `m_fSpO2` (instabil, kritisch, Herzstillstand) | fehlen in `ace_einstellungen.txt` | nach den Skripten gelten sie dann als 0 statt 85 / 75 / 65: Sinkende Sättigung macht niemanden bewusstlos oder tot. In Schritt 1 messen | nein |
 
 ## 7. Vorlagen
 
@@ -124,6 +125,7 @@ Liste in einer Konfigurationsdatei, frei änderbar, auch die Namen der Klassen. 
   Ist an der Figur "Herzstillstand statt Tod" gewählt, setzt sie vorher das Gehirn auf fast 0. Gelingt trotzdem eine Wiederbelebung, löst sie den Herzstillstand erneut aus.
 - **Tote:** Das Spiel räumt Leichen nach 10 Minuten weg. Unsere Toten werden davon ausgenommen.
 - Bei Pneumothorax sind die Zeiten Mittelwerte, ACE würfelt dort je Minute.
+- Der verlegte Atemweg ist mit den ACE-Schwellen für SpO2 gerechnet. Fehlen sie in der Mission wirklich (Abschnitt 6), stirbt er erst an der Kopfwunde: 6:35 min, verlangsamt 1:05 h. Ohne Wunde stirbt er dann nicht.
 - Wer nur bewusstlos gesetzt ist, kann nach ACE-Regeln von selbst wieder aufwachen. Das ist gewollt.
 
 ## 8. Vorbereitete Mission
@@ -188,7 +190,10 @@ Prefabs/EV/                  Marker "Verwundeter" und "Massenlage"
 
 ## 10. Zustand setzen (nur Server)
 
-Reihenfolge: heilen (nur bei Vorlage) -> Wunden -> Blut -> Atmung -> Bewusstsein -> einrechnen lassen -> Pause.
+Reihenfolge: anhalten -> heilen (nur bei Vorlage) -> Wunden -> Blut -> Pneumothorax -> Bewusstsein -> einrechnen lassen -> Atemweg -> Pause oder loslaufen.
+
+- Zuerst anhalten: ACE würfelt beim Pneumothorax und beim Erbrechen sofort nach dem Anmelden, nicht erst nach einer Minute.
+- Der Atemweg kommt zuletzt und wird immer ausdrücklich gesetzt, auch auf frei: Fällt eine Figur auf den Rücken, würfelt ACE ihn neu (30 % in den Missionen) und überschreibt unseren Wert.
 
 | Was | Aufruf |
 |---|---|
@@ -196,12 +201,12 @@ Reihenfolge: heilen (nur bei Vorlage) -> Wunden -> Blut -> Atmung -> Bewusstsein
 | Wunde | `GetHitZoneByName(name).SetHealthScaled(x)`, dann `AddBleedingEffectOnHitZone(zone)`; leicht 0,8, mittel 0,6, schwer 0,3 |
 | Leiste | Schlagader-Zone auf 0,5 setzen. ACE lässt sie dann über `Hips` bluten. Ein Tourniquet hilft dort nicht. |
 | Blut | `GetBloodHitZone().SetHealthScaled(x)` |
-| Pneumothorax | `ACE_Medical_VitalsComponent.SetPneumothoraxScale(x)`, `SetHasTensionPneumothorax(b)`; meldet sich selbst beim ACE-System an |
+| Pneumothorax | `ACE_Medical_VitalsComponent.SetPneumothoraxScale(x)`, `SetHasTensionPneumothorax(b)`. Nur `SetPneumothoraxScale` meldet die Figur beim ACE-System an, ein Spannungspneumothorax braucht deshalb immer auch einen Wert über 0 |
 | Atemweg | `SetIsAirwayObstructed(b)` Zunge, `SetIsAirwayOccluded(b)` Erbrochenes |
 | Bewusstlos | `GetResilienceHitZone().SetHealthScaled(0)` und `UpdateConsciousness()` |
-| Wach halten | `SetPermitUnconsciousness(false, true)` |
+| Wach halten | eigenes Kennzeichen, `ShouldBeUnconscious()` liefert dann `false`. `SetPermitUnconsciousness(false, true)` wirkt mit ACE nicht: ACE ersetzt `UpdateConsciousness()` und fragt den Wert nicht ab |
 | Schmerz, Gehirn | `ACE_Medical_GetPainHitZone()`, `ACE_Medical_GetBrainHitZone()`, je `SetHealthScaled` |
-| Herzstillstand | `SetVitalStateID(ACE_Medical_EVitalStateID.CARDIAC_ARREST)` |
+| Herzstillstand | `SetVitalStateID(ACE_Medical_EVitalStateID.CARDIAC_ARREST)`. Wirkt erst beim nächsten Takt des Zustandsautomaten, also nicht in der Pause |
 | Tot | `Kill(GetInstigator())`, dann `SCR_GarbageSystem.GetByEntityWorld(e).UpdateBlacklist(e, true)` |
 
 - Zonen: `Head Neck Chest Abdomen Hips LArm RArm LForearm RForearm LHand RHand LThigh RThigh LCalf RCalf LFoot RFoot`. "LeftArm" gibt es nicht.
@@ -216,18 +221,20 @@ Ohne Eintrag ist `f` = 1, und der ACE-Code läuft unverändert.
 
 | Klasse (modded) | Stelle | Pause | Verlangsamt |
 |---|---|---|---|
+| `SCR_CharacterDamageManagerComponent` | eigener Aufruf zum Anhalten und `OnDamageEffectAdded(dmgEffect)` | alle fortlaufenden Effekte mit `SetActive(false)` anhalten, auch neu hinzukommende; beim Wecken nur die selbst angehaltenen wieder an | - |
 | `ACE_Medical_BloodLossDamageEffect` | `EOnFrame(timeSlice, mgr)` | nicht ausführen | `super` mit `timeSlice * f` |
 | `ACE_Medical_CardiacArrestDamageEffect` | `EOnFrame(timeSlice, mgr)` | nicht ausführen | `super` mit `timeSlice * f` |
 | `ACE_Medical_PneumothoraxJob` | `OnUpdate(timeSlice)` | nicht ausführen | `f` aufsummieren, nur bei 1 `super` aufrufen (jeder zehnte Takt zählt) |
 | `ACE_Medical_VomitJob` | `OnUpdate(timeSlice)` | nicht ausführen | wie Pneumothorax |
 | `ACE_Medical_VitalStateMachine` | `OnUpdate(timeSlice)` | nicht ausführen | nur bei verlegtem Atemweg und nicht bei Herzstillstand oder Wiederbelebung: `timeSlice * f`, sonst normal |
-| `SCR_CharacterDamageManagerComponent` | `HijackDamageHandling(ctx)` | fortlaufende Effekte (`DotDamageEffect`) verwerfen, also auch Erholung | `super` |
 | `ACE_Medical_CardiacArrestState` | `OnEnter(context)` | - | Feld "Herzstillstand beim NPC": Schalter `m_bCardiacArrestForAIEnabled` nur während des `super`-Aufrufs auf 1, danach zurück |
 
 - ACE führt je Figur einen eigenen Auftrag und merkt sich die Zeit auch bei übersprungenem Takt. Nach dem Wecken gibt es deshalb keinen Nachhol-Sprung.
+- `SetActive` ist der Pausenschalter des Spiels für fortlaufende Effekte (das Tourniquet benutzt ihn). Er hält auch deren Uhren an: Eine Infusion läuft in der Pause nicht ab, und die Wartezeit der Erholung läuft nicht weiter.
+  Ausweg, falls er nicht wirkt wie beschrieben: den Schaden in `HijackDamageHandling` verwerfen. Dann laufen diese Uhren weiter.
 - Nicht `Unregister`/`Register` benutzen: Das legt den Zustand neu an und beginnt bei "stabil".
 - Der ACE-Zustandsautomat rechnet jede Sekunde, der Pneumothorax jede Minute.
-- Einrechnen vor der Pause: Blut- und Gehirneffekt auf 0, Zustandsautomat läuft etwa 60 s normal, dann ganz pausieren. Der Atemweg wird erst am Ende verlegt, sonst sinkt die Sättigung schon.
+- Einrechnen vor der Pause: Alles steht, nur der Zustandsautomat läuft etwa 60 s normal, dann steht auch er. Der Atemweg wird erst am Ende verlegt, sonst sinkt die Sättigung schon.
 - `EV_VerwundeteSystem` (`GameSystem`, nur Server): viermal je Sekunde Abstand der pausierten Figuren zu lebenden Spielerfiguren, dazu die Fristen. Liste nur aus eingetragenen Figuren.
 - Behandlung weckt: beim Anlegen eines Verbandes, Tourniquets, einer Infusion oder eines Medikaments und beim Beginn der Wiederbelebung.
 
@@ -257,7 +264,7 @@ Damit sind Mehrfachauswahl, Gamepad und Netzwerk des Fensters schon vorhanden. `
 | Schritt | Inhalt | Fertig, wenn |
 |---|---|---|
 | 1 Kern messen | Setzen, Pause, Verlangsamung nur per Skript, ohne Menü | drei NPC mit Oberschenkel schwer und Blut 75 %: normal tot nach rund 1 min, x10 nach rund 9 bis 10 min, pausiert nach 15 min unverändert und danach wie normal |
-| 2 Fälle | alle Vorlagen, nicht zu retten, Tote, KI und Haltung | jede Zeile aus Abschnitt 7 einmal gemessen, Tabelle berichtigt |
+| 2 Fälle | alle Vorlagen, nicht zu retten, Tote, KI und Haltung, wach halten, Wecken durch Abstand und Behandlung | jede Zeile aus Abschnitt 7 einmal gemessen, Tabelle berichtigt |
 | 3 Oberfläche | Fenster, Ausblenden, Panel | jede Einstellung aus 3.1 wirkt an NPC und Spieler, alte Einträge weg |
 | 4 Mission | Marker, Szenario-Aktionen, Beispielwelt mit 25 Verletzten | Welt läuft ohne Game Master, Eingriff geht |
 | 5 Mehrspieler | zwei Spieler, später Beitretende, Dedicated Server, eure ganze Mod-Liste | braucht den Nutzer |
@@ -271,8 +278,11 @@ Hochgeladen wird nur mit dem Ja des Nutzers.
 - Wache Verwundete: ob sie ruhig liegen bleiben und Kameraden sie nicht von selbst verbinden.
 - Blut auf der Kleidung in der Pause und bei später Beitretenden.
 - Erholung der Resilienz: ist nach den Skripten ein fortlaufender Effekt und steht damit in der Pause. In Schritt 1 mitmessen.
+- Ob `SetActive(false)` alle Effekte anhält und beim Hinzufügen neuer Effekte greift. In Schritt 1 als Erstes.
+- SpO2-Schwellen der Missionen (Abschnitt 6): ob sie im Missionskopf stehen, weiß nur der Nutzer.
+- `Math.Pow(x, 2/3)` in ACE (Durchblutung bei Pneumothorax): `2/3` ist vermutlich eine Ganzzahl und damit 0. Auf die Zeiten in Abschnitt 7 hat das nach der Rechnung keinen Einfluss.
 - Defibrillator-Mod (`m_ACE_Medical_Defibrillation`): auf diesem Rechner nicht installiert, nicht gelesen. Betrifft Spieler und NPC mit "Herzstillstand statt Tod".
-- Zusammenspiel mit NIRE Advanced GM (greift ebenfalls in `HijackDamageHandling` ein, reicht durch) und Advanced Medical Interface.
+- Zusammenspiel mit NIRE Advanced GM (greift in `HijackDamageHandling` ein, das brauchen wir nur im Ausweg) und Advanced Medical Interface.
 - Speichern und Laden einer Game-Master-Sitzung.
 - ACE als Abhängigkeit in der Workbench: noch nicht geladen. Sicher ist: Von selbst sucht sie nicht im Ordner der installierten Mods, `ev wb start` gibt ihn deshalb mit `-addonsDir` an (V01).
 - Ob ein getrenntes Test-Addon (`mod-test/`) die Mod als Abhängigkeit lädt. Ausweg: Helfer wie bei `NDS_Schilder` zum Testen in die Mod legen und vor dem Packen herausnehmen.

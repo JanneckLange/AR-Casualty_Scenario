@@ -75,5 +75,5 @@ Spiel und Tools: `D:\SteamLibrary\steamapps\common\`. Installierte Mods: `Docume
 
 ## Stand (31.12.2026)
 
-- Gerüst steht, Werkzeug mit Gegenproben. **Kein Mod-Code, nichts im Spiel gemessen.** Schritt 1 wartet auf das Startwort des Nutzers.
+- Gerüst steht, Werkzeug mit Gegenproben. **Kein Mod-Code, nichts im Spiel gemessen.** Schritt 1 ist geplant (`schritte/1_kern/plan.md`) und wartet auf Stopp 1.
 - Nicht geprüft, weil es ohne Mod nicht geht: `ev wb start`, `ev packen`, `ev release hochladen` gegen die echte Workbench; ob sie ACE und `mod-test/` lädt.

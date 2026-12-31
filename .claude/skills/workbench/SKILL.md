@@ -15,12 +15,13 @@ description: Arbeiten mit der Enfusion Workbench für Casualty Scenario - starte
 - Skripte geändert: `ev wb start --neu`. Die Workbench lädt im Hintergrund nicht zuverlässig nach.
 
 ## Ablauf nach einer Änderung
-`ev wb start --neu` -> `ev log` (0 Fehlerzeilen, Abhängigkeiten geladen) -> Testwelt -> Spielmodus -> messen -> Spielmodus aus -> `ev wb stop`.
+`ev wb start --neu` -> `ev log` (0 Fehlerzeilen, Abhängigkeiten geladen) -> Nutzer öffnet die Testwelt und startet den Spielmodus -> messen -> Nutzer beendet ihn -> `ev wb stop`.
 Nach jedem Teil das Ergebnis lesen, bevor der nächste kommt.
 
 ## Steuern
-`netz(funktion, daten)` in `werkzeug/pak.mjs` ruft Helfer in der laufenden Workbench auf. Sie müssen als Skripte in `mod-test/Scripts/WorkbenchGame/` liegen; das entsteht in Schritt 1, ein eigener `ev`-Befehl dafür auch. Vorlagen (nur lesen):
-`C:/Users/lange/Documents/Claude_Blender/NDS_Schilder/dev/Scripts/WorkbenchGame/` und die Befehle in `.../NDS_Schilder/wb.sh`. Was sich bewährt, hier eintragen.
+- Welt öffnen und Spielmodus starten oder beenden: macht der Nutzer. Ihm sagen, welche Welt, wie lange, und dass das Fenster offen bleiben soll. Danach `ev log`.
+- `wb_play`, `wb_save` und die übrigen `wb_*` sind gesperrt. Dasselbe über die Net API (`netz()` in `werkzeug/pak.mjs`) oder über die EnfusionMCP-Helfer auszulösen, wäre ein Umweg um diese Sperre: nur, wenn der Nutzer es ausdrücklich erlaubt.
+- Welten, Ebenen und Einstellungen als Textdateien schreiben, dann `ev wb start --neu`.
 
 ## Wenn etwas hängt
 1. `ev log`. 2. `wissen/fehlerkatalog.md`, Abschnitt A. 3. Fenster ansehen (computer-use: `app_list_windows`, `app_screenshot`). 4. Eigene Instanz neu starten.

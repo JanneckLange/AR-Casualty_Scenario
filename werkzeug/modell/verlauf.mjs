@@ -1,11 +1,13 @@
 // Rechenmodell des ACE-Verlaufs (Circulation + Breathing 1.5.44, Formeln aus den Skripten nachgebaut, 1-s-Schritt). Kein Spieltest.
+// spo2 = Schwellen fuer Herzstillstand, kritisch, instabil: ACE-Standard 65/75/85. Fehlen sie im Missionskopf, sind es 0 (Mod-Plan, Abschnitt 6).
 import { pathToFileURL } from 'url';
 const SVR=12.443/(80*95), R=8.3144626, T=310.15, HEM=0.0098, clamp=(x,a,b)=>Math.min(b,Math.max(a,x)), lerp=(a,b,t)=>a+(b-a)*t;
-export function lauf({schritt=.22,maxp=.85,taktN=60/.7,npc=true,sk=1.15,blut=1,rate=0,ptx=0,span=false,frei=true,schmerz=0,tempo=1,bt=null,hirn0=100,innen=0,max=7200,exp=2/3,ptxZufall=false,start=null,infusion=null,bis='tod'}={}){
+export function lauf({schritt=.22,maxp=.85,taktN=60/.7,npc=true,sk=1.15,blut=1,rate=0,ptx=0,span=false,frei=true,schmerz=0,tempo=1,bt=null,hirn0=100,innen=0,max=7200,exp=2/3,ptxZufall=false,start=null,infusion=null,bis='tod',spo2=[65,75,85],folge=null}={}){
   let v={hr:80,co:7600,map:12.443,spo2:97.149,palv:13.3}, h=blut, st='STABIL', hirn=hirn0, arrestSeit=0, ev={}, ptxT=0;
   const merk=(k,t)=>{ if(ev[k]===undefined) ev[k]=t }, dt=1;
   for(let t=0;t<=max;t++){
     if(t===0) merk('start_'+st,0);
+    if(folge) folge(t,v,h,st,hirn,ptx);
     // Kreislauf
     if(st!=='ARREST'){
       const rr=frei?Math.min(40,14.573/(1-ptx)):0; let base=80+(rr>14.573?2*(rr-14.573):0);
@@ -21,12 +23,12 @@ export function lauf({schritt=.22,maxp=.85,taktN=60/.7,npc=true,sk=1.15,blut=1,r
     let s=100*clamp(v.spo2/100+dt*(flux-o2)/(.3*(3000+3000*h))/HEM,0,1); if(s<v.spo2) s=v.spo2+(s-v.spo2)*tempo; v.spo2=s;
     // Übergänge
     const test=(lo,mL,mH,b,o)=>v.hr<lo||v.hr>220||(v.map<mL&&v.hr<=mH)||h<=b||v.spo2<o;
-    if(st!=='ARREST'){ const alt=st; if(test(20,5.21,30,.2,65)) st='ARREST'; else if(test(30,5.21,40,.4,75)) st='KRITISCH'; else if(test(40,7.11,80,.7,85)) st='INSTABIL'; else st='STABIL'; if(st!==alt) merk(st,t);
+    if(st!=='ARREST'){ const alt=st; if(test(20,5.21,30,.2,spo2[0])) st='ARREST'; else if(test(30,5.21,40,.4,spo2[1])) st='KRITISCH'; else if(test(40,7.11,80,.7,spo2[2])) st='INSTABIL'; else st='STABIL'; if(st!==alt) merk(st,t);
       if(st==='ARREST'&&bis==='arrest') return {ev,v,h,t} }
     // Blut
     h-=(Math.min(rate*sk,Math.max(20,v.co/60))+innen)*(bt??tempo)*dt/3000; if(infusion) h=Math.min(1,h+infusion/3000);
     if(h<=0){ merk('TOD',t); return {ev,v,h,t} }
-    if(st==='ARREST'){ if(++arrestSeit>10) hirn-=.333*tempo; if(hirn<=0){ merk('TOD',t); return {ev,v,h,t} } }
+    if(st==='ARREST'){ if((arrestSeit+=tempo)>10) hirn-=.333*tempo; if(hirn<=0){ merk('TOD',t); return {ev,v,h,t} } }
     // Pneumothorax: je Minute (Erwartungswert: ohne Spannung alle 2 min eine Stufe)
     if(ptx>0&&st!=='ARREST'){ ptxT+=tempo; const takt=span?60:taktN; if(ptxT>=takt){ ptxT-=takt; ptx=Math.min(maxp,ptx+schritt); if(ptx>=maxp){ merk('PTX_MAX',t); st='ARREST'; merk('ARREST',t); if(bis==='arrest') return {ev,v,h,t} } } }
   }
