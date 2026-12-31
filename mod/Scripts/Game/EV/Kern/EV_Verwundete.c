@@ -91,6 +91,15 @@ class EV_Verwundete
 	}
 	
 	//------------------------------------------------------------------------------------------------
+	//! Von den Behandlungen gerufen, immer vor ihrer Wirkung: Sonst hielte die Pause die neue Infusion gleich wieder an
+	static void WeckeDurchBehandlung(IEntity figur, IEntity helfer = null)
+	{
+		SCR_CharacterDamageManagerComponent verwaltung = GetVerwaltung(figur);
+		if (verwaltung && verwaltung.EV_GetZeitfaktor() == 0)
+			verwaltung.EV_Wecke(helfer);
+	}
+	
+	//------------------------------------------------------------------------------------------------
 	protected static SCR_CharacterDamageManagerComponent GetVerwaltung(IEntity figur)
 	{
 		if (!Replication.IsServer())

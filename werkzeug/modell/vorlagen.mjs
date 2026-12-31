@@ -1,21 +1,27 @@
-// vorlagen.mjs: erwartete Zeiten der Vorlagen aus Abschnitt 7 des Mod-Plans, gerechnet mit verlauf.mjs.
+// vorlagen.mjs: erwartete Zeiten der Vorlagen, gerechnet mit verlauf.mjs. Die Fälle kommen aus mod/Configs/EV/Vorlagen.conf, dort werden sie geändert.
+import { readFileSync } from 'fs';
 import { lauf, blutung } from './verlauf.mjs';
 import { gewuerfelt } from './zufall.mjs';
 export const zeit = s => s === undefined ? '–' : `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
-const LEICHT = .8, MITTEL = .6, SCHWER = .3;
-export const VORLAGEN = {
-  'Oberschenkel schwer, Blut 75': { rate: blutung('Oberschenkel', SCHWER), blut: .75 },
-  'Bauch schwer, Oberarm leicht, Blut 80': { rate: blutung('Bauch', SCHWER) + blutung('Oberarm', LEICHT), blut: .8 },
-  'Bauch mittel, Blut 75': { rate: blutung('Bauch', MITTEL), blut: .75 },
-  'Hüfte schwer, Blut 75': { rate: blutung('Huefte', SCHWER), blut: .75 },
-  'Spannungspneumothorax 22, Brust mittel, Blut 85': { ptx: .22, span: true, rate: blutung('Brust', MITTEL), blut: .85 },
-  'Atemweg verlegt, Kopf mittel, Blut 85': { frei: false, rate: blutung('Kopf', MITTEL), blut: .85 },
-  'Pneumothorax 22, Brust leicht, Blut 90': { ptx: .22, rate: blutung('Brust', LEICHT), blut: .9 },
-  'Unterschenkel und Unterarm mittel, Blut 85': { rate: blutung('Unterschenkel', MITTEL) + blutung('Unterarm', MITTEL), blut: .85 },
-  'Unterarm leicht, Blut 100': { rate: blutung('Unterarm', LEICHT) },
-  'Hand leicht, Blut 100': { rate: blutung('Hand', LEICHT) },
-  'T4: fünf Wunden leicht, Spannung 44, Blut 85': { ptx: .44, span: true, rate: ['Brust', 'Bauch', 'Oberschenkel', 'Oberarm', 'Kopf'].reduce((a, z) => a + blutung(z, LEICHT), 0), blut: .85 },
-};
+const DATEI = new URL('../../mod/Configs/EV/Vorlagen.conf', import.meta.url);
+/** Namen der Trefferzonen im Spiel und im Rechenmodell */
+const ZONEN = { Head: 'Kopf', Neck: 'Hals', Chest: 'Brust', Abdomen: 'Bauch', Hips: 'Huefte', Arm: 'Oberarm', Forearm: 'Unterarm', Hand: 'Hand', Thigh: 'Oberschenkel', Calf: 'Unterschenkel', Foot: 'Fuss' };
+const zone = name => { const z = ZONEN[name] ?? (/^[LR]/.test(name) ? ZONEN[name.slice(1)] : undefined); if (!z) throw new Error('unbekannte Trefferzone ' + name); return z; };
+/** Fälle aus Vorlagen.conf im Format von verlauf.mjs. Tote haben keinen Verlauf und fehlen hier */
+export function liesVorlagen(text) {
+  const faelle = {};
+  for (const block of text.split(/^\s*EV_Vorlage "/m).slice(1)) {
+    const zahl = (feld, sonst) => { const t = block.match(new RegExp('\\b' + feld + ' ([\\d.]+)')); return t ? Number(t[1]) : sonst; };
+    const kennung = block.match(/\bm_sKennung "([^"]+)"/)?.[1];
+    if (!kennung) throw new Error('Vorlage ohne Kennung');
+    if (faelle[kennung]) throw new Error('Kennung doppelt: ' + kennung);
+    if (zahl('m_bTot', 0)) continue;
+    const wunden = block.split('EV_VorlagenWunde "').slice(1).map(t => [t.match(/m_sZone "([^"]+)"/)?.[1] ?? 'LThigh', Number(t.match(/m_fZustand ([\d.]+)/)?.[1] ?? .8)]);
+    faelle[kennung] = { rate: wunden.reduce((summe, [z, zustand]) => summe + blutung(zone(z), zustand), 0), blut: zahl('m_fBlut', 1), ptx: zahl('m_fPneumothorax', 0), span: !!zahl('m_bSpannungspneumothorax', 0), frei: !zahl('m_bZungeVerlegt', 0) && !zahl('m_bErbrochenes', 0), schmerz: zahl('m_fSchmerz', 0) };
+  }
+  return faelle;
+}
+export const VORLAGEN = liesVorlagen(readFileSync(DATEI, 'utf8'));
 /** Vorgabe des Nutzers vom 31.12.2026: Ohne Behandlung stirbt niemand früher als 45 s nach dem Ende der Pause */
 export const MINDESTENS = 45;
 /** Namen der Fälle, die früher sterben können. Pneumothorax zählt mit dem frühesten Wurf */
