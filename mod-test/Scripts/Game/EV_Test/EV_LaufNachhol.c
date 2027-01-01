@@ -279,8 +279,13 @@ class EV_LaufHerz : EV_Lauf
 	//------------------------------------------------------------------------------------------------
 	override protected void Ablauf()
 	{
-		if (m_fJetztS >= 5 && Einmal("E6K.los") && (!VerwundeOhneMod(Hole("E6K"), "T1_Oberschenkel") || !VerwundeOhneMod(Hole("E6KT"), "T1_Oberschenkel")))
-			EV_Mess.Schreibe("FEHLER E6K oder E6KT ließ sich nicht verwunden", LogLevel.ERROR);
+		if (m_fJetztS >= 5 && Einmal("E6K.los"))
+		{
+			bool gut = VerwundeOhneMod(Hole("E6K"), "T1_Oberschenkel");
+			gut = VerwundeOhneMod(Hole("E6KT"), "T1_Oberschenkel") && gut;
+			if (!gut)
+				EV_Mess.Schreibe("FEHLER E6K oder E6KT ließ sich nicht verwunden", LogLevel.ERROR);
+		}
 		
 		bool massiert = false;
 		foreach (string name : m_aNamen)

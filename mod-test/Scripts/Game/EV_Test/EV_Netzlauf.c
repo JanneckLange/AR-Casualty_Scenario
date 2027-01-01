@@ -45,6 +45,7 @@ class EV_Netzlauf : GenericEntity
 	protected ref array<ref EV_Netzfigur> m_aFiguren = {};
 	protected ref array<ref EV_Lauf> m_aLaeufe = {}; //!< leer bei der Probe, sie steht hier im Rahmen
 	protected ref EV_Bildzaehler m_Bilder;            //!< nur wenn Bildzeiten gemessen werden. Dann gibt es keine NETZ-Zeilen, sie würden mitgemessen
+	protected ref EV_Handschilder m_Schilder;         //!< nur auf dem Client und nur in Läufen, die der Nutzer spielt
 	protected ref map<string, string> m_mZuletzt = new map<string, string>(); //!< was der Client je Figur zuletzt schrieb
 	protected ref map<string, int> m_mZuletztMs = new map<string, int>();
 	protected int m_iLaufMs = 0;
@@ -148,8 +149,11 @@ class EV_Netzlauf : GenericEntity
 		if (Replication.IsServer())
 			rolle = "server";
 		
-		if (m_sLauf == "leistung" || m_sLauf == "erste" || m_sLauf == "lage")
+		if (m_sLauf == "leistung" || m_sLauf == "erste" || m_sLauf == "lage" || m_sLauf == "meister")
 			m_Bilder = new EV_Bildzaehler(rolle);
+		
+		if (!Replication.IsServer() && (m_sLauf == "hand" || m_sLauf == "meister"))
+			m_Schilder = new EV_Handschilder(m_sLauf);
 		
 		// Sonst misst der Client den Takt des Bildschirms
 		if (m_Bilder && !Replication.IsServer())
@@ -687,7 +691,7 @@ class EV_Netzlauf : GenericEntity
 	}
 	
 	//------------------------------------------------------------------------------------------------
-	protected string GetName(IEntity figur)
+	string GetName(IEntity figur)
 	{
 		foreach (EV_Netzfigur eintrag : m_aFiguren)
 		{
@@ -753,6 +757,9 @@ class EV_Netzlauf : GenericEntity
 			m_iSpielerMs = m_iTaktMs;
 			EV_Mess.Schreibe("NETZ_EIGENE_FIGUR");
 		}
+		
+		if (m_Schilder)
+			m_Schilder.Takte();
 		
 		if (m_Bilder)
 		{

@@ -40,6 +40,8 @@ class EV_Lauf
 			case "lage": laeufe.Insert(new EV_LaufLage()); break;
 			case "dauer": laeufe.Insert(new EV_LaufDauer()); break;
 			case "fern": laeufe.Insert(new EV_LaufFern()); break;
+			case "hand": laeufe.Insert(new EV_LaufHand()); break;
+			case "meister": laeufe.Insert(new EV_LaufMeister()); break;
 		}
 	}
 	
@@ -75,6 +77,13 @@ class EV_Lauf
 	{
 		if (!m_mMarken.Contains(marke))
 			m_mMarken.Set(marke, (System.GetTickCount() - m_iBeginnMs) * 0.001);
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! Für Marken, die schon beim Vorbereiten entstanden sind
+	protected void Vergiss(string marke)
+	{
+		m_mMarken.Remove(marke);
 	}
 	
 	//------------------------------------------------------------------------------------------------

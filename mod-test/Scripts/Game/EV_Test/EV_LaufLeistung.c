@@ -520,6 +520,13 @@ class EV_LaufDauer : EV_Lauf
 		if (m_fJetztS < m_fDauerS)
 			return;
 		
+		if (!Hole("L9") || !m_Lage)
+		{
+			m_bFertig = true;
+			m_Rahmen.BrichAb("L9 oder die Lage ist verschwunden");
+			return;
+		}
+		
 		SchreibeZustand("ende", "L9", Hole("L9"));
 		Pruefe("L9", "blut", Hole("L9").EV_GetBlut(), 0.75, 0.001);
 		PruefeWahr("L9", "pausiert", Hole("L9").EV_IstEingefroren());

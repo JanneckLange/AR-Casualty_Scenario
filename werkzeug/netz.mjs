@@ -5,8 +5,8 @@ import { WURZEL, WZ, MODTEST, SPIEL, SERVER, ADDONDIRS } from './pfade.mjs'; imp
 
 const EXE = path.join(SPIEL, 'ArmaReforgerSteamDiag.exe'), SERVEREXE = path.join(SERVER, 'ArmaReforgerServerDiag.exe'), MERK = path.join(os.tmpdir(), 'ev_casualty/netz.json'), PROFILE = path.join(WZ, 'netz');
 const TEST_GUID = '48D416197568017A', WELT = 'Worlds/EV/EV_Netzwelt.ent', KOPF = { normal: '{F81242593FC0A3B6}Missions/EV_Netzwelt.conf', herz: '{B92BCCB75A295A40}Missions/EV_Netzwelt_Herz.conf', marker: '{F3BC0495EAF77DCC}Missions/EV_Markerwelt.conf', fern: '{26D0B95A7B3E92B6}Missions/EV_Fernwelt.conf' };
-export const LAEUFE = ['probe', 'netz', 'hand', 'spielstand', 'leistung', 'nachhol', 'herz', 'erste', 'lage', 'dauer', 'fern'], ROLLEN = ['server', 'client1', 'client2'];
-const MINUTEN = { leistung: 30, dauer: 40 }, KOPFVON = { herz: 'herz', spielstand: 'marker', fern: 'fern' }, OHNE_GRENZE = ['leistung', 'erste', 'lage']; // Läufe mit eigener Mission; Läufe, die Bildzeiten messen
+export const LAEUFE = ['probe', 'netz', 'hand', 'spielstand', 'leistung', 'nachhol', 'herz', 'erste', 'lage', 'dauer', 'fern', 'meister'], ROLLEN = ['server', 'client1', 'client2'];
+const MINUTEN = { leistung: 30, dauer: 40, hand: 45, meister: 45 }, KOPFVON = { herz: 'herz', spielstand: 'marker', fern: 'fern' }, OHNE_GRENZE = ['leistung', 'erste', 'lage', 'meister']; // Läufe mit eigener Mission; Läufe, die Bildzeiten messen
 const BEREIT = /EV_MESS NETZ_BEREIT/, KOMM = /EV_MESS NETZ_KOMM/, ENDE = /EV_MESS NETZ_ENDE/, FEHLER = /EV_MESS FEHLER .*/g, KURZ = 8; // so viele Zeilen (2 s) darf eine Spielerfigur beim Client noch als fremd gelten
 export const profil = rolle => path.join(PROFILE, rolle);
 const warte = ms => new Promise(r => setTimeout(r, ms)), merke = () => { try { return JSON.parse(fs.readFileSync(MERK, 'utf8')); } catch { return {}; } };

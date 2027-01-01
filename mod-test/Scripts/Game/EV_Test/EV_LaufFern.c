@@ -28,6 +28,9 @@ class EV_LaufFern : EV_Lauf
 		if (Einmal("client"))
 			m_vHeim = figur.GetOrigin();
 		
+		if (!HoleFigur("N6"))
+			return;
+		
 		vector ziel = HoleFigur("N6").GetOrigin();
 		if (Seit("client", 20) && Einmal("hin"))
 		{

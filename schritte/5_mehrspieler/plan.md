@@ -72,7 +72,8 @@ Diag und normale Ausgabe verbinden sich nicht. Mitspieler können also nie Teil 
 | `.../EV_LaufNetz.c` | 6.1. Die Nachholliste läuft daneben mit, sie braucht keinen Spieler |
 | `.../EV_LaufFern.c`, Welt `EV_Fernwelt.ent` auf Arland mit Kopf | N6, denn die flache Testkarte ist nur 200 m breit |
 | `mod-test/Scripts/Game/EV_Test/EV_TestEinstellungen.c` | Den Ersatzkopf bekommt ACE nur noch in der Workbench. Auf einem Server hätte er den Kopf aus `-MissionHeader` verdrängt und E6 verfälscht |
-| `.../EV_Handgriffe.c` (noch nicht geschrieben, Lauf 2) | Reihe pausierter Figuren mit Abstand 0 und Schild. Schreibt, wer wann wodurch geweckt wurde |
+| `.../EV_Handgriffe.c` (Lauf 2, `ev netz start hand`) | Reihe pausierter Figuren mit Abstand 0 und Schild, die Gegenstände kommen in den Rucksack des Spielers. Schreibt, wer wann wodurch geweckt wurde |
+| `.../EV_LaufMeister.c` (Lauf 2, `ev netz start meister`) | Figuren für G1 bis G4 und L7, gibt dem Spieler die Rechte eines Game Masters. Der Client schreibt, wann ein Überblick offen ist |
 | `.../EV_LaufSpielstand.c`, Welt `EV_Markerwelt.ent` mit Kopf | baut auf, speichert per `SaveGameManager.RequestSavePoint(ESaveGameType type, string displayName, ESaveGameRequestFlags flags, SaveGameOperationCallback callback)` (`SaveGameManager.c`:42), vergleicht nach dem Laden |
 | `.../EV_LaufLeistung.c` | Bildzeiten je Abschnitt, Kosten einzelner Aufrufe, erste Figur (L5), Massenlage 100 (L8) |
 | `.../EV_LaufNachhol.c` | die Einzelfälle aus 6.6, dazu K1 und der Lauf mit Herzstillstand für KI (E6) |
@@ -228,7 +229,7 @@ Nicht Teil dieses Schritts. Bis der Nutzer davon berichtet, steht es in der Doku
 |---|---|---|---|---|
 | Probe | das Unsicherste: startet ein Server, kommen ein und zwei Clients hinein, laden Spielstand und Messhelfer | 15 min | 10 min, Meldung der Windows-Firewall bestätigen | 0 |
 | 1 Netz | 6.1 | 12 min | 1 min für N7 | 0 |
-| 2 Hand | 6.2 und 6.3, der Verlauf für G3 entsteht nebenher | 35 min | 35 min am Client | 0 |
+| 2 Hand | zwei Starts: `hand` für 6.2, `meister` für 6.3 und L7, der Verlauf für G3 entsteht nebenher | 15 + 15 min | 30 min am Client | 0 |
 | 3 Spielstand | 6.4 | 14 min, gemessen | - | 0 |
 | 4 Leistung | 6.5 | 2 mal 17 min, L5 und L8 11 min, L9 30 min, gemessen | -, PC in Ruhe lassen | 0 |
 | 5 Nachholliste | 6.6 | 23 min | 5 min für E7 | 0 |
@@ -246,7 +247,7 @@ Das Unsicherste zuerst.
 |---|---|
 | Zwei Clients mit einem Steam-Konto: geht nicht (erprobt) | N2, N7, G5, G6 mit dem ersten Client nacheinander (beitreten, trennen, beitreten), was so nicht geht, bleibt offen |
 | Speichern und Laden auf einem Server von der Platte | einmal von Hand über das Menü der Diag-Ausgabe. Erlaubt ist Speichern nur mit Missionskopf: Die Arten stehen dort in `m_eSaveTypes`, Voreinstellung alle (`SCR_MissionHeader.c`:33). **Dazu muss der Kopf eine Systemliste mit Speichersystem nennen** (`SystemsConfig`, zum Beispiel `GameMasterSystems.conf`), sonst bleibt Speichern verboten (gemessen). Die Netzwelt hat beides |
-| Bekommt der Client auf dem eigenen Server Game-Master-Rechte? | Anmelden als Admin am eigenen Testserver, das Passwort tippt der Nutzer |
+| Bekommt der Client auf dem eigenen Server Game-Master-Rechte? | Der Lauf `meister` gibt sie ihm auf dem Weg einer gewonnenen Abstimmung (`SCR_VotingEditor.c`:64-72). Ein Passwort braucht es nicht |
 | Kommt ein Client ohne Klick in eine Figur (Lauf 1 und 4)? | Die Netzwelt lässt ihn von selbst einsteigen (`SCR_AutoSpawnLogic` mit Fraktion US, `SCR_AutoSpawnLogic.c`:15-87). Erprobt, geht |
 | Läuft die Zeit auf einem Server ohne Spieler? Die Spielmodus-Zeit steht dann, unsere Mod nutzt die Weltzeit (`VS`:168) | steht sie auch, beginnen Marker erst mit dem ersten Spieler. Das wäre kein Fehler und kommt in die Doku |
 | Messgenauigkeit: Server und Client teilen sich einen PC | Grundlast am Anfang und am Ende, zweimal messen. Ist die Streuung größer als die Grenze, gilt der Fall als nicht entschieden |

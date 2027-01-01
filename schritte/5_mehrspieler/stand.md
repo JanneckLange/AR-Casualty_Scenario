@@ -1,7 +1,7 @@
 # Schritt 5: Mehrspieler
 
 Phase: 3 Testen
-Nächster Schritt: Lauf 2 mit dem Nutzer (`plan.md`, 6.2 und 6.3, dazu N7, L7, E7), rund 40 min am eigenen PC. Der Messhelfer `EV_Handgriffe.c` dafür ist noch nicht geschrieben. Danach Stopp 2
+Nächster Schritt: Lauf 2 mit dem Nutzer, zweimal rund 15 min am eigenen PC: `ev netz start hand --ruhig`, dann `ev netz start meister --ruhig` (`plan.md`, 6.2 und 6.3). Danach N7 und E7, dann Stopp 2
 
 - Stopp 1 Plan des Schritts: **freigegeben** 01.01.2027 (Nutzer: "Freigegeben, test aber noch nicht startem der rechner ist noch nicht ruhig")
 - Stopp 2 Test: offen
@@ -28,5 +28,5 @@ Nächster Schritt: Lauf 2 mit dem Nutzer (`plan.md`, 6.2 und 6.3, dazu N7, L7, E
 - 01.01.2027: "Arma Reforger Server" ist installiert. Probe mit reinem Server und einem Client bestanden (`messung.md`). Zwei Clients zugleich gehen mit einem Konto nicht.
 - Für Phase 4 vormerken: `docs/skript.md` nennt bei `wecker` und bei "Jemand behandelt die Figur" das Abnehmen eines Tourniquets noch nicht (K1).
 - 01.01.2027: Läufe 1, 3, 4 und 5 ohne den Nutzer gemessen ("Ja, weiter"), siehe `messung.md`. Bestanden, in der Mod war nichts zu ändern. Einzige Grenze knapp verfehlt: das längste Bild des Servers bei L8 (30 statt 25 ms). K1 wirkt im Spiel. K2 und K5 entfallen. Verwundete der Mod kosten Server und Client so viel wie gleich schwer Verwundete ohne sie, Pausierte kosten den Server weniger.
-- 01.01.2027: Die Messhelfer sind einmal gegengelesen, 15 Befunde, behoben. Die Änderungen danach (`EV_LaufFern.c`, Herzlauf, Dauerlauf, Bildschirmtakt) hat niemand mehr gelesen, sie liefen ohne Skriptfehler.
+- 01.01.2027: Die Messhelfer sind einmal gegengelesen, 15 Befunde, behoben. Auch die für Lauf 2 (`EV_Handgriffe.c`, `EV_LaufMeister.c`) und die Nachträge, 14 Befunde, behoben und vorgeprüft.
 - Für Phase 4 vormerken: Hinweis zum Spielstand in `docs/grenzen.md` und `docs/mission.md`, die Liste "Nicht geprüft" kürzen, Mod-Plan Abschnitt 15.

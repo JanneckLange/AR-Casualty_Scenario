@@ -78,6 +78,17 @@ Aufbau: reiner Server und ein Client auf einem PC (`ev netz start netz --ruhig`)
 
 Ob der Client die Figur schon aus 2,8 km kannte, zeigt der Lauf nicht: Der Messhelfer sucht nur im Umkreis des Spielers.
 
+## Lauf 2: Handgriffe und Game Master, nur vorgeprüft, 01.01.2027
+
+Beide Starts bauen sich auf, der Spieler bekommt die Gegenstände in den Rucksack und die Rechte eines Game Masters (`--fall=vorpruefung`). Dabei hat ein NPC auf dem Server alles angewendet, was über einen Gegenstand geht, dazu das Tourniquet abgenommen:
+
+| Fall | geweckt | im Überblick geführt |
+|---|---|---|
+| H1 Verband, H2 Tourniquet anlegen, H5 Morphin, H8 Riechsalz | ja | ja |
+| H3 Tourniquet abnehmen, H4 Kochsalz, H6 Brustpflaster, H7 Nadel, H9 Larynxtubus, H10 Maske | ja | wird dort nicht als Handgriff geführt |
+
+17 Verwundete blieben davor 30 s lang unverändert pausiert. **Nicht geprüft**, das macht der Nutzer: dieselben Handgriffe mit der Hand am Client, H11 bis H17, G1 bis G4, L7, N7 und E7.
+
 ## Lauf 3: Speichern und Laden, 01.01.2027
 
 Aufbau: reiner Server ohne Client, Markerwelt (`ev netz start spielstand --ruhig --rein --clients=0`, danach mit `--laden`). Gespeichert 80 s nach dem Aufstellen, nach dem Laden 11:32 min beobachtet. Einmal gemessen. Kein Wert änderte sich in dieser Zeit noch.
@@ -169,7 +180,15 @@ Der erste Ruckler kommt vom Spiel, nicht von der Mod. Die zweite Figur kostet gl
 
 Kein Bild über 50 ms. Beide Läufe liefen mit dunklem Bildschirm, der Vergleich gilt also. Die Grenze für L5 und L8 (höchstens 10 % mehr als mit den Aufrufen des Spiels) hält der Client. Auf dem Server ist das eine längste Bild 5 ms länger als ohne die Mod, also über dieser Grenze. So viel schwankt es auch zwischen zwei gleichen Starts (L5: 43 und 48 ms).
 
-**L9, lange Pause:** läuft noch.
+**L9, lange Pause** (`ev netz start dauer --ruhig --rein --clients=0`): eine Figur mit `T1_Oberschenkel` und eine Massenlage mit 25, 30 min ohne Spieler.
+
+| | erwartet | gemessen |
+|---|---|---|
+| Blut nach 30 min | 75 % ± 0,1 | 75,0 % |
+| noch pausiert | die Figur und 22 der Lage, drei sind Tote | die Figur und 22 |
+| Speicher des Servers | wächst nicht weiter | 804,2 MB nach dem Aufbau, 804,4 MB am Ende |
+
+Bildzeiten zählen hier nicht, weil am PC nebenher gearbeitet wurde. Nach dem Aufbau dauerte ein einziges Bild des Servers länger als 50 ms (54 ms, 23:35).
 
 - **Folge:** K2 und K5 sind nicht nötig.
 - Die Zahlen gelten für diesen PC, der Vergleich auch anderswo. Nicht gemessen: viele Spieler zugleich, echte Leitung, die ganze Mod-Liste. Netzlast zeigt das Spiel nicht an.
