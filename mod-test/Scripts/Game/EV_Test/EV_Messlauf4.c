@@ -19,6 +19,10 @@ class EV_Messlauf4 : EV_Messlauf3
 	protected ref map<string, int> m_mGezaehlt = new map<string, int>();
 	protected ref array<string> m_aZeitreihe = {"MV5_01", "V"};
 	
+	protected ref array<ref EV_Messfigur> m_aFruehe = {}; //!< von Markern erzeugt, bevor der Lauf seine eigenen Figuren aufgestellt hat
+	protected bool m_bAufgestellt = false;
+	
+	protected int m_iLetztesBildMs = 0;
 	protected int m_iBilder = 0;
 	protected float m_fBildMaxS = 0;
 	protected float m_fBilderAb = 0;
@@ -42,6 +46,7 @@ class EV_Messlauf4 : EV_Messlauf3
 	{
 		m_Spieler = Neu("SP");
 		m_Spieler.SetzePlatz(0, 0);
+		m_Helfer = m_Spieler;
 		Neu("K").SetzePlatz(4, -6);
 		for (int i = 1; i <= NPC_GEMISCHT; i++)
 		{
@@ -126,6 +131,12 @@ class EV_Messlauf4 : EV_Messlauf3
 				ki.ActivateAI();
 		}
 		
+		m_bAufgestellt = true;
+		foreach (EV_Messfigur fruehe : m_aFruehe)
+		{
+			m_aFiguren.Insert(fruehe);
+		}
+		
 		UebernimmSpieler();
 		SCR_EditorManagerEntity editor = SCR_EditorManagerEntity.GetInstance();
 		if (editor && !editor.IsOpened())
@@ -174,12 +185,13 @@ class EV_Messlauf4 : EV_Messlauf3
 		Fenster(143, "MG4danach", "MG01 MG02", 3, false);
 		
 		// Marker mit eigenem Fall: Der Spieler daneben weckt ihn nicht, der Aufruf schon
-		spaeter.CallLater(StelleSpielerZu, 66000, false, "MV4_01", 1);
+		spaeter.CallLater(StelleSpielerZu, 66000, false, "MV4_01", 2);
 		spaeter.CallLater(Halte, 69000, false, "MV4daneben");
 		spaeter.CallLater(WeckeMarker, 70000, false, "MV4");
 		spaeter.CallLater(Halte, 72000, false, "MV4geweckt");
 		
 		// Auslöser: hinein, Verband, hinaus, noch einmal hinein und hinaus
+		spaeter.CallLater(Halte, 73500, false, "MS5vorher");
 		spaeter.CallLater(StelleSpielerAn, 74000, false, "MS5Ausloeser");
 		spaeter.CallLater(Halte, 80000, false, "MS5gesetzt");
 		spaeter.CallLater(Versorge, 81000, false, "MS5_01", VERBAND, "LForearm");
@@ -301,7 +313,11 @@ class EV_Messlauf4 : EV_Messlauf3
 		figur.m_Verwaltung = SCR_CharacterDamageManagerComponent.Cast(charakter.GetDamageManager());
 		figur.m_Steuerung = SCR_CharacterControllerComponent.Cast(charakter.GetCharacterController());
 		figur.m_Werte = ACE_Medical_VitalsComponent.Cast(charakter.FindComponent(ACE_Medical_VitalsComponent));
-		m_aFiguren.Insert(figur);
+		// Der Lauf erzeugt zu jedem Eintrag in m_aFiguren eine Figur, deshalb erst danach
+		if (m_bAufgestellt)
+			m_aFiguren.Insert(figur);
+		else
+			m_aFruehe.Insert(figur);
 		
 		vector ort = figur.m_vStartOrt;
 		EV_Mess.Schreibe(string.Format("NEU %1 x=%2 y=%3 z=%4 boden=%5 zeit=%6 prefab=%7", name, ort[0], ort[1], ort[2], GetWorld().GetSurfaceY(ort[0], ort[2]), GetZeit(), FilePath.StripPath(charakter.GetPrefabData().GetPrefabName())));
@@ -553,6 +569,7 @@ class EV_Messlauf4 : EV_Messlauf3
 		int waehlbar = 0;
 		int grau = 0;
 		int falsch = 0;
+		string falsche;
 		array<SCR_BaseEditorAttribute> felder = {};
 		fenster.GetActiveAttributesOfType(EV_BasisAttribut, felder, true);
 		foreach (SCR_BaseEditorAttribute eintrag : felder)
@@ -562,7 +579,11 @@ class EV_Messlauf4 : EV_Messlauf3
 			else
 				grau++;
 			
-			if (!eintrag.IsEnabled() && !EV_BasisAttribut.Cast(eintrag).EV_GehoertZumFall())
+			if (eintrag.IsEnabled())
+				continue;
+			
+			falsche += eintrag.Type().ToString() + ",";
+			if (!EV_BasisAttribut.Cast(eintrag).EV_GehoertZumFall())
 				falsch++;
 		}
 		
@@ -570,7 +591,7 @@ class EV_Messlauf4 : EV_Messlauf3
 		if (fenster.GetAttributeRef(SCR_BloodEditorAttribute))
 			blut = fenster.GetAttributeRef(SCR_BloodEditorAttribute).IsEnabled();
 		
-		EV_Mess.Schreibe(string.Format("GRAU %1 waehlbar=%2 grau=%3 falschGrau=%4 blut=%5", anlass, waehlbar, grau, falsch, blut));
+		EV_Mess.Schreibe(string.Format("GRAU %1 waehlbar=%2 grau=%3 unabhaengigGrau=%4 blut=%5 felder=%6", anlass, waehlbar, grau, falsch, blut, falsche));
 	}
 	
 	//------------------------------------------------------------------------------------------------
@@ -612,7 +633,7 @@ class EV_Messlauf4 : EV_Messlauf3
 	//------------------------------------------------------------------------------------------------
 	protected void SchreibeHaltung(string anlass, notnull EV_Messfigur figur)
 	{
-		int gruppe = -1;
+		string gruppe = "keine";
 		int mitglieder = 0;
 		bool kiAn = false;
 		AIControlComponent ki = AIControlComponent.Cast(figur.m_Figur.FindComponent(AIControlComponent));
@@ -624,7 +645,7 @@ class EV_Messlauf4 : EV_Messlauf3
 			SCR_AIGroup seine = SCR_AIGroup.Cast(ki.GetControlAIAgent().GetParentGroup());
 			if (seine)
 			{
-				gruppe = seine.GetGroupID();
+				gruppe = string.Format("%1", seine.GetID());
 				mitglieder = seine.GetAgentsCount();
 			}
 		}
@@ -637,7 +658,7 @@ class EV_Messlauf4 : EV_Messlauf3
 		if (zugehoerigkeit)
 			zeile += " fraktion=" + zugehoerigkeit.GetAffiliatedFactionKey();
 		
-		EV_Mess.Schreibe(zeile + string.Format(" gesamt=%1", m_mGezaehlt.Get(figur.m_sName.Substring(0, 3))));
+		EV_Mess.Schreibe(zeile);
 	}
 	
 	//------------------------------------------------------------------------------------------------
@@ -647,8 +668,13 @@ class EV_Messlauf4 : EV_Messlauf3
 		if (m_iSchritt == 4 || !GetGame().InPlayMode() || !Replication.IsServer())
 			return;
 		
+		// timeSlice endet bei 0,1 s, längere Bilder zeigt nur die Uhr
+		int jetztMs = System.GetTickCount();
+		if (m_iLetztesBildMs > 0)
+			m_fBildMaxS = Math.Max(m_fBildMaxS, (jetztMs - m_iLetztesBildMs) / 1000);
+		
+		m_iLetztesBildMs = jetztMs;
 		m_iBilder++;
-		m_fBildMaxS = Math.Max(m_fBildMaxS, timeSlice);
 		BeobachteLagen();
 		
 		// Ab Ende des Aufbaus reicht ML8

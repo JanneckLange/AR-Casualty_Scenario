@@ -157,7 +157,7 @@ GenericEntity EV_Bereich : "{C72F956E4AC6A6E7}Prefabs/Systems/ScenarioFramework/
     GenericEntity MS4Ausloeser : "{D183AFE8DAF9793D}Prefabs/Systems/ScenarioFramework/Components/SlotPlayerTrigger.et" {
      components {
       SCR_ScenarioFrameworkSlotTrigger "{5A4B5098DE424991}" {
-       m_aActivationActions {
+       m_aTriggerActions {
         EV_SzenarioWecke "{EF82C768D4650258}" {
          m_Ziel SCR_ScenarioFrameworkGetEntityByName "{5F91F43566394B72}" {
           m_sEntityName "ML7"
@@ -176,7 +176,7 @@ GenericEntity EV_Bereich : "{C72F956E4AC6A6E7}Prefabs/Systems/ScenarioFramework/
     GenericEntity MS5Ausloeser : "{D183AFE8DAF9793D}Prefabs/Systems/ScenarioFramework/Components/SlotPlayerTrigger.et" {
      components {
       SCR_ScenarioFrameworkSlotTrigger "{5A4B5098DE424991}" {
-       m_aActivationActions {
+       m_aTriggerActions {
         EV_SzenarioVerwunde "{DC43473B292BF6CF}" {
          m_Ziel SCR_ScenarioFrameworkGetLayerBase "{2583B475EBC4FFB4}" {
           m_sLayerBaseName "MS5"
@@ -187,6 +187,7 @@ GenericEntity EV_Bereich : "{C72F956E4AC6A6E7}Prefabs/Systems/ScenarioFramework/
        m_aPlugins {
         SCR_ScenarioFrameworkPluginTrigger "{5AC53D73FCB1F805}" {
          m_fAreaRadius 3
+         m_bOnce 0
         }
        }
       }
@@ -199,6 +200,6 @@ GenericEntity EV_Bereich : "{C72F956E4AC6A6E7}Prefabs/Systems/ScenarioFramework/
 }
 EV_Messlauf4 Messlauf {
  coords 100 1 100
- m_fStillstandS 60
+ m_fStillstandS 300
  m_sSprache "de_de"
 }

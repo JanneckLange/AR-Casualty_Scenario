@@ -6,7 +6,7 @@ class EV_SzenarioAktion : SCR_ScenarioFrameworkActionBase
 {
 	protected static const int TIEFE_MAX = 6; //!< Area, Layer, Layer, Slot, Gruppe, Figur
 	
-	[Attribute(desc: "Ziel: Figur, Gruppe, Slot, Layer, einer unserer Marker oder eine Liste davon. Leer: der Slot oder Layer, an dem die Aktion hängt. An einem Auslöser muss es ausgefüllt sein")]
+	[Attribute(desc: "Ziel: Figur, Gruppe, Slot, Layer, einer unserer Marker oder eine Liste davon. Leer: der Slot oder Layer, an dem die Aktion hängt. An einem Auslöser muss es ausgefüllt sein, und die Aktion gehört dort in Trigger Actions: Activation Actions laufen schon beim Laden")]
 	ref SCR_ScenarioFrameworkGet m_Ziel;
 	
 	//------------------------------------------------------------------------------------------------
@@ -29,7 +29,7 @@ class EV_SzenarioAktion : SCR_ScenarioFrameworkActionBase
 		
 		if (figuren.IsEmpty() && marker.IsEmpty())
 		{
-			EV_Log.Warne(string.Format("Szenario-Aktion %1 an %2: kein Ziel gefunden", Type(), GetName(object)));
+			EV_Log.Warne(string.Format("Szenario-Aktion %1 an %2: kein Ziel gefunden", Type().ToString(), GetName(object)));
 			return;
 		}
 		

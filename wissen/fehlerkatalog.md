@@ -55,6 +55,8 @@ Reihenfolge der Mittel: **Gegenprobe oder Sperre im Werkzeug** (am besten) > **C
 | V25 | Texte gelten als zu breit, obwohl sie passen | `GetTextSize` zählt bei einem `RichTextWidget` die Farbangaben (`<color ...>`) als Zeichen mit | nie danach ausrichten; in der Testwelt rechnet `EV_GetTextbreite` sie heraus |
 | V26 | Ein Hinweis im Fenster nennt eine Vorgabe der Mod statt nur der Folge (Nutzer, 01.01.2027: "nur vorgesehen nach mindestens 45s text entfernen") | der Text stammte aus der Warnung für Missionsbauer im Log | Texte für den Game Master sagen nur, was mit der Figur passiert. Vorgaben und Grenzwerte gehören in die Doku und ins Log |
 | V27 | `Trying to use managed texture as widget's image`, oder `Wrong GUID/name ... material/metal.gamemat` mit `UTM_KingLT` und `Failed to open` | nicht von uns: Kartensymbol der Werkzeugleiste des Spiels (`ToolbarAction_Map.edds`), und der Larynxtubus von ACE Dev verweist auf ein Material, das es nicht gibt | nichts tun, im Spiel ist nichts davon zu sehen |
+| V28 | Aktion an einem Auslöser des Scenario Framework wirkt schon beim Laden der Welt | `m_aActivationActions` gehört zum Slot und läuft, sobald er da ist (`SCR_ScenarioFrameworkLayerBase.c`:1319-1326). Beim Betreten läuft nur `m_aTriggerActions` (`SCR_ScenarioFrameworkSlotTrigger.c`:8-9) | Aktion am Auslöser in "Trigger Actions". Steht auch in der Feldbeschreibung unserer Aktionen |
+| V29 | Gemessene Bilddauer ist nie länger als 100 ms | `timeSlice` in `EOnFrame` endet bei 0,1 s | mit `System.GetTickCount()` messen |
 | F12 | Zustand gilt nur auf einem Rechner | `RplComponent` oder `RplProp` fehlt | Server setzt, Clients lesen; Agent `skript-pruefer` |
 
 ## C. Veröffentlichen

@@ -242,6 +242,7 @@ Keine ändert, was freigegeben ist.
 | Die Gruppen bekommen die höchste Wichtigkeit (`SCR_EAISpawnImportance.CRITICAL`) | sind zu viele KI aktiv, löscht das Spiel Figuren aus weniger wichtigen Gruppen (`SCR_AIGroup.c`:2876-2933) |
 | Massenlagen halten auch Abstand zu Figuren, die erst noch entstehen | sonst lägen ein einzelner Marker und die Lage um ihn herum ineinander |
 | "Gemischt" bleibt in der Liste, solange es gewählt ist, auch wenn inzwischen nur noch ein NPC lebt | sonst wäre es gewählt, aber nicht zu sehen |
+| Aktionen an einem Auslöser stehen in "Trigger Actions", nicht in "Activation Actions" | letztere laufen schon beim Laden (`SCR_ScenarioFrameworkLayerBase.c`:1319-1326), gefunden in Probe 1 |
 | MS3 mit 4 statt 5 Mitgliedern | eine Gruppe von 5 hat das Spiel in dieser Fraktion nicht |
 
 Noch offen: Verwundete in Patrouillen des Spiels. Deren Spawner löscht weit entfernte Mitglieder samt Zustand (`SCR_AIGroup.c`, `ProximityDriven`). Das kommt in die Doku, geändert wird daran nichts.

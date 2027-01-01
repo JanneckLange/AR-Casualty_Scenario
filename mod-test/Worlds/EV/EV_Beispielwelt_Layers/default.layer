@@ -43,7 +43,7 @@ GenericEntity EV_Bereich : "{C72F956E4AC6A6E7}Prefabs/Systems/ScenarioFramework/
     GenericEntity Hinterhalt : "{D183AFE8DAF9793D}Prefabs/Systems/ScenarioFramework/Components/SlotPlayerTrigger.et" {
      components {
       SCR_ScenarioFrameworkSlotTrigger "{5A4B5098DE424991}" {
-       m_aActivationActions {
+       m_aTriggerActions {
         EV_SzenarioVerwunde "{A0729148FCAA266D}" {
          m_Ziel SCR_ScenarioFrameworkGetLayerBase "{3366DC218107AF54}" {
           m_sLayerBaseName "Trupp"
