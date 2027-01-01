@@ -76,7 +76,7 @@ Was du hier nicht angibst, bleibt an der Figur, wie es ist. Einzige Ausnahme: We
 
 Für die Schwere einer Wunde gibt es drei feste Werte: `WUNDE_LEICHT` (0.8), `WUNDE_MITTEL` (0.6) und `WUNDE_SCHWER` (0.3). Unter 0.1 geht es nicht, denn eine zerstörte Zone an Kopf, Brust oder Bauch kann einen NPC sofort töten.
 
-Außer bei `m_bTot` legt kein Feld fest, wie es ausgeht, das entscheiden ACE und die Helfer. Verblutet ein Fall ohne Behandlung voraussichtlich früher als 45 Sekunden nach dem Wecken, steht eine Warnung im Log. Gesetzt wird er trotzdem. Lunge und Atemweg rechnet die Warnung nicht mit.
+Außer bei `m_bTot` legt kein Feld fest, wie es ausgeht, das entscheiden ACE und die Helfer. Verblutet ein Fall ohne Behandlung voraussichtlich früher als 45 Sekunden nach dem Wecken, steht eine Warnung im Log, wie alle Meldungen der Mod mit `[Casualty Scenario]` davor. Gleiche Warnungen stehen nur einmal da, die Zeit ist auf 5 Sekunden gerundet. Gesetzt wird er trotzdem. Lunge und Atemweg rechnet die Warnung nicht mit.
 
 ### Ablauf
 
@@ -87,7 +87,7 @@ Diese Felder gelten bei **jedem** `Setze` neu. Ein zweiter Fall ohne `m_bPause =
 | `m_bPause` | `false` | `true` | die Figur steht, bis sie geweckt wird |
 | `m_bPauseNurNpc` | `false` | `true` | Figuren, die ein Spieler steuert, werden nicht pausiert |
 | `m_fWeckRadiusM` | 0 | 5 | so nah muss ein Spieler kommen, damit die Pause endet, in Metern. 0 = Näherkommen weckt nicht |
-| `m_fZeitfaktor` | 1 | 1 | Tempo, sobald sie nicht pausiert. 0.1 = zehnmal langsamer |
+| `m_fZeitfaktor` | 1 | 1 | Tempo, sobald sie nicht pausiert, bis zur [ersten Blutstillung](#verlangsamung). 0.1 = zehnmal langsamer |
 | `m_fEinrechnenS` | 60 | 60 | Zeit zum Einrechnen in Sekunden: So lange stellt ACE Puls, Blutdruck und Sättigung auf die Verletzung ein. Mindestens 5 |
 
 ## Trefferzonen
@@ -159,6 +159,8 @@ void BeiGestorben(IEntity verwundeter)
 Gebremst wird nur, was die Figur schlechter macht: Blutverlust, Pneumothorax, Erbrechen, sinkende Sättigung bei verlegtem Atemweg und Gehirnschaden. Behandlung und Erholung laufen normal schnell. Nur solange der Atemweg verlegt ist, stellen sich auch Puls und Blutdruck langsamer um.
 
 Einschalten: `fall.m_fZeitfaktor = 0.1;` vor `Setze` oder später `EV_Verwundete.SetzeZeitfaktor(figur, 0.1);`. Die Zeiten der fertigen Fälle stehen unter [Vorlagen](vorlagen.md).
+
+**Sie endet mit der ersten Blutstillung**, also mit dem ersten Verband oder Tourniquet, auch wenn es an einem Pausierten angelegt wird. Danach läuft alles normal schnell, bis ein Skript oder der Game Master sie neu einschaltet. Morphin und Kochsalz beenden sie nicht. Medikamente wirken und verklingen auch verlangsamt in normaler Zeit.
 
 ## Herzstillstand beim NPC
 

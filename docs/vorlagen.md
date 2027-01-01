@@ -2,7 +2,7 @@
 
 Zwölf fertige Fälle. Jeder legt nur Verletzungen fest, wie es weitergeht, rechnet ACE.
 
-Bisher lassen sie sich nur [per Skript](skript.md) setzen. Die Kennung in der ersten Spalte ist der Name dafür.
+Gesetzt werden sie vom [Game Master](game-master.md) oder [per Skript](skript.md). Die Kennung in der ersten Spalte ist der Name für Skripte.
 
 ## Was die Helfer vorfinden
 
@@ -23,7 +23,7 @@ Bisher lassen sie sich nur [per Skript](skript.md) setzen. Die Kennung in der er
 
 "Leicht", "mittel" und "schwer" heißt: Die Trefferzone steht auf 80, 60 oder 30 %. Jede Wunde blutet.
 
-Die Klassen folgen der Sichtung: **T1** sofort, **T2** dringend, **T3** leicht, **T4** kaum zu retten. Sie helfen nur beim Auswählen. An der Figur steht keine Klasse, gesichtet wird nach Befund.
+Die Klassen folgen der Sichtung: **T1** sofort, **T2** dringend, **T3** leicht, **T4** kaum zu retten. Das deutsche Spiel zeigt sie als SK I bis SK IV, das englische als T1 bis T4. Sie helfen nur beim Auswählen. An der Figur steht keine Klasse, gesichtet wird nach Befund.
 
 Ein Toter bleibt liegen: Das Spiel räumt Leichen sonst nach 10 Minuten weg, diese nicht. Wer erst später stirbt, wird wie üblich weggeräumt.
 
@@ -67,7 +67,7 @@ Kein Fall starb ohne Behandlung früher als 45 Sekunden nach dem Wecken. Neue Tr
 | Feld | Bedeutung |
 |---|---|
 | `m_sKennung` | Name für Skripte, ohne Leerzeichen, nur einmal vergeben |
-| `m_sTitel`, `m_eKlasse` | Name und Klasse für die Auswahl |
+| `m_sTitel`, `m_eKlasse` | Name und Klasse für die Auswahl des Game Masters. Die Klasse steht dort von selbst davor |
 | `m_aWunden` | Trefferzone und Zustand je Wunde |
 | `m_fBlut` | Blut, 1 = voll. Nicht unter 0.27: Im Test blieb das Herz bei 24 bis 26 % stehen |
 | `m_fPneumothorax`, `m_bSpannungspneumothorax` | Lungenverlust, mit oder ohne Spannung |
@@ -75,4 +75,4 @@ Kein Fall starb ohne Behandlung früher als 45 Sekunden nach dem Wecken. Neue Tr
 | `m_bBewusstlos`, `m_fSchmerz` | Bewusstlosigkeit, Schmerz von 0 bis 1 |
 | `m_bTot` | tot |
 
-Eigene Fälle können ohne Hilfe schneller tödlich sein als 45 Sekunden, eine schwere Wunde am Hals zum Beispiel nach rund 31 Sekunden. Liegt es am Blutverlust, steht eine Warnung im Log.
+Eigene Fälle können ohne Hilfe schneller tödlich sein als 45 Sekunden, eine schwere Wunde am Hals zum Beispiel nach rund 31 Sekunden. Liegt es am Blutverlust, steht eine Warnung mit `[Casualty Scenario]` im Log, und der Game Master sieht einen Hinweis im Fenster.

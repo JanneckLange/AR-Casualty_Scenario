@@ -1,10 +1,10 @@
 # Schritt 3: Oberfläche
 
-Phase: 3 Testen
-Nächster Schritt: Stopp 2, Freigabe des Nutzers. Danach Phase 4 mit dem Skill `dokumentieren`
+Phase: fertig
+Nächster Schritt: -
 
 - Stopp 1 Plan des Schritts: **freigegeben** 01.01.2027 (Nutzer: "Freigegeben")
-- Stopp 2 Test: offen
+- Stopp 2 Test: **freigegeben** 01.01.2027 (Nutzer: "Ja, freigegeben")
 
 **Inhalt:** drei Reiter in "Eigenschaften bearbeiten", medizinischer Überblick beim Überfahren, Ende der Verlangsamung (Mod-Plan, Abschnitte 3, 5 und 12).
 **Fertig, wenn:** jede Einstellung aus 3.1 wirkt an NPC und Spieler, die fünf alten Werte sind aus dem Panel weg.
@@ -203,3 +203,4 @@ Erwartet über die Messliste hinaus: M1 (drei verschiedene, alle Reiter angesehe
 - 01.01.2027: Überblick vom Nutzer im Spiel angesehen. Entwurf, vierte Runde: Liste der Behandlungen.
 - 01.01.2027: Probe 2 und Messlauf (16:39 bis 16:51, auf Deutsch) ohne Abweichung, `messung.md` geschrieben. Handprobe ohne Probleme, nur der Hinweis bei zu frühem Tod wurde gekürzt.
 - 01.01.2027: Schutz vor dem ACE-Absturz in die Mod übernommen, mit dem gekürzten Hinweis im Spiel angesehen. Stopp 2 vorgelegt.
+- 01.01.2027: Stopp 2 freigegeben, dokumentiert: `docs/game-master.md` mit vier Bildern (aus `bilder/` zugeschnitten), übrige Seiten, README, Änderungsliste und Workshop-Text nachgeführt.

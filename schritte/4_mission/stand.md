@@ -1,7 +1,7 @@
 # Schritt 4: Mission
 
 Phase: 1 Planen
-Nächster Schritt: wartet auf Schritt 3
+Nächster Schritt: Skill `planen`
 
 - Stopp 1 Plan des Schritts: offen
 - Stopp 2 Test: offen

@@ -64,7 +64,7 @@ Drei Reiter neben "Charakter": Verwundung (Vorlage, tot, Pause, Verlangsamung), 
 - **Aus dem Panel beim Überfahren einer Figur verschwinden fünf Zeilen:** Gesundheit, Blut, Resilienz, Gehirn, Vitaldaten (Nutzer, 01.01.2027, rot markiert im Bild). Ihren Platz nimmt der medizinische Überblick ein (3.3). Bei Fahrzeugen bleibt alles.
 - Die vier Regler "eigene Medizinwerte", Bewusstlosigkeit, Blutungstempo und Erholung bleiben überall sichtbar (Nutzer, 01.01.2027: "Überall sichtbar lassen").
   Folge, gehört in die Grenzen: Blutungstempo ersetzt an der Figur die 1,15 des Servers, dann gelten unsere Zeiten und die 45 s nicht. "Bewusstlosigkeit aus" tötet einen schon Bewusstlosen sofort (`SCR_CharUnconsciousnessEditorAttribute.c`:58).
-- An einem Pausierten gelten die alten Einträge so: Heilen macht ihn gesund und beendet die Pause. Blut und "Blutung stoppen" wirken, die Pause bleibt. Eine neue Blutung durch "Bluten lassen" läuft erst nach dem Wecken. Im Skript gelesen, nicht gemessen.
+- An einem Pausierten gelten die alten Einträge so: Heilen macht ihn gesund und beendet die Pause. Blut und "Blutung stoppen" wirken, die Pause bleibt. Eine neue Blutung durch "Bluten lassen" läuft erst nach dem Wecken. Gemessen am 01.01.2027 (A1).
 
 ### 3.3 Medizinischer Überblick beim Überfahren
 
@@ -273,7 +273,7 @@ Ohne Eintrag ist `f` = 1, und der ACE-Code läuft unverändert.
 
 ## 12. Game-Master-Oberfläche
 
-Alles in den Skripten belegt (01.01.2027), im Spiel noch nicht erprobt. Signaturen und Fundstellen: `schritte/3_oberflaeche/plan.md`.
+Gebaut und im Spiel gemessen (01.01.2027, `schritte/3_oberflaeche/messung.md`), noch nicht auf einem echten Client. Signaturen und Fundstellen: `schritte/3_oberflaeche/plan.md`.
 
 | Teil | Weg |
 |---|---|
@@ -308,7 +308,7 @@ Damit sind Mehrfachauswahl, Gamepad und Netzwerk des Fensters schon vorhanden. `
 |---|---|---|
 | 1 Kern messen (fertig) | Setzen, Pause, Verlangsamung nur per Skript, ohne Menü | drei NPC mit Oberschenkel schwer und Blut 75 %: normal tot nach rund 1:20 min, x10 nach rund 13 min, pausiert nach 15 min unverändert und danach wie normal |
 | 2 Fälle (fertig) | alle Vorlagen, Tote, KI und Haltung, Wecken durch Abstand und Behandlung, Pause vollständig (Medikamente, Erbrechen, Kleidung), Felder zum Herzstillstand wieder ausbauen | jede Zeile aus Abschnitt 7 einmal gemessen, Tabelle berichtigt |
-| 3 Oberfläche | Entwurf, Reiter in den Eigenschaften, medizinischer Überblick mit Verlauf, Ende der Verlangsamung | jede Einstellung aus 3.1 wirkt an NPC und Spieler, die fünf alten Werte sind aus dem Panel weg |
+| 3 Oberfläche (fertig) | Entwurf, Reiter in den Eigenschaften, medizinischer Überblick mit Verlauf, Ende der Verlangsamung | jede Einstellung aus 3.1 wirkt an NPC und Spieler, die fünf alten Werte sind aus dem Panel weg |
 | 4 Mission | Marker, Szenario-Aktionen, Beispielwelt mit 25 Verletzten | Welt läuft ohne Game Master, Eingriff geht |
 | 5 Mehrspieler | zwei Spieler, später Beitretende, Dedicated Server, eure ganze Mod-Liste | braucht den Nutzer |
 
@@ -319,14 +319,13 @@ Hochgeladen wird nur mit dem Ja des Nutzers.
 
 - Ob die Effekte auch auf Clients rechnen. In der Workbench wirken Pause und Verlangsamung wie gelesen (`schritte/1_kern/messung.md`).
 - Was später Beitretende sehen, auch beim Blut auf der Kleidung (Schritt 5).
-- Fälle an Spielerfiguren (Schritt 3 und 5).
+- Fälle an echten Mitspielern (Schritt 5). Die eigene Spielerfigur ist in der Workbench gemessen (Schritt 3).
 - Fenster, Panel und Übernahme auf einem echten Client: In der Workbench sind Server und Client dieselbe Instanz (Schritt 5, dort auch das Peer Tool erproben).
 - x10-Zeiten von Atemweg, Pneumothorax, Unterarm und Hand: nur gerechnet. Der Langlauf von rund 3 h ist freiwillig.
 - Nadel, Brustpflaster, Umlagern und Koffer als erster Handgriff an einem Pausierten: nach dem Skript wecken sie. Gemessen sind Verband, Tourniquet, Infusion, Morphin, Wiederbelebung, Kopf überstrecken und Erbrochenes entfernen.
 - Die Aufrufe `IstPausiert` und `IstVerwundeter`.
 - Eigene Liste der Vorlagen in einem anderen Addon ("Override in ...").
 - Betrieb ohne ACE Medical Hitzones: In allen Tests war es geladen.
-- Testwelt: ob die Kartenfehler mit der getauschten Reihenfolge weg sind (V09).
 - SpO2-Schwellen der Missionen (Abschnitt 6): Der Nutzer hat außer `ace_einstellungen.txt` keine weiteren Einstellungen (31.12.2026). Es ist also davon auszugehen, dass sie fehlen. Dann gelten sie als 0: Eine Figur mit verlegtem Atemweg blieb auch unter 65 % "stabil" (gemessen).
 - Defibrillator-Mod (`m_ACE_Medical_Defibrillation`): auf diesem Rechner nicht installiert, nicht gelesen. Betrifft Spieler, NPC nur in Missionen mit Herzstillstand für KI.
 - Zusammenspiel mit NIRE Advanced GM (greift in `HijackDamageHandling` ein, das brauchen wir nur im Ausweg) und Advanced Medical Interface.

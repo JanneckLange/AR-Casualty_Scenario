@@ -2,13 +2,16 @@
 
 Arma Reforger mod for mass casualty training with ACE Medical. The goal: Game Masters and mission makers prepare casualties of different triage categories, and their condition is held until the responders arrive.
 
-> **Status: in development, no release yet.** The features under "What works" run [by script only](docs/skript.md) (German) and have been measured in the Workbench, not yet in multiplayer. What is untested is listed in [docs/grenzen.md](docs/grenzen.md) (German). There is no Game Master interface yet. The full design is in [plan/mod-plan.md](plan/mod-plan.md) (German).
+> **Status: in development, no release yet.** The features under "What works" have been measured in the Workbench, not yet in multiplayer. What is untested is listed in [docs/grenzen.md](docs/grenzen.md) (German). The full design is in [plan/mod-plan.md](plan/mod-plan.md) (German).
 
 ## What works
 
+- **Game Master:** three extra tabs in "Edit properties" set wounds, breathing, consciousness, pain, freeze and slow deterioration, for NPCs and players, for one character or several at once. See [docs/game-master.md](docs/game-master.md) (German).
+- **Medical overview** for the Game Master: hover over a character to see wounds, vital signs with their history of the last 10 minutes, and treatments.
+- **Scripts** can do the same, except for the overview: [docs/skript.md](docs/skript.md) (German).
 - **Twelve ready-made casualties**, from a minor hand wound to a dead body, plus your own combinations. Measured survival times are in [docs/vorlagen.md](docs/vorlagen.md) (German).
 - **Freeze:** the condition of a casualty is held until a player comes close (5 m for the ready-made casualties), someone treats them, they take damage, or a script wakes them. The freeze only starts on command and never comes back by itself.
-- **Slow deterioration**, off by default. Treatment and recovery keep their normal speed.
+- **Slow deterioration**, off by default. It ends with the first bandage or tourniquet. Treatment and recovery keep their normal speed.
 - The mod only sets injuries. ACE calculates the rest. Apart from those placed as dead, no casualty has a scripted outcome. Left untreated, none of the ready-made casualties died earlier than 45 seconds after the freeze ended.
 
 ## Requirements
@@ -63,7 +66,7 @@ The tools expect Windows, Node 18 and the Arma Reforger Tools. Paths are defined
 
 ## Deutsch
 
-Mod für Arma Reforger mit ACE Medical. Das Ziel: Game Master und Missionen stellen Verletzte verschiedener Klassen bereit, deren Zustand stehen bleibt, bis die Truppe eintrifft. Fertig und gemessen sind zwölf [Vorlagen](docs/vorlagen.md), eigene Fälle, Pause und Verlangsamung, bisher nur [per Skript](docs/skript.md) bedienbar. Die Mod legt nur Verletzungen fest, den Rest rechnet ACE. Eine Version gibt es noch nicht.
+Mod für Arma Reforger mit ACE Medical. Das Ziel: Game Master und Missionen stellen Verletzte verschiedener Klassen bereit, deren Zustand stehen bleibt, bis die Truppe eintrifft. Fertig und gemessen sind zwölf [Vorlagen](docs/vorlagen.md), eigene Fälle, Pause und Verlangsamung, bedienbar vom [Game Master](docs/game-master.md) und [per Skript](docs/skript.md). Ein medizinischer Überblick zeigt dem Game Master Wunden, Werte und Behandlungen jeder Figur. Die Mod legt nur Verletzungen fest, den Rest rechnet ACE. Eine Version gibt es noch nicht.
 
 **Herzstillstand bei KI:** Ein NPC stirbt in ACE sofort, wenn sein Herz stehen bleibt. Mit `"m_bCardiacArrestForAIEnabled": 1` unter `m_ACE_Medical_Circulation` im Missionskopf geht er wie ein Spieler in den Herzstillstand und kann wiederbelebt werden (noch nicht geprüft). Das gilt für alle NPC der Mission, auch für Gegner. Ohne Hilfe stirbt er trotzdem, nur später. Eine Wiederbelebung gelingt erst mit mehr als 20 % Blut, also zuerst die Blutung stillen und Infusionen geben. Einzelheiten stehen oben im englischen Abschnitt.
 
