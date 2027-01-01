@@ -6,7 +6,14 @@ enum EV_EBefehl
 	FAKTOR,             //!< Wert: Zeitfaktor
 	HEILEN,             //!< FullHeal von außen, wie ein Game Master
 	GEGENSTAND,         //!< Text: Prefab, Zone: wo
-	TREFFER,            //!< Wert: Schaden, Zone: wo
+	TREFFER,            //!< Wert: Schaden, Zone: wo, Text: Art (leer = KINETIC)
+	BRAND,              //!< Wert: Schaden je s, 5 s lang, Zone: wo
+	WESTE,              //!< Wert: Schaden, wie ein Treffer in die Weste
+	ZONE,               //!< nur ausgeben, Zone: wo
+	BEWUSSTLOS,         //!< ForceUnconsciousness, wie das Spiel bei einem Zusammenstoß
+	AUFWACHEN,
+	RUECKEN,            //!< auf den Rücken drehen, wie der Handgriff von ACE
+	ATEMWEG_FREI,
 	CPR,                //!< Wert: 1 = beginnen, 0 = aufhören
 	SPERRZEIT,          //!< Wert: restliche Sperrzeit nach dem Erbrechen in s
 	SPIELER_HIN,        //!< Wert: Abstand zur Figur in m

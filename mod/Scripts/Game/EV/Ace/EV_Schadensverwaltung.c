@@ -3,7 +3,8 @@
 //! Ausgewertet wird er in den übrigen Klassen dieses Ordners. Gesetzt wird nur auf dem Server.
 modded class SCR_CharacterDamageManagerComponent
 {
-	//! So lange braucht eine Figur mindestens zum Umfallen. ACE würfelt den Atemweg dabei neu, danach erst darf er gesetzt werden
+	//! So lange braucht eine Figur mindestens zum Umfallen. ACE würfelt den Atemweg dabei neu, danach erst darf er gesetzt werden.
+	//! Der Aufprall in dieser Zeit ist kein zugefügter Schaden
 	protected static const float EV_EINRECHNEN_MINDESTENS_S = 5;
 	
 	//! Kein Verwundeter soll früher sterben. Es wird nur gewarnt, an der Figur ändert sich nichts
@@ -78,7 +79,7 @@ modded class SCR_CharacterDamageManagerComponent
 	}
 	
 	//------------------------------------------------------------------------------------------------
-	//! \param[in] wecker Spieler in der Nähe oder Helfer, null bei einem Skript
+	//! \param[in] wecker Spieler in der Nähe, Helfer oder Verursacher eines Schadens, null bei einem Skript
 	void EV_Wecke(IEntity wecker = null)
 	{
 		if (m_EV_fZeitfaktor > 0)
@@ -507,13 +508,82 @@ modded class SCR_CharacterDamageManagerComponent
 	}
 	
 	//------------------------------------------------------------------------------------------------
-	//! Neue Effekte in der Pause (Treffer, Infusion) warten ebenfalls bis zum Wecken
+	//! Neue Effekte in der Pause (Infusion, Blutung) warten bis zum Wecken. Anhaltender Schaden wie Feuer oder Gift weckt selbst, er käme sonst nie an
 	override void OnDamageEffectAdded(notnull SCR_DamageEffect dmgEffect)
 	{
 		super.OnDamageEffectAdded(dmgEffect);
 		
-		if (m_EV_fZeitfaktor == 0 && Replication.IsServer())
-			EV_HalteEffektAn(SCR_PersistentDamageEffect.Cast(dmgEffect));
+		if (m_EV_fZeitfaktor != 0 || !Replication.IsServer())
+			return;
+		
+		SCR_PersistentDamageEffect effekt = SCR_PersistentDamageEffect.Cast(dmgEffect);
+		if (!effekt)
+			return;
+		
+		DotDamageEffect anhaltend = DotDamageEffect.Cast(effekt);
+		if (anhaltend && anhaltend.GetDPS() > 0 && !EV_IstEigenerZustand(anhaltend.GetDamageType()))
+			EV_Wecke(anhaltend.GetInstigator().GetInstigatorEntity());
+		
+		// Fällt die Figur gerade noch um, steht ihre Zeit auch nach dem Wecken kurz
+		if (m_EV_fZeitfaktor == 0)
+			EV_HalteEffektAn(effekt);
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! Jeder zugefügte Schaden beendet die Pause, auch ohne Spieler in der Nähe
+	override protected void OnDamage(notnull BaseDamageContext damageContext)
+	{
+		super.OnDamage(damageContext);
+		
+		if (m_EV_fZeitfaktor != 0 || !Replication.IsServer() || !EV_IstZugefuegt(damageContext))
+			return;
+		
+		IEntity verursacher;
+		if (damageContext.instigator)
+			verursacher = damageContext.instigator.GetInstigatorEntity();
+		
+		EV_Wecke(verursacher);
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! Was Weste oder Helm abfangen, belastet nur das Bewusstsein. Das Spiel meldet es nicht über OnDamage
+	override void ArmorHitEventDamage(EDamageType type, float damage, IEntity instigator)
+	{
+		super.ArmorHitEventDamage(type, damage, instigator);
+		
+		if (m_EV_fZeitfaktor == 0 && damage > 0 && Replication.IsServer())
+			EV_Wecke(instigator);
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! Alles, was der Figur jemand oder etwas antut. Was aus ihrem eigenen Zustand kommt, zählt nicht
+	protected bool EV_IstZugefuegt(notnull BaseDamageContext schaden)
+	{
+		if (schaden.damageValue <= 0 || EV_IstEigenerZustand(schaden.damageType))
+			return false;
+		
+		// So macht ein Skript jemanden bewusstlos, ohne ihn zu verletzen
+		if (schaden.damageType == EDamageType.TRUE && schaden.struckHitZone == m_pResilienceHitZone)
+			return false;
+		
+		return schaden.damageType != EDamageType.COLLISION || !EV_FaelltNochUm();
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! Blutung, Behandlung, Erholung und der Sauerstoffmangel, mit dem ACE beim Herzstillstand das Gehirn schädigt
+	protected bool EV_IstEigenerZustand(EDamageType art)
+	{
+		return art == EDamageType.BLEEDING || art == EDamageType.HEALING || art == EDamageType.REGENERATION || art == EDamageType.ACE_MEDICAL_HYPOXIA;
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! Kurz nach dem Setzen und kurz nach dem Beginn der Pause
+	protected bool EV_FaelltNochUm()
+	{
+		if (EV_IstBeimEinrechnen() && m_EV_fEingerechnetS < EV_EINRECHNEN_MINDESTENS_S)
+			return true;
+		
+		return System.GetTickCount(m_EV_iPauseSeitMS) < EV_EINRECHNEN_MINDESTENS_S * 1000;
 	}
 	
 	//------------------------------------------------------------------------------------------------

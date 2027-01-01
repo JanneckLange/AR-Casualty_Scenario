@@ -248,6 +248,13 @@ class EV_Messlauf : GenericEntity
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! So lange soll der Nutzer mindestens warten
+	protected float GetWartezeitS()
+	{
+		return GetDauerS();
+	}
+
+	//------------------------------------------------------------------------------------------------
 	protected float GetTaktS()
 	{
 		return 1;
@@ -347,7 +354,7 @@ class EV_Messlauf : GenericEntity
 		m_iSchritt = 3;
 		m_fNaechster = jetzt;
 		Print(string.Format("EV_MESS GESETZT zeit=%1", jetzt));
-		SCR_HintManagerComponent.ShowCustomHint(string.Format("Messung läuft, noch rund %1 min. Fenster offen lassen.", Math.Ceil(GetDauerS() / 60)), "EV Messlauf", 30);
+		SCR_HintManagerComponent.ShowCustomHint(string.Format("Messung läuft, noch rund %1 min. Fenster offen lassen.", Math.Ceil(GetWartezeitS() / 60)), "EV Messlauf", 30);
 	}
 	
 	//------------------------------------------------------------------------------------------------

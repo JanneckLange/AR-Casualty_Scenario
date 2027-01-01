@@ -1,10 +1,10 @@
 # Schritt 2: Fälle
 
-Phase: 1 Planen (Nachtrag)
-Nächster Schritt: Freigabe des Nachtrags "Schaden beendet die Pause" (`plan.md`, Abschnitt 11), dann bauen, kurzer Lauf, Stopp 2
+Phase: 3 Testen (Nachtrag)
+Nächster Schritt: kurzer Lauf durch den Nutzer (`m_eLauf NACHTRAG` ist eingestellt, rund 8 min, dabei `handprobe2.md`), auswerten mit `.wz/nachtrag_auswerten.mjs`, dann Stopp 2
 
 - Stopp 1 Plan des Schritts: **freigegeben** 31.12.2026
-- Nachtrag zum Plan, Schaden beendet die Pause: offen
+- Nachtrag zum Plan, Schaden beendet die Pause: **freigegeben** 01.01.2027
 - Stopp 2 Test: offen
 
 **Inhalt:** alle Vorlagen, Tote, KI und Haltung, Wecken durch Abstand und Behandlung, Pause vollständig, Felder zum Herzstillstand ausbauen (Mod-Plan, Abschnitte 2, 4, 7, 10, 11 und 13).
@@ -21,6 +21,7 @@ Nächster Schritt: Freigabe des Nachtrags "Schaden beendet die Pause" (`plan.md`
 - Doku in Phase 4: In `docs/skript.md` entfallen die Felder und der Abschnitt zum Herzstillstand, dafür ein Verweis auf den Abschnitt "Cardiac arrest for AI" der README, in `docs/grenzen.md` und `CHANGELOG.md` die Zeilen dazu. Hitzones ist keine Abhängigkeit mehr (`README.md`, `docs/index.md`, `workshop/TEXTE.md`).
 - In der Pause laufen auch die Sperrzeit nach dem Erbrechen und das Abklingen von Medikamenten weiter (gelesen, nicht gemessen).
 
+- Doku in Phase 4: `docs/skript.md` (Abschnitt "Pause": Treffer und Behandlung wecken, `GetOnGeweckt` nennt auch den Verursacher) und `docs/grenzen.md` (Zeile zu echten Treffern).
 - Schmerz ist entschieden: Die Vorlagen setzen keinen (Nutzer, 01.01.2027: "Schmerz nur bei spielern relevant im ui").
 
 ## Verlauf
@@ -35,3 +36,4 @@ Nächster Schritt: Freigabe des Nachtrags "Schaden beendet die Pause" (`plan.md`
 - 01.01.2027: Probe 2 gelaufen (`messung.md`). Zwei Erwartungen waren falsch gerechnet (Schmerz, H2) und sind berichtigt, an der Mod war nichts zu ändern. Nutzer dazu: Die Pause beginnt nur auf Befehl, Medikamente stehen in der Pause still (Mod-Plan, Abschnitt 4).
 - 01.01.2027: Messlauf gelaufen (`messung.md`). Alle Vorlagen im Rahmen, niemand stirbt vor 45 s. Bei H2 war die Erwartung noch einmal unvollständig (zwei Würfe für die Lunge), dadurch auch die Aussage zur Rettung von T4 im Mod-Plan. Beides berichtigt, die Mod blieb unverändert.
 - 01.01.2027: Handprobe gelaufen (`handprobe.md`, `messung.md`). Behandeln, Retten und Heilen gehen. Neue Vorgabe: Jeder Schaden beendet die Pause. Offen: Koffer, Schießen auf Pausierte. Am Ende Abbruch im Rollenmenü des Spiels, weil der Testwelt eine Karte fehlt (V09).
+- 01.01.2027: Nachtrag freigegeben (Nutzer: "Freigegeben / Ich baue alles nach Abschnitt 11 und bereite den kurzen Lauf vor"), gebaut, gegengelesen, ohne Fehlerzeile übersetzt. Im Spiel noch nicht gelaufen. Beim Gegenlesen gefunden und behoben: Treffer in die Weste hätten nicht geweckt. Gegenüber der freigegebenen Fassung weckt auch Gift, der Aufprall zählt auch in den ersten 5 s nach `Pausiere` nicht, und die Messliste ist länger.

@@ -26,7 +26,7 @@ class EV_Verwundung
 	
 	bool m_bPause = false;
 	bool m_bPauseNurNpc = false;            //!< so bei Vorlagen: Spieler werden nicht pausiert
-	float m_fWeckRadiusM = 0;               //!< So nah muss ein Spieler kommen, damit die Pause endet. 0 = nur Skript oder Behandlung wecken
+	float m_fWeckRadiusM = 0;               //!< So nah muss ein Spieler kommen, damit die Pause endet. 0 = nur Skript, Behandlung oder zugefügter Schaden wecken
 	float m_fZeitfaktor = 1;                //!< gilt, sobald die Figur nicht pausiert: 1 = normal, 0.1 = zehnmal langsamer
 	float m_fEinrechnenS = 60;              //!< so lange stellt ACE Puls, Druck und Sättigung ein, während alles andere steht. Mindestens 5
 	

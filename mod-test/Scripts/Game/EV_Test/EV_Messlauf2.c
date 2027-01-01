@@ -6,7 +6,8 @@ enum EV_ELauf
 	PROBE_2,    //!< alles aus 6.2 bis 6.6
 	MESSLAUF,   //!< dazu jede Vorlage bis zum Tod
 	HANDPROBE,  //!< Figuren für den Nutzer
-	LANGLAUF    //!< die vier Vorlagen über 20 min
+	LANGLAUF,   //!< die vier Vorlagen über 20 min
+	NACHTRAG    //!< Schaden beendet die Pause, dazu der Teil von Hand (Abschnitt 11)
 }
 
 //------------------------------------------------------------------------------------------------
@@ -36,6 +37,18 @@ modded class ACE_Medical_VomitJob
 	}
 }
 
+//------------------------------------------------------------------------------------------------
+//! Meldet jeden Wechsel der Lage: Dabei würfelt ACE den Atemweg neu
+modded class SCR_CharacterControllerComponent
+{
+	//------------------------------------------------------------------------------------------------
+	override void ACE_Medical_Reposition(ACE_Medical_EUnconsciousPose pose)
+	{
+		super.ACE_Medical_Reposition(pose);
+		EV_Messlauf2.MeldeLage(GetOwner(), this, pose);
+	}
+}
+
 [EntityEditorProps(category: "EV/Test", description: "Messlauf Schritt 2: Vorlagen, Wecken, KI, Haltung, Heilen")]
 class EV_Messlauf2Class : EV_MesslaufClass
 {
@@ -56,6 +69,7 @@ class EV_Messlauf2 : EV_Messlauf
 
 	protected static const float PAUSE_VORLAGE_S = 60;
 	protected static const float HANDGRIFF_S = 8;
+	protected static const float MESSTEIL_S = 430;       //!< NACHTRAG: danach nur noch der Teil von Hand
 
 	[Attribute("0", UIWidgets.ComboBox, "Welche Figuren erzeugt werden", enums: ParamEnumArray.FromEnum(EV_ELauf))]
 	protected EV_ELauf m_eLauf;
@@ -63,6 +77,8 @@ class EV_Messlauf2 : EV_Messlauf
 	protected EV_Messfigur m_Spieler;
 	protected EV_Messfigur m_Helfer;
 	protected int m_iSpielerNummer = 0;
+	protected bool m_bMessteilGemeldet = false;
+	protected static EV_Messlauf2 s_MeldetLage;         //!< nur im Nachtrag gesetzt
 
 	//------------------------------------------------------------------------------------------------
 	override protected float GetDauerS()
@@ -73,9 +89,19 @@ class EV_Messlauf2 : EV_Messlauf
 			case EV_ELauf.PROBE_2: return 620;
 			case EV_ELauf.MESSLAUF: return 1360;
 			case EV_ELauf.HANDPROBE: return 3600;
+			case EV_ELauf.NACHTRAG: return 1800;
 		}
 
 		return 10300;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override protected float GetWartezeitS()
+	{
+		if (m_eLauf == EV_ELauf.NACHTRAG)
+			return MESSTEIL_S;
+
+		return super.GetWartezeitS();
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -177,6 +203,14 @@ class EV_Messlauf2 : EV_Messlauf
 			case EV_ELauf.LANGLAUF:
 			{
 				BaueLanglauf();
+				break;
+			}
+
+			case EV_ELauf.NACHTRAG:
+			{
+				BaueNachtrag();
+				BaueAufwachen();
+				BaueHandteil();
 				break;
 			}
 		}
@@ -528,6 +562,108 @@ class EV_Messlauf2 : EV_Messlauf
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! Plan, Abschnitt 11: Was die Pause beendet und was nicht
+	protected void BaueNachtrag()
+	{
+		s_MeldetLage = this;
+
+		m_Helfer = Neu("HE");
+		m_Helfer.m_sPrefab = SANITAETER;
+		m_Helfer.SetzePlatz(-10, -20);
+
+		MitFall("S1", Vorlage("T1_Oberschenkel")).Dann(30, EV_EBefehl.TREFFER, 40, "KINETIC", "RThigh");
+		MitFall("S2", Vorlage("T1_Oberschenkel")).Dann(30, EV_EBefehl.TREFFER, 5, "COLLISION", "RThigh");
+		MitFall("S3", Vorlage("T1_Oberschenkel")).Dann(30, EV_EBefehl.TREFFER, 5, "FIRE", "RThigh");
+		EV_Messfigur figur = MitFall("S3b", Vorlage("T1_Oberschenkel"));
+		figur.Dann(30, EV_EBefehl.BRAND, 5, "", "RThigh");
+		figur.Dann(37, EV_EBefehl.ZONE, 0, "", "RThigh");
+		MitFall("S9", Vorlage("T1_Oberschenkel")).Dann(30, EV_EBefehl.WESTE, 5);
+
+		// Mitten im Einrechnen und noch beim Umfallen
+		EV_Befehl befehl = MitFall("S4", Vorlage("T1_Atemweg")).Dann(20, EV_EBefehl.TREFFER, 5, "KINETIC", "LForearm");
+		befehl.m_bAbBeginn = true;
+		befehl = MitFall("S4b", Vorlage("T1_Atemweg")).Dann(2, EV_EBefehl.TREFFER, 5, "KINETIC", "LForearm");
+		befehl.m_bAbBeginn = true;
+
+		// Aufprall beim Umfallen: wirkt, weckt aber nicht. Gegenprobe ist S2
+		befehl = MitFall("S4c", Vorlage("T1_Atemweg")).Dann(2, EV_EBefehl.TREFFER, 5, "COLLISION", "RThigh");
+		befehl.m_bAbBeginn = true;
+
+		// Niemand rührt sie an: Das Umfallen darf nicht wecken
+		MitFall("S5a", Vorlage("T4_Mehrfach"));
+		MitFall("S5b", Vorlage("T1_Atemweg"));
+		EV_Verwundung fall = new EV_Verwundung();
+		fall.m_bBewusstlos = true;
+		fall.m_bPause = true;
+		MitFall("S5c", fall);
+
+		MitFall("S6", Vorlage("T1_Oberschenkel")).Dann(30, EV_EBefehl.BEWUSSTLOS);
+		MitFall("S6b", Vorlage("T1_Oberschenkel")).Dann(30, EV_EBefehl.TREFFER, 1000, "TRUE", "Resilience");
+
+		fall = Vorlage("T1_Oberschenkel");
+		fall.m_fZeitfaktor = 0.1;
+		figur = MitFall("S7", fall);
+		figur.Dann(30, EV_EBefehl.WECKEN);
+		figur.Dann(60, EV_EBefehl.TREFFER, 5, "KINETIC", "LForearm");
+
+		fall = Vorlage("T1_Oberschenkel");
+		fall.m_fZeitfaktor = 0.1;
+		MitFall("S7b", fall).Dann(30, EV_EBefehl.TREFFER, 5, "KINETIC", "LForearm");
+
+		MitFall("S8", Vorlage("T1_Oberschenkel")).Dann(30, EV_EBefehl.TREFFER, 1000, "KINETIC", "Head");
+		MitFall("SK", Vorlage("T1_Oberschenkel")).Dann(PAUSE_VORLAGE_S, EV_EBefehl.WECKEN);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Verlegt das Aufwachen den Atemweg? L mit der Mod, LK nur mit Aufrufen von Spiel und ACE
+	protected void BaueAufwachen()
+	{
+		for (int i = 1; i <= 8; i++)
+		{
+			EV_Verwundung fall = new EV_Verwundung();
+			fall.m_bBewusstlos = true;
+			WeckeZweimal(MitFall("L" + i.ToString(), fall), 2);
+
+			// Fällt erst bei T = 0 um, weil nichts eingerechnet wird
+			WeckeZweimal(Neu("LK" + i.ToString()), 12);
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void WeckeZweimal(EV_Messfigur figur, float beginn)
+	{
+		DreheUndWecke(figur, beginn);
+		figur.Dann(beginn + 68, EV_EBefehl.BEWUSSTLOS);
+		DreheUndWecke(figur, beginn + 80);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Der Atemweg ist vor dem Aufwachen sicher frei. Ist er danach verlegt, kam es vom Aufwachen
+	protected void DreheUndWecke(EV_Messfigur figur, float beginn)
+	{
+		figur.Dann(beginn, EV_EBefehl.RUECKEN);
+		figur.Dann(beginn + 6, EV_EBefehl.ATEMWEG_FREI);
+		figur.Dann(beginn + 8, EV_EBefehl.AUFWACHEN);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! 60 m neben den gemessenen Figuren. Beschreibung: handprobe2.md
+	protected void BaueHandteil()
+	{
+		Neu("Schuetze").SetzePlatz(-56, -12);
+		EV_Messfigur sanitaeter = Neu("SAN");
+		sanitaeter.m_sPrefab = SANITAETER;
+		sanitaeter.SetzePlatz(-44, -12);
+
+		MitFall("Schuss1", Vorlage("T1_Bauch")).SetzePlatz(-60, 0);
+		MitFall("Schuss2", Vorlage("T3_Unterarm")).SetzePlatz(-56, 0);
+		MitFall("Koffer1", Vorlage("T1_Huefte")).SetzePlatz(-46, -6);
+		MitFall("Koffer2", Vorlage("T1_Oberschenkel")).SetzePlatz(-42, -6);
+		MitFall("Granate1", Vorlage("T3_Hand")).SetzePlatz(-75, 20);
+		MitFall("Granate2", Vorlage("T3_Hand")).SetzePlatz(-72, 20);
+	}
+
+	//------------------------------------------------------------------------------------------------
 	//! Plan 6.7. Welche Figur was ist, steht nur im Log und in handprobe.md
 	protected void BaueHandprobe()
 	{
@@ -590,8 +726,9 @@ class EV_Messlauf2 : EV_Messlauf
 		BildeGruppe("HK");
 		SchalteKiEin();
 
-		if (m_eLauf == EV_ELauf.HANDPROBE && m_Helfer && m_Helfer.m_Figur)
-			GibMaterial(m_Helfer.m_Figur);
+		EV_Messfigur sanitaeter = FindeFigur("SAN");
+		if (sanitaeter && sanitaeter.m_Figur)
+			GibMaterial(sanitaeter.m_Figur);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -732,6 +869,12 @@ class EV_Messlauf2 : EV_Messlauf
 	//! Nur Aufrufe von Spiel und ACE, nichts von uns
 	override protected void SetzeVergleich(EV_Messfigur figur)
 	{
+		if (figur.m_sName.StartsWith("LK"))
+		{
+			figur.m_Verwaltung.ForceUnconsciousness();
+			return;
+		}
+
 		switch (figur.m_sName)
 		{
 			case "KB":
@@ -787,6 +930,13 @@ class EV_Messlauf2 : EV_Messlauf
 		}
 
 		super.Messe(jetzt);
+
+		if (m_eLauf == EV_ELauf.NACHTRAG && !m_bMessteilGemeldet && jetzt - m_fBeginn >= MESSTEIL_S)
+		{
+			m_bMessteilGemeldet = true;
+			Print(string.Format("EV_MESS MESSTEIL_FERTIG zeit=%1", jetzt));
+			SCR_HintManagerComponent.ShowCustomHint("Die Messung ist fertig. Bist du mit dem Teil von Hand auch fertig, kannst du mit Esc beenden.", "EV Messlauf", 600);
+		}
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -828,7 +978,21 @@ class EV_Messlauf2 : EV_Messlauf
 			case EV_EBefehl.FAKTOR: EV_Verwundete.SetzeZeitfaktor(figur.m_Figur, befehl.m_fWert); break;
 			case EV_EBefehl.HEILEN: figur.m_Verwaltung.FullHeal(); break;
 			case EV_EBefehl.GEGENSTAND: Benutze(figur, befehl.m_sText, befehl.m_sZone); break;
-			case EV_EBefehl.TREFFER: Treffe(figur, befehl.m_sZone, befehl.m_fWert); break;
+			case EV_EBefehl.TREFFER: Treffe(figur, befehl.m_sZone, befehl.m_fWert, befehl.m_sText); break;
+			case EV_EBefehl.BRAND: Zuende(figur, befehl.m_sZone, befehl.m_fWert); break;
+			case EV_EBefehl.WESTE: figur.m_Verwaltung.ArmorHitEventDamage(EDamageType.KINETIC, befehl.m_fWert, m_Helfer.m_Figur); break;
+			case EV_EBefehl.ZONE: Print(string.Format("EV_MESS ZONE %1 %2=%3", figur.m_sName, befehl.m_sZone, figur.m_Verwaltung.GetHitZoneByName(befehl.m_sZone).GetHealthScaled())); break;
+			case EV_EBefehl.BEWUSSTLOS: figur.m_Verwaltung.ForceUnconsciousness(); break;
+			case EV_EBefehl.RUECKEN: figur.m_Steuerung.ACE_Medical_Reposition(ACE_Medical_EUnconsciousPose.BACK); break;
+			case EV_EBefehl.ATEMWEG_FREI: figur.m_Werte.SetIsAirwayObstructed(false); break;
+
+			case EV_EBefehl.AUFWACHEN:
+			{
+				figur.m_Verwaltung.GetResilienceHitZone().SetHealthScaled(1);
+				figur.m_Verwaltung.UpdateConsciousness();
+				break;
+			}
+
 			case EV_EBefehl.CPR: figur.m_Werte.SetIsCPRPerformed(befehl.m_fWert > 0); break;
 			case EV_EBefehl.SPERRZEIT: SetzeSperrzeit(figur, befehl.m_fWert); break;
 			case EV_EBefehl.SPIELER_HIN: BringeSpieler(figur.m_Figur.GetOrigin() + Vector(befehl.m_fWert, 0, 0)); break;
@@ -885,21 +1049,63 @@ class EV_Messlauf2 : EV_Messlauf
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected void Treffe(EV_Messfigur figur, string zonenname, float schaden)
+	protected void Treffe(EV_Messfigur figur, string zonenname, float schaden, string artname)
 	{
 		HitZone zone = figur.m_Verwaltung.GetHitZoneByName(zonenname);
 		if (!zone)
+		{
+			Print("EV_MESS FEHLER Zone fehlt: " + zonenname, LogLevel.ERROR);
 			return;
+		}
 
 		vector lage[3];
 		lage[0] = figur.m_Figur.GetOrigin();
 		lage[1] = "0 -1 0";
 		lage[2] = "0 1 0";
 
+		EDamageType art = EDamageType.KINETIC;
+		if (!artname.IsEmpty())
+			art = typename.StringToEnum(EDamageType, artname);
+
 		float vorher = zone.GetHealthScaled();
-		SCR_DamageContext treffer = new SCR_DamageContext(EDamageType.KINETIC, schaden, lage, figur.m_Figur, zone, Instigator.CreateInstigator(m_Helfer.m_Figur), null, -1, -1);
+		float faktorVorher = figur.m_Verwaltung.EV_GetZeitfaktor();
+		SCR_DamageContext treffer = new SCR_DamageContext(art, schaden, lage, figur.m_Figur, zone, Instigator.CreateInstigator(m_Helfer.m_Figur), null, -1, -1);
 		figur.m_Verwaltung.HandleDamage(treffer);
-		Print(string.Format("EV_MESS TREFFER %1 zone=%2 zustand=%3 -> %4", figur.m_sName, zonenname, vorher, zone.GetHealthScaled()));
+		Print(string.Format("EV_MESS TREFFER %1 zone=%2 zustand=%3 -> %4 f=%5 -> %6 art=%7", figur.m_sName, zonenname, vorher, zone.GetHealthScaled(), faktorVorher, figur.m_Verwaltung.EV_GetZeitfaktor(), typename.EnumToString(EDamageType, art)));
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Feuer als anhaltender Schaden
+	protected void Zuende(EV_Messfigur figur, string zonenname, float schadenJeS)
+	{
+		HitZone zone = figur.m_Verwaltung.GetHitZoneByName(zonenname);
+		if (!zone)
+		{
+			Print("EV_MESS FEHLER Zone fehlt: " + zonenname, LogLevel.ERROR);
+			return;
+		}
+
+		SCR_DotDamageEffect brand = new SCR_DotDamageEffect();
+		brand.SetAffectedHitZone(zone);
+		brand.SetDamageType(EDamageType.FIRE);
+		brand.SetInstigator(Instigator.CreateInstigator(m_Helfer.m_Figur));
+		brand.SetDPS(schadenJeS);
+		brand.SetMaxDuration(5);
+
+		float vorher = figur.m_Verwaltung.EV_GetZeitfaktor();
+		figur.m_Verwaltung.AddDamageEffect(brand);
+		Print(string.Format("EV_MESS BRAND %1 f=%2 -> %3 %4=%5", figur.m_sName, vorher, figur.m_Verwaltung.EV_GetZeitfaktor(), zonenname, zone.GetHealthScaled()));
+	}
+
+	//------------------------------------------------------------------------------------------------
+	static void MeldeLage(IEntity wer, notnull SCR_CharacterControllerComponent steuerung, ACE_Medical_EUnconsciousPose lage)
+	{
+		if (!s_MeldetLage || !Replication.IsServer())
+			return;
+
+		ACE_Medical_VitalsComponent werte = ACE_Medical_VitalsComponent.Cast(wer.FindComponent(ACE_Medical_VitalsComponent));
+		if (werte)
+			Print(string.Format("EV_MESS LAGE %1 lage=%2 leben=%3 zunge=%4 zeit=%5", s_MeldetLage.FindeName(wer), lage, steuerung.GetLifeState(), werte.IsAirwayObstructed(), s_MeldetLage.GetZeit()));
 	}
 
 	//------------------------------------------------------------------------------------------------

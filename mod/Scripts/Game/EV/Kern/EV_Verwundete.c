@@ -16,7 +16,7 @@ class EV_Verwundete
 	
 	//------------------------------------------------------------------------------------------------
 	//! Hält die ACE-Zeit der Figur an, die Werte bleiben stehen. Ein NPC legt sich dafür hin, seine KI bleibt aus.
-	//! \param[in] weckRadiusM so nah muss ein Spieler kommen, damit die Pause endet. 0 = nur Skript oder Behandlung wecken
+	//! \param[in] weckRadiusM so nah muss ein Spieler kommen, damit die Pause endet. 0 = nur Skript, Behandlung oder zugefügter Schaden wecken
 	static bool Pausiere(IEntity figur, float weckRadiusM = 0)
 	{
 		SCR_CharacterDamageManagerComponent verwaltung = GetVerwaltung(figur);
@@ -67,8 +67,9 @@ class EV_Verwundete
 	}
 	
 	//------------------------------------------------------------------------------------------------
-	//! Ereignis beim Wecken. Parameter: Verwundeter, wer ihn geweckt hat (null bei Skript und Wiederbelebung).
-	//! Endet die Pause durch Heilen, Tod oder einen neuen Fall ohne Pause, kommt es nicht
+	//! Ereignis beim Wecken. Parameter: Verwundeter, wer ihn geweckt hat (Spieler in der Nähe, Helfer oder Verursacher eines Schadens, null bei Skript, Wiederbelebung und Schaden ohne Verursacher).
+	//! Endet die Pause durch Heilen oder einen neuen Fall ohne Pause, kommt es nicht. Ein tödlicher Treffer kann es noch kurz vor dem Tod auslösen.
+	//! Es kann mitten in der Verarbeitung eines Treffers kommen: die Figur darin nicht löschen oder töten, sondern erst danach (CallLater)
 	//! \return null auf Clients und solange keine Welt läuft
 	static ScriptInvokerEntity2 GetOnGeweckt()
 	{

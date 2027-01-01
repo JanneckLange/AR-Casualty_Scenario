@@ -170,7 +170,7 @@ H1 und H2 zeigen, dass bei T4 allein die Behandlung entscheidet, H3 den Untersch
 | E1 | Sperrzeit nach dem Erbrechen im Test gesetzt, 5 min Pause | restliche Sperrzeit gleich, ± 1 min |
 | C1 | `T1_Oberschenkel`, 5 min Pause | Aufrufe von `AddBloodToClothes` durch den Takt: über 0 beim Einrechnen, 0 in der Pause |
 | R1 | `T1_Oberschenkel` ohne Pause, `Pausiere` bei 0:30, `Wecke` bei 3:30 | Blut steht bei 56,7 %, `IstPausiert` wahr, tot bei 4:22 ± 5 s |
-| R6 | Treffer in der Pause: 40 Punkte am Oberschenkel, 3 min später ein tödlicher am Kopf | Zone sinkt sofort, Blut steht bis zum zweiten Treffer, dann tot |
+| R6 | Treffer in der Pause: 40 Punkte am Oberschenkel, 3 min später ein tödlicher am Kopf | Zone sinkt sofort, Blut steht bis zum zweiten Treffer, dann tot. **Seit dem Nachtrag (Abschnitt 11) weckt schon der erste Treffer, siehe S1** |
 
 ### 6.5 KI und Haltung
 
@@ -277,15 +277,17 @@ Vorgabe des Nutzers vom 01.01.2027 (Mod-Plan, Abschnitt 4). Sie ersetzt das bish
 | Klasse, Methode | Fundstelle | Was sich ändert | Ohne Eintrag an der Figur |
 |---|---|---|---|
 | modded `SCR_CharacterDamageManagerComponent`: `protected override void OnDamage(notnull BaseDamageContext damageContext)` | Spiel, `SCR_CharacterDamageManagerComponent.c`:2111 | nach `super`: Ist die Figur pausiert und der Schaden zählt, `EV_Wecke(Verursacher)`. `GetOnGeweckt` nennt den Verursacher | nichts |
-| dieselbe, `OnDamageEffectAdded` (gibt es schon) | ebenda :368 | Ein neuer Brand (`FIRE`) weckt, statt angehalten zu werden | nichts |
+| dieselbe, `OnDamageEffectAdded` (gibt es schon) | ebenda :368 | Neuer anhaltender Schaden (Feuer, Gift: `DotDamageEffect` mit Schaden je Sekunde) weckt, statt angehalten zu werden | nichts |
+| dieselbe, `override void ArmorHitEventDamage(EDamageType type, float damage, IEntity instigator)` | ebenda :361 | nach `super`: wecken. Beim Gegenlesen gefunden: Was die Weste abfängt, läuft an `OnDamage` vorbei (`generated/HitZone/HitZone.c`:66) | nichts |
 
 **Schaden zählt**, wenn er auf dem Server ankommt, größer als 0 ist und keiner dieser Fälle vorliegt:
 
 - `BLEEDING`, `HEALING`, `REGENERATION`: eigene Blutung und Behandlung
-- `COLLISION` in den ersten 5 s nach dem Setzen: der eigene Aufprall beim Umfallen
+- `ACE_MEDICAL_HYPOXIA`: Damit schädigt ACE beim Herzstillstand das Gehirn (`ACE_Medical_CardiacArrestDamageEffect.c`:71), es kommt also aus dem eigenen Zustand
+- `COLLISION` in den ersten 5 s nach dem Setzen und nach dem Beginn der Pause: der eigene Aufprall beim Umfallen
 - `TRUE` an der Zone für Bewusstsein: So macht `ForceUnconsciousness` (ebenda :213) jemanden bewusstlos, das ist kein Treffer
 
-Was Weste oder Helm abfängt, belastet das Bewusstsein (`ArmorHitEventDamage`, ebenda :361) und weckt deshalb auch (gelesen, nicht gemessen).
+Was Weste oder Helm abfängt, belastet nur das Bewusstsein und weckt auch. Wer schon brennt, wenn seine Pause beginnt, dessen Feuer steht mit still: Es wurde vor der Pause zugefügt.
 Wird jemand beim Einrechnen getroffen, wird der Fall fertig gesetzt und läuft dann los, wie beim Wecken durch Behandlung. Eine Explosion weckt jeden, den sie verletzt. Die 45 s gelten für die gesetzten Wunden; wer zusätzlich getroffen wird, kann früher sterben.
 
 ### Messliste
@@ -296,15 +298,19 @@ Ein eigener kurzer Lauf, rund 7 min. Alle mit Radius 0, niemand in der Nähe.
 |---|---|---|
 | S1 | `T1_Oberschenkel`, bei 0:30 der Pause 40 Punkte `KINETIC` am anderen Oberschenkel | geweckt im selben Moment, das Ereignis nennt den Schützen, tot nach 0:35 ± 5 s (`.wz/s1_rechnung.mjs`) |
 | S2, S3 | wie S1 mit `COLLISION` und `FIRE`, je 5 Punkte | geweckt im selben Moment |
-| S4 | Treffer bei 0:20 des Einrechnens | Fall wird fertig gesetzt und läuft los, Werte wie angegeben |
+| S3b | anhaltendes Feuer, 5 Punkte je Sekunde, 5 s lang | geweckt im selben Moment, die Zone ist 7 s später schlechter |
+| S9 | Treffer, den die Weste abfängt (`ArmorHitEventDamage`) | geweckt im selben Moment |
+| S4, S4b | `T1_Atemweg`, Treffer bei 0:20 und bei 0:02 des Einrechnens | S4 läuft sofort los, S4b nach 5 s. Beide mit verlegtem Atemweg |
+| S4c | `T1_Atemweg`, `COLLISION` bei 0:02 des Einrechnens | bleibt in der Pause. Gegenprobe ist S2 |
 | S5a bis c | `T4_Mehrfach`, `T1_Atemweg`, nur bewusstlos; niemand rührt sie an | bleiben 5 min in der Pause, das Umfallen weckt nicht |
 | S6 | `ForceUnconsciousness` in der Pause | bleibt in der Pause, bewusstlos |
-| S7 | verlangsamt (x10), Treffer nach dem Wecken | bleibt verlangsamt |
+| S6b | `TRUE` an der Zone für Bewusstsein über `HandleDamage` | bleibt in der Pause, bewusstlos |
+| S7, S7b | verlangsamt (x10), Treffer nach dem Wecken und in der Pause | S7 bleibt verlangsamt, S7b wacht auf und läuft verlangsamt |
 | S8 | tödlicher Kopftreffer in der Pause | tot |
 | SK | `T1_Oberschenkel` ohne Treffer, bei 1:00 per Skript geweckt | tot nach 1:22 ± 5 s, kein anderes Verhalten als vorher |
-| L1 bis L8, LK1 bis LK8 | bewusstlos in Rückenlage, L mit unseren Klassen, LK nur mit Aufrufen von Spiel und ACE | klärt die Beobachtung unten: Haben auch LK beim Aufwachen teils einen verlegten Atemweg, liegt es an ACE |
+| L1 bis L8, LK1 bis LK8 | bewusstlos in Rückenlage mit freiem Atemweg, dann zweimal aufgeweckt. L mit unseren Klassen, LK nur mit Aufrufen von Spiel und ACE. Jeder Wechsel der Lage steht im Log | klärt die Beobachtung unten: Haben auch LK beim Aufwachen teils einen verlegten Atemweg, liegt es an ACE |
 
-Von Hand (rund 5 min): auf einen Pausierten schießen, eine Granate neben zwei Pausierte werfen, den Koffer an einer schweren Wunde benutzen.
+Von Hand (rund 5 min, läuft neben der Messung her, 60 m entfernt): auf einen Pausierten schießen, eine Granate neben zwei Pausierte werfen, den Koffer an einer schweren Wunde benutzen. Anleitung: `handprobe2.md`.
 
 ### Beobachtung aus der Handprobe
 
