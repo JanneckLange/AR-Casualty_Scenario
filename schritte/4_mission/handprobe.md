@@ -1,7 +1,7 @@
 # Schritt 4: Handprobe
 
 Kommt nach dem Messlauf und der Geländewelt (`plan.md`, 6.6). Dauer rund 15 min. Zeiten musst du nicht stoppen.
-Vorher stellt Claude die Testwelt `EV_Messwelt` auf Handbetrieb und startet die Workbench neu.
+`EV_Messwelt` läuft schon im Handbetrieb, dort öffnet sich nichts von selbst.
 
 ## 1. Die Beispielwelt, ohne Game Master
 

@@ -58,6 +58,8 @@ Reihenfolge der Mittel: **Gegenprobe oder Sperre im Werkzeug** (am besten) > **C
 | V28 | Aktion an einem Auslöser des Scenario Framework wirkt schon beim Laden der Welt | `m_aActivationActions` gehört zum Slot und läuft, sobald er da ist (`SCR_ScenarioFrameworkLayerBase.c`:1319-1326). Beim Betreten läuft nur `m_aTriggerActions` (`SCR_ScenarioFrameworkSlotTrigger.c`:8-9) | Aktion am Auslöser in "Trigger Actions". Steht auch in der Feldbeschreibung unserer Aktionen |
 | V29 | Gemessene Bilddauer ist nie länger als 100 ms | `timeSlice` in `EOnFrame` endet bei 0,1 s | mit `System.GetTickCount()` messen |
 | V30 | Auswahlfeld in einer `.layer`- oder `.et`-Datei wirkt wie der Wert 0 | bei `enums: { ParamEnum("Text", "1") }` steht in der Datei der Text, nicht der Wert (`m_iLightSide Left` in `BRDM2_base.et`). Unbekannter Text wird ohne Meldung 0 | Auswahlfelder nur mit `ParamEnumArray.FromEnum`. Die Enum-Namen stehen dann in den Missionen und werden nie umbenannt |
+| V31 | `ScriptInvoker::Invoke: Incompatible parameter '0', expected 'IEntity', got 'void' (method 'OnActivate')` | nicht von uns: Beim Verlassen ruft ein Auslöser des Scenario Framework seine Aktionen ohne Figur auf (`SCR_ScenarioFrameworkTriggerEntity.c`:829). Kommt auch, wenn nur eine Aktion des Spiels daran hängt (Kontroll-Auslöser, 01.01.2027) | ignorieren |
+| V32 | Gesunde Figuren aus einem Slot des Scenario Framework laufen zum Kartenrand | ohne eigenen Wegpunkt gibt ihnen das Spiel einen "Verteidigen" (`SlotAI.et`:9). Nur auf der flachen Testkarte gesehen, der genaue Grund ist nicht gemessen | in Testwelten `m_sWPToSpawn ""` |
 | F12 | Zustand gilt nur auf einem Rechner | `RplComponent` oder `RplProp` fehlt | Server setzt, Clients lesen; Agent `skript-pruefer` |
 
 ## C. Veröffentlichen

@@ -10,8 +10,10 @@ class EV_Gelaendelauf : GenericEntity
 	protected static const int RASTER = 48;
 	protected static const float RADIUS_M = 25;
 	protected static const int ANZAHL = 25;
+	protected static const int SUCHEN = 40;
 	
 	protected ref map<string, ref EV_Massenlage> m_mLagen = new map<string, ref EV_Massenlage>();
+	protected ref map<IEntity, vector> m_mOrte = new map<IEntity, vector>();
 	protected int m_iGebaeude;
 	protected bool m_bBegonnen = false;
 	protected bool m_bFertig = false;
@@ -41,7 +43,7 @@ class EV_Gelaendelauf : GenericEntity
 		if (m_bFertig || jetzt < m_fNaechster || !GetGame().InPlayMode() || !Replication.IsServer())
 			return;
 		
-		m_fNaechster = jetzt + 2;
+		m_fNaechster = jetzt + 0.5;
 		if (!m_bBegonnen)
 		{
 			m_bBegonnen = true;
@@ -50,6 +52,7 @@ class EV_Gelaendelauf : GenericEntity
 			return;
 		}
 		
+		MerkeOrte();
 		foreach (string name, EV_Massenlage lage : m_mLagen)
 		{
 			if (!lage.IstVollstaendig())
@@ -106,10 +109,114 @@ class EV_Gelaendelauf : GenericEntity
 		}
 		
 		EV_Mess.Schreibe(string.Format("GELAENDE hang=%1 grad=%2 dorf=%3 gebaeude=%4 ufer=%5 hoehe=%6", hang, besterHang, dorf, meisteGebaeude, ufer, besteUferhoehe));
+		SucheOft("hang", hang);
+		SucheOft("dorf", dorf);
+		SucheOft("ufer", ufer);
 		m_mLagen.Set("hang", EV_Verwundete.SpawneMassenlage(hang, RADIUS_M, ANZAHL));
 		m_mLagen.Set("dorf", EV_Verwundete.SpawneMassenlage(dorf, RADIUS_M, ANZAHL));
 		m_mLagen.Set("ufer", EV_Verwundete.SpawneMassenlage(ufer, RADIUS_M, ANZAHL));
 		SCR_HintManagerComponent.ShowCustomHint("75 Figuren entstehen, das dauert rund eineinhalb Minuten. Fenster offen lassen.", "EV Geländelauf", 60);
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! Nur suchen, nichts erzeugen: 25 Figuren allein finden eine seltene Kante nicht sicher
+	protected void SucheOft(string name, vector mitte)
+	{
+		int anzahl, zuSteil, nass, zuHoch, verdeckt, laengsteMs;
+		float steilste = 0;
+		array<vector> belegte = {};
+		for (int i = 0; i < SUCHEN; i++)
+		{
+			array<vector> plaetze = {};
+			int beginnMs = System.GetTickCount();
+			EV_Platzsuche.Finde(mitte, RADIUS_M, ANZAHL, belegte, plaetze);
+			laengsteMs = Math.Max(laengsteMs, System.GetTickCount() - beginnMs);
+			foreach (vector ort : plaetze)
+			{
+				anzahl++;
+				float neigung = GetNeigungRingsum(ort, null);
+				steilste = Math.Max(steilste, neigung);
+				if (neigung > 30)
+					zuSteil++;
+				
+				if (IstNass(ort))
+					nass++;
+				
+				if (ort[1] - GetWorld().GetSurfaceY(ort[0], ort[2]) > 0.8)
+					zuHoch++;
+				
+				if (GetDarueber(ort, null) != "-")
+					verdeckt++;
+			}
+		}
+		
+		EV_Mess.Schreibe(string.Format("SUCHE %1 suchen=%2 plaetze=%3 zuSteil=%4 nass=%5 zuHoch=%6 verdeckt=%7 steilste=%8 laengsteMs=%9", name, SUCHEN, anzahl, zuSteil, nass, zuHoch, verdeckt, steilste, laengsteMs));
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! Mit Absicht andere Richtungen als die Mod, sonst prüft sie sich selbst
+	//! \return Grad, die steilste von 24 Richtungen auf 1 m, auch über Mauern, Felsen und Stege
+	protected float GetNeigungRingsum(vector ort, IEntity ausser)
+	{
+		float mitte = GetBoden(ort, ort[1], ausser);
+		float groesste = 0;
+		for (int i = 0; i < 24; i++)
+		{
+			float winkel = (i + 0.5) * Math.PI2 / 24;
+			float boden = GetBoden(ort + Vector(Math.Sin(winkel), 0, Math.Cos(winkel)), ort[1], ausser);
+			groesste = Math.Max(groesste, Math.AbsFloat(boden - mitte));
+		}
+		
+		return Math.Atan2(groesste, 1) * Math.RAD2DEG;
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! \return Höhe des Bodens, 3 m tiefer, wenn dort keiner ist
+	protected float GetBoden(vector ort, float hoehe, IEntity ausser)
+	{
+		TraceParam strahl = new TraceParam();
+		strahl.Flags = TraceFlags.ENTS | TraceFlags.WORLD;
+		strahl.Start = Vector(ort[0], hoehe + 1.2, ort[2]);
+		strahl.End = Vector(ort[0], hoehe - 3, ort[2]);
+		strahl.Exclude = ausser;
+		return hoehe + 1.2 - GetWorld().TraceMove(strahl, null) * 4.2;
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! Am Platz selbst und einen Meter ringsum
+	protected bool IstNass(vector ort)
+	{
+		if (ChimeraWorldUtils.TryGetWaterSurfaceSimple(GetWorld(), ort))
+			return true;
+		
+		for (int i = 0; i < 24; i++)
+		{
+			float winkel = (i + 0.5) * Math.PI2 / 24;
+			vector rand = ort + Vector(Math.Sin(winkel), 0, Math.Cos(winkel));
+			rand[1] = GetBoden(rand, ort[1], null);
+			if (ChimeraWorldUtils.TryGetWaterSurfaceSimple(GetWorld(), rand))
+				return true;
+		}
+		
+		return false;
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! Von oben: Trifft der Strahl vorher etwas, liegt der Platz unter einem Dach oder einem Baum
+	protected string GetDarueber(vector ort, IEntity ausser)
+	{
+		TraceParam strahl = new TraceParam();
+		strahl.Flags = TraceFlags.ENTS | TraceFlags.WORLD;
+		strahl.Start = ort + vector.Up * 30;
+		strahl.End = ort + vector.Up * 1.5;
+		strahl.Exclude = ausser;
+		if (GetWorld().TraceMove(strahl, null) >= 1)
+			return "-";
+		
+		if (strahl.TraceEnt)
+			return strahl.TraceEnt.Type().ToString();
+		
+		return "Gelaende";
 	}
 	
 	//------------------------------------------------------------------------------------------------
@@ -132,6 +239,22 @@ class EV_Gelaendelauf : GenericEntity
 	}
 	
 	//------------------------------------------------------------------------------------------------
+	//! Wo jede Figur entstanden ist. Liegt sie am Ende woanders, ist sie gerutscht
+	protected void MerkeOrte()
+	{
+		foreach (string name, EV_Massenlage lage : m_mLagen)
+		{
+			array<IEntity> figuren = {};
+			lage.GetFiguren(figuren);
+			foreach (IEntity figur : figuren)
+			{
+				if (!m_mOrte.Contains(figur))
+					m_mOrte.Set(figur, figur.GetOrigin());
+			}
+		}
+	}
+	
+	//------------------------------------------------------------------------------------------------
 	protected void Pruefe()
 	{
 		foreach (string name, EV_Massenlage lage : m_mLagen)
@@ -141,20 +264,9 @@ class EV_Gelaendelauf : GenericEntity
 			foreach (int i, IEntity figur : figuren)
 			{
 				vector ort = figur.GetOrigin();
-				float boden = GetWorld().GetSurfaceY(ort[0], ort[2]);
-				
-				// Von oben: Trifft der Strahl vor der Figur etwas, liegt sie unter einem Dach oder einem Baum
-				TraceParam strahl = new TraceParam();
-				strahl.Flags = TraceFlags.ENTS | TraceFlags.WORLD;
-				strahl.Start = ort + vector.Up * 30;
-				strahl.End = ort + vector.Up * 1.5;
-				strahl.Exclude = figur;
-				float frei = GetWorld().TraceMove(strahl, null);
-				string darueber = "-";
-				if (frei < 1 && strahl.TraceEnt)
-					darueber = strahl.TraceEnt.Type().ToString();
-				
-				EV_Mess.Schreibe(string.Format("PLATZ %1 nr=%2 wasser=%3 neigung=%4 ueberGelaende=%5 darueber=%6 ort=%7", name, i + 1, ChimeraWorldUtils.TryGetWaterSurfaceSimple(GetWorld(), ort), GetNeigung(ort).ToString(-1, 1), (ort[1] - boden).ToString(-1, 2), darueber, ort));
+				float ueber = ort[1] - GetWorld().GetSurfaceY(ort[0], ort[2]);
+				float weg = vector.DistanceXZ(ort, m_mOrte.Get(figur));
+				EV_Mess.Schreibe(string.Format("PLATZ %1 nr=%2 wasser=%3 neigung=%4 ueberGelaende=%5 darueber=%6 ort=%7 weg=%8", name, i + 1, IstNass(ort), GetNeigungRingsum(ort, figur).ToString(-1, 1), ueber.ToString(-1, 2), GetDarueber(ort, figur), ort, weg.ToString(-1, 2)));
 			}
 			
 			EV_Mess.Schreibe(string.Format("PLAETZE %1 anzahl=%2", name, figuren.Count()));

@@ -7,6 +7,10 @@ class EV_Platzsuche
 	protected static const float TRACE_M = 30;             //!< höher als Häuser, sonst beginnt die Suche unter dem Dach
 	protected static const float UEBER_GELAENDE_MAX_M = 0.8;
 	protected static const float HANG_MIN = 0.866;         //!< Kosinus von 30 Grad
+	protected static const float RAND_M = 1;
+	protected static const int RAND_RICHTUNGEN = 16;
+	protected static const float RAND_STUFE_MAX_M = 0.5;   //!< auf 1 m sind das 27 Grad, etwas Luft bis 30
+	protected static const float RAND_TRACE_M = 1.5;
 	protected static const float KOERPER_RADIUS_M = 0.8;   //!< die Figur liegt später
 	protected static const float KOERPER_HOEHE_M = 2;
 	
@@ -43,6 +47,32 @@ class EV_Platzsuche
 	}
 	
 	//------------------------------------------------------------------------------------------------
+	//! Ein Punkt allein reicht nicht: An einer Kante ist er flach, und einen Meter weiter liegt der Körper am Steilhang,
+	//! neben der Mauer oder im Wasser
+	//! \param[in] ort in Höhe des Bodens
+	protected static bool IstRingsumEben(notnull BaseWorld welt, vector ort)
+	{
+		for (int i = 0; i < RAND_RICHTUNGEN; i++)
+		{
+			float winkel = i * Math.PI2 / RAND_RICHTUNGEN;
+			vector rand = ort + Vector(Math.Sin(winkel), 0, Math.Cos(winkel)) * RAND_M;
+			TraceParam strahl = new TraceParam();
+			strahl.Flags = TraceFlags.ENTS | TraceFlags.OCEAN | TraceFlags.WORLD;
+			strahl.Start = rand + vector.Up * RAND_TRACE_M;
+			strahl.End = rand - vector.Up * RAND_TRACE_M;
+			float anteil = welt.TraceMove(strahl, null);
+			if (anteil >= 1)
+				return false;
+			
+			rand[1] = strahl.Start[1] - anteil * 2 * RAND_TRACE_M;
+			if (Math.AbsFloat(rand[1] - ort[1]) > RAND_STUFE_MAX_M || ChimeraWorldUtils.TryGetWaterSurfaceSimple(welt, rand))
+				return false;
+		}
+		
+		return true;
+	}
+	
+	//------------------------------------------------------------------------------------------------
 	//! \param[inout] ort bekommt die Höhe des Bodens
 	//! \return false, wenn dort niemand liegen kann
 	protected static bool StelleAufBoden(notnull BaseWorld welt, inout vector ort)
@@ -66,6 +96,9 @@ class EV_Platzsuche
 		
 		ort[1] = Math.Max(boden, gelaende);
 		vector mitte = ort + vector.Up * (KOERPER_HOEHE_M * 0.5 + 0.05);
-		return SCR_WorldTools.TraceCilinderUtil(mitte, KOERPER_RADIUS_M, KOERPER_HOEHE_M, TraceFlags.ENTS | TraceFlags.OCEAN, welt);
+		if (!SCR_WorldTools.TraceCilinderUtil(mitte, KOERPER_RADIUS_M, KOERPER_HOEHE_M, TraceFlags.ENTS | TraceFlags.OCEAN, welt))
+			return false;
+		
+		return IstRingsumEben(welt, ort);
 	}
 }
