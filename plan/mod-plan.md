@@ -1,6 +1,6 @@
 # Mod-Plan: Casualty Scenario, Verwundete für die Massenlage (ACE)
 
-Stand 01.01.2027. Schritt 1 (Kern) und Schritt 2 (Fälle) sind gebaut und im Spiel gemessen. Game-Master-Oberfläche, Marker und Mehrspieler (Abschnitte 3, 8, 12, 13) sind noch Plan.
+Stand 01.01.2027. Schritt 1 bis 4 (Kern, Fälle, Oberfläche, Mission) sind gebaut und in der Workbench gemessen. Mehrspieler, eigener Server, Spielstände und Leistung prüft Schritt 5.
 Grundlage: Skripte des Spiels, ACE Dev 1.5.44 (ACE Core Dev 1.5.45) und installierte Vorbilder auf diesem Rechner, dazu die ACE-Einstellungen der Missionen (`ace_einstellungen.txt`).
 Alle Zeiten gelten für diese Einstellungen. Was gemessen und was nur gerechnet ist, steht in Abschnitt 7 und in `schritte/*/messung.md`.
 
@@ -32,6 +32,7 @@ dass sie nur überleben, wenn sich sofort jemand ausschließlich um sie kümmert
 8. **Tote sind erlaubt, die Verteilung ist einstellbar.** Nutzer, 31.12.2026: "Die Mod darf auch tote spawnen. Es soll einstellbar sein wie die verteilung der unterschiedlichen verwundungen und tot ist."
 9. **Sichten muss möglich sein.** Die Klasse (T1 bis T4) steht nur an der Vorlage, als Auswahlhilfe. Die Figur trägt sie nicht: Wer sichtet, erkennt sie am Befund.
    Reihenfolge: T1 sofort, T2 dringend, T3 leicht, T4 kaum zu retten (bestätigt vom Nutzer, 01.01.2027: "nur intern relevant", "bleiben wie bisher"). In der Auswahl stehen die deutschen Sichtungskategorien mit Farbe, nicht T1 bis T4: "SK I: Oberschenkel, starke Blutung" mit rotem Punkt, SK II gelb, SK III grün, SK IV blau, Tote schwarz mit "Tot:" (Nutzer, 01.01.2027: "können wir mit Deutschen texten und farbe arbeiten", "[farbpunkt] SK I: (Verletzung)"). Die Bedeutung steht im Beschreibungstext darunter.
+10. **Keine Lags.** Nutzer, 01.01.2027: "Teste bitte auch noch mal was die Mod an perdormance vom server und vlient zieht. Es sollte zu keinen laggs kommen". Gemessen wird auf Server und Client, immer im Vergleich zu gleich vielen Figuren ohne unsere Werte (`schritte/5_mehrspieler/plan.md`, Leistung).
 
 ## 3. Game Master
 
@@ -315,7 +316,7 @@ Damit sind Mehrfachauswahl, Gamepad und Netzwerk des Fensters schon vorhanden. `
 | 2 Fälle (fertig) | alle Vorlagen, Tote, KI und Haltung, Wecken durch Abstand und Behandlung, Pause vollständig (Medikamente, Erbrechen, Kleidung), Felder zum Herzstillstand wieder ausbauen | jede Zeile aus Abschnitt 7 einmal gemessen, Tabelle berichtigt |
 | 3 Oberfläche (fertig) | Entwurf, Reiter in den Eigenschaften, medizinischer Überblick mit Verlauf, Ende der Verlangsamung | jede Einstellung aus 3.1 wirkt an NPC und Spieler, die fünf alten Werte sind aus dem Panel weg |
 | 4 Mission (fertig) | Marker, Szenario-Aktionen, "Gemischt", Beispielwelt mit 25 Verletzten (nur in `mod-test/`) | Welt läuft ohne Game Master, Eingriff geht |
-| 5 Mehrspieler | zwei Spieler, später Beitretende, Dedicated Server, eure ganze Mod-Liste | braucht den Nutzer |
+| 5 Mehrspieler | zwei Spieler, später Beitretende, Dedicated Server, Speichern und Laden, Leistung auf Server und Client, eure ganze Mod-Liste | braucht den Nutzer |
 
 Stimmt die Messung in Schritt 1 nicht mit der Rechnung überein, zuerst diesen Plan ändern.
 Hochgeladen wird nur mit dem Ja des Nutzers.
@@ -323,7 +324,7 @@ Hochgeladen wird nur mit dem Ja des Nutzers.
 ## 15. Noch nicht geprüft
 
 - Ob die Effekte auch auf Clients rechnen. In der Workbench wirken Pause und Verlangsamung wie gelesen (`schritte/1_kern/messung.md`).
-- Was später Beitretende sehen, auch beim Blut auf der Kleidung (Schritt 5).
+- Was später Beitretende sehen, auch beim Blut auf der Kleidung (Schritt 5). Nach dem Skript sehen sie in der Pause sauberere Kleidung als die anderen.
 - Fälle an echten Mitspielern (Schritt 5). Die eigene Spielerfigur ist in der Workbench gemessen (Schritt 3).
 - Fenster, Panel und Übernahme auf einem echten Client: In der Workbench sind Server und Client dieselbe Instanz (Schritt 5, dort auch das Peer Tool erproben).
 - x10-Zeiten von Atemweg, Pneumothorax, Unterarm und Hand: nur gerechnet. Der Langlauf von rund 3 h ist freiwillig.
@@ -337,7 +338,7 @@ Hochgeladen wird nur mit dem Ja des Nutzers.
 - SpO2-Schwellen der Missionen (Abschnitt 6): Der Nutzer hat außer `ace_einstellungen.txt` keine weiteren Einstellungen (31.12.2026). Es ist also davon auszugehen, dass sie fehlen. Dann gelten sie als 0: Eine Figur mit verlegtem Atemweg blieb auch unter 65 % "stabil" (gemessen).
 - Defibrillator-Mod (`m_ACE_Medical_Defibrillation`): auf diesem Rechner nicht installiert, nicht gelesen. Betrifft Spieler, NPC nur in Missionen mit Herzstillstand für KI.
 - Zusammenspiel mit NIRE Advanced GM (greift in `HijackDamageHandling` ein, das brauchen wir nur im Ausweg) und Advanced Medical Interface.
-- Speichern und Laden einer Game-Master-Sitzung.
+- Speichern und Laden einer Game-Master-Sitzung. Im Skript gelesen (01.01.2027): Die Figur kommt zurück, unsere Pause, der Abstand, das Tempo und der Verlauf nicht, und die KI wird eingeschaltet. Was mit Wunden und Blut geschieht, misst Schritt 5.
 - Nach jedem ACE-Update die Klassen aus Abschnitt 11 ansehen.
 
 Geklärt, aber nach einem ACE-Update neu anzusehen:
