@@ -316,7 +316,7 @@ Damit sind Mehrfachauswahl, Gamepad und Netzwerk des Fensters schon vorhanden. `
 | 2 Fälle (fertig) | alle Vorlagen, Tote, KI und Haltung, Wecken durch Abstand und Behandlung, Pause vollständig (Medikamente, Erbrechen, Kleidung), Felder zum Herzstillstand wieder ausbauen | jede Zeile aus Abschnitt 7 einmal gemessen, Tabelle berichtigt |
 | 3 Oberfläche (fertig) | Entwurf, Reiter in den Eigenschaften, medizinischer Überblick mit Verlauf, Ende der Verlangsamung | jede Einstellung aus 3.1 wirkt an NPC und Spieler, die fünf alten Werte sind aus dem Panel weg |
 | 4 Mission (fertig) | Marker, Szenario-Aktionen, "Gemischt", Beispielwelt mit 25 Verletzten (nur in `mod-test/`) | Welt läuft ohne Game Master, Eingriff geht |
-| 5 Mehrspieler | zwei Spieler, später Beitretende, Dedicated Server, Speichern und Laden, Leistung auf Server und Client, eure ganze Mod-Liste | braucht den Nutzer |
+| 5 Mehrspieler | Spieler auf einem anderen Rechner, später Beitretende, Dedicated Server, Speichern und Laden, Leistung auf Server und Client | gemessen, was ohne Mitspieler geht. Mitspieler und ganze Mod-Liste prüft der Nutzer mit seiner Mission (01.01.2027) |
 
 Stimmt die Messung in Schritt 1 nicht mit der Rechnung überein, zuerst diesen Plan ändern.
 Hochgeladen wird nur mit dem Ja des Nutzers.
@@ -325,7 +325,7 @@ Hochgeladen wird nur mit dem Ja des Nutzers.
 
 - Ob die Effekte auch auf Clients rechnen. In der Workbench wirken Pause und Verlangsamung wie gelesen (`schritte/1_kern/messung.md`).
 - Was später Beitretende sehen, auch beim Blut auf der Kleidung (Schritt 5). Nach dem Skript sehen sie in der Pause sauberere Kleidung als die anderen.
-- Fälle an echten Mitspielern (Schritt 5). Die eigene Spielerfigur ist in der Workbench gemessen (Schritt 3).
+- Fälle an echten Mitspielern (Missionstest des Nutzers). Die eigene Spielerfigur ist in der Workbench gemessen (Schritt 3).
 - Fenster, Panel und Übernahme auf einem echten Client: In der Workbench sind Server und Client dieselbe Instanz (Schritt 5, dort auch das Peer Tool erproben).
 - x10-Zeiten von Atemweg, Pneumothorax, Unterarm und Hand: nur gerechnet. Der Langlauf von rund 3 h ist freiwillig.
 - Nadel, Brustpflaster, Umlagern und Koffer als erster Handgriff an einem Pausierten: nach dem Skript wecken sie. Gemessen sind Verband, Tourniquet, Infusion, Morphin, Wiederbelebung, Kopf überstrecken und Erbrochenes entfernen.

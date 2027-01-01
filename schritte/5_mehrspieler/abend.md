@@ -1,6 +1,6 @@
-# Schritt 5: Der Abend mit Mitspielern
+# Merkzettel: Casualty Scenario im Missionstest
 
-Dauer rund 45 min, mindestens 1 Mitspieler, besser 3. Zum Abhaken beim Spielen. Passt etwas nicht, reichen zwei Worte und die Uhrzeit: Den Rest finde ich im Log.
+Freiwillig und nicht Teil von Schritt 5: Was sich erst mit Mitspielern und der ganzen Mod-Liste zeigt. Nimm heraus, was zu deiner Mission passt. Alles zusammen dauert rund 45 min mit mindestens 1 Mitspieler, besser 3. Passt etwas nicht, reichen zwei Worte und die Uhrzeit: Den Rest finde ich im Log.
 
 **Rollen:** **Du** bist Game Master. **A** ist Sanitäter. **B** kommt später dazu. Seid ihr nur zu zweit, macht A auch B.
 

@@ -6,11 +6,13 @@ Kürzel der Fundstellen: `SV` = unsere `EV_Schadensverwaltung.c`, `VS` = `EV_Ver
 
 ## 1. Ziel
 
-Nachgewiesen ist, dass die Mod auch auf einem eigenen Server, mit mehreren Spielern, für später Beitretende, nach dem Laden eines Spielstands und mit der ganzen Mod-Liste tut, was in der Doku steht. Und dass sie nicht ruckelt: gemessen auf Server und Client gegen gleich viele Figuren ohne unsere Werte.
+Nachgewiesen ist, dass die Mod auch auf einem eigenen Server, für Spieler auf einem anderen Rechner, für später Beitretende und nach dem Laden eines Spielstands tut, was in der Doku steht. Und dass sie nicht ruckelt: gemessen auf Server und Client gegen gleich viele Figuren ohne unsere Werte.
 
-**Fertig, wenn:** jede Zeile aus Abschnitt 6 hat einen Messwert oder steht mit Grund unter "Weggelassen", der Abend mit Mitspielern ist gespielt (`abend.md`), und `docs/grenzen.md` nennt nur noch, was wirklich offen ist.
+**Fertig, wenn:** jede Zeile aus Abschnitt 6 hat einen Messwert oder steht mit Grund in 6.7 oder 6.8, und `docs/grenzen.md` nennt nur noch, was wirklich offen ist.
 
-**Nicht in diesem Schritt:** die Pause im Spielstand mitspeichern. Das wäre eine neue Funktion (Abschnitt 3, K6).
+**Nicht in diesem Schritt:**
+- Der Test mit Mitspielern und der ganzen Mod-Liste. Nutzer, 01.01.2027: "Abend teste ich an anderer stelle, wenn die mission so weit ist. Die Mod ist nur ein teil davon". Was dafür offen bleibt, steht in 6.7.
+- Die Pause im Spielstand mitspeichern. Das wäre eine neue Funktion (Abschnitt 3, K6).
 
 ## 2. Was im Code steht
 
@@ -30,7 +32,7 @@ Nachgewiesen ist, dass die Mod auch auf einem eigenen Server, mit mehreren Spiel
 | Was sieht, wer weit weg war oder später kommt? | Partikel und Blutungen legt das Spiel beim Empfangen neu an. Blut auf der Kleidung rechnet jeder Rechner selbst, in der Pause kommt nichts dazu. **Wer während der Pause dazukommt, sieht vermutlich saubere Kleidung** | `SCR_BleedingDamageEffect.c`:29-33, `SV`:857-863 | N6, N7. Nur Optik |
 | Was bleibt nach Speichern und Laden? | Die Figur ja, **unser Zustand nein**: keine Pause, kein Abstand, kein Tempo, kein Verlauf, und die KI wird eingeschaltet. ACE speichert Pneumothorax, Atemweg, Medikamente und Schmerz auch nicht | `SV`:16-29 (nirgends gesichert), `GS`:194, 410; in den vier ACE-Medical-Mods kein Serializer | was Wunden, Blut und Blutung angeht: S1 bis S7 |
 | Legen Marker nach dem Laden doppelt an? | Nein, solange das Spiel "Daten geladen" meldet. Ob das nach 2 s schon feststeht, prüfen wir nicht | `MA`:36-44, `PersistenceSystem.c`:27, 99 | S5, K3 |
-| Andere Mods | Von den rund 283 installierten ändern 17 dieselbe Schadensverwaltung. Die vier, bei denen ich dieselben Methoden wie bei uns gelesen habe, rufen `super` auf, darunter Advanced Medical Interface. Dann wirken beide. Nicht alle 17 sind darauf gelesen, zum Beispiel MASCASTrainer-Plus nicht. GameMasterEnhanced ersetzt das Bestätigen im Fenster, schickt es aber weiter an den Server | `ev mods` über alle installierten Mods | Abend |
+| Andere Mods | Von den rund 283 installierten ändern 17 dieselbe Schadensverwaltung. Die vier, bei denen ich dieselben Methoden wie bei uns gelesen habe, rufen `super` auf, darunter Advanced Medical Interface. Dann wirken beide. Nicht alle 17 sind darauf gelesen, zum Beispiel MASCASTrainer-Plus nicht. GameMasterEnhanced ersetzt das Bestätigen im Fenster, schickt es aber weiter an den Server | `ev mods` über alle installierten Mods | E9, der Rest im Missionstest |
 
 ## 3. Korrekturen für Phase 2
 
@@ -54,12 +56,10 @@ Dazu der Kommentar `FE`:38: Er nennt nur "ohne Server", es gilt auch für den Ga
 | Aufbau | Spricht dafür | Unsicher | Ausweg |
 |---|---|---|---|
 | A: Server und ein Client auf diesem PC | Parameter belegt (Wiki "Startup Parameters", DS:85-153) | ob die Diag-Ausgabe als eigener Server läuft | kostenloses "Arma Reforger Server" über Steam, installiert der Nutzer. Oder Aufbau C |
-| B: dazu ein zweiter Client | dieselben Parameter | ob zwei Fenster mit demselben Steam-Konto zusammen beitreten. Dazu steht nirgends etwas | die Fälle mit zwei Clients wandern in den Abend |
-| C: Workbench als Gastgeber, ein Client über das "Peer Tool" | dafür gemacht, lädt dieselben Mods (PT:18-61, 76-111) | dasselbe Konto wie oben | entfällt, G7 dann am Abend, falls die Gruppe überhaupt so spielt |
+| B: dazu ein zweiter Client | dieselben Parameter | ob zwei Fenster mit demselben Steam-Konto zusammen beitreten. Dazu steht nirgends etwas | die Fälle mit zwei Clients nacheinander mit einem, was dann noch fehlt, bleibt offen (6.7) |
+| C: Workbench als Gastgeber, ein Client über das "Peer Tool" | dafür gemacht, lädt dieselben Mods (PT:18-61, 76-111) | dasselbe Konto wie oben | entfällt, G7 bleibt dann als "nicht geprüft" in der Doku |
 
-Diag und normale Ausgabe verbinden sich nicht. Mitspieler sind also nie Teil von A bis C, und der Abend läuft mit der Version aus dem Workshop.
-
-**Nur mit Mitspielern:** ein echter Mensch als Verwundeter, mehrere Sanitäter zugleich, echte Leitung mit Verzögerung, der Server der Gruppe mit der ganzen Mod-Liste.
+Diag und normale Ausgabe verbinden sich nicht. Mitspieler können also nie Teil von A bis C sein.
 
 ## 5. Dateien und Eingriffe
 
@@ -123,8 +123,8 @@ H16: Heilstation (Sanitätsfahrzeug). H17, Kontrolle: danebenstehen und nur die 
 | G2 | dasselbe am eigenen Eintrag der Spielerliste | Fall auf dem Server, keine Pause | Herzstillstand 1:23, tot 2:03 nach Beginn des Blutverlusts (Schritt 3, P1) | ±5 s / ±10 s | 3 min |
 | G3 | Überblick über einer Figur mit 10 min Verlauf | Zahl der Stände, letzter Stand | 121, gleich dem Server (`EV_Verlauf.c`:87) | 1 s alt | 1 min |
 | G4 | Verwundeten übernehmen, loslassen | liegt, KI aus | beides (`EV_Uebernahme.c`:13-20). Ob das Hinlegen sofort wirkt, entscheidet die Engine | ≤ 2 s | 2 min |
-| G5 | "Gemischt" auf drei NPC und einen fremden Spieler | wer bekommt einen Fall | drei NPC, der Spieler nicht (`EV_Fensterauftrag.c`:62-65) | keine | 1 min, braucht Aufbau B, sonst Abend |
-| G6 | Game-Master-Rechte entziehen, während das Fenster offen ist | kommt noch etwas an | nein (`FE`:45) | keine | 1 min, braucht Aufbau B, sonst Abend |
+| G5 | "Gemischt" auf drei NPC und einen fremden Spieler | wer bekommt einen Fall | drei NPC, der Spieler nicht (`EV_Fensterauftrag.c`:62-65) | keine | 1 min, braucht Aufbau B, sonst offen |
+| G6 | Game-Master-Rechte entziehen, während das Fenster offen ist | kommt noch etwas an | nein (`FE`:45) | keine | 1 min, braucht Aufbau B, sonst offen |
 | G7 | Gastgeber und Gast haben je ein Fenster offen, der Gast bestätigt | Felder beim Gastgeber | bleiben stehen. Kann scheitern, siehe Abschnitt 2 | keine | 3 min, Aufbau C |
 | G8 | Überblick mit Controller | erscheint beim Zielen | wie mit der Maus, nicht nachgelesen | - | 1 min, nur wenn einer da ist |
 
@@ -190,33 +190,31 @@ Alles, was in `docs/grenzen.md` unter "Nicht geprüft" steht und kein Netz brauc
 | E6 | Kopf `EV_Netzwelt_Herz.conf`: NPC mit Herzstillstand für KI, `T1_Oberschenkel` | wie ein Spieler: Herzstillstand 1:23, tot 2:03 (übertragen von P1). Mit Wiederbelebung später | ±5 s / ±10 s | 4 min |
 | E7 | Server nur mit `mod/`, ohne ACE Medical Hitzones, Fall von Hand gesetzt | keine Fehlerzeile. Die Zeit ist nicht gerechnet, sie muss über 45 s liegen | - | 5 min, Nutzer |
 | E8 | kleine Mod in `.wz/`, die `Vorlagen.conf` überschreibt | Liste im Fenster und am Marker ist die neue | keine | 3 min |
+| E9 | Server startet zusätzlich mit GameMasterEnhanced, NIRE Advanced GM und Advanced Medical Interface, ein Fall wird gesetzt und geweckt | keine Fehlerzeile mit `EV_`, Werte wie ohne diese Mods (Abschnitt 2, "Andere Mods") | wie N3 | 3 min |
 
 **Freiwillig, Nachtlauf, rund 2:50 h ohne den Nutzer:** die x10-Zeiten von `T1_Atemweg` (rund 66 min), `T2_Pneumothorax` (20 bis 43 min), `T3_Unterarm` (rund 99 min) und `T3_Hand` (rund 165 min).
 
-### 6.7 Der Abend mit Mitspielern (Lauf 6)
+### 6.7 Bleibt für den Missionstest des Nutzers
 
-Steht mit Kästchen zum Abhaken in `abend.md`. Läuft auf dem Server der Gruppe mit der ganzen Mod-Liste und der Version aus dem Workshop. **Mindestens 1 Mitspieler, besser 3.** Vieles läuft nebeneinander.
+Nicht Teil dieses Schritts. Bis der Nutzer davon berichtet, steht es in der Doku als "nicht geprüft". Wer mag, nimmt `abend.md` als Merkzettel mit.
 
-| Fall | Was | erwartet, Herkunft | Mitspieler |
-|---|---|---|---|
-| M1 | ganze Mod-Liste startet, Log ohne Fehlerzeile mit `EV_` | keine. Startet vorher schon allein auf dem PC des Nutzers, wenn er die Liste gibt. Dort auch: Fenster und Überblick neben GameMasterEnhanced und NIRE Advanced GM | 0 |
-| M2 | Mitspieler bekommt `T1_Oberschenkel` über die Spielerliste und wird sofort versorgt | wird verletzt, pausiert nicht (Schritt 3, P1), überlebt | 1 |
-| M3 | derselbe Fall ohne Hilfe | tot rund 2:08 nach dem Schließen des Fensters (Schritt 3: 4,6 s + 123 s), ±10 s | 1 |
-| M4 | Massenlage 25: jeder geht zu einem anderen | geweckt wird nur, wem jemand auf 5 m nahe kommt | 1, besser 3 |
-| M5 | einer trennt vorher und kommt erst dazu, wenn die Hälfte versorgt ist | sieht Versorgte und Wartende wie die anderen | 1 |
-| M6 | Behandeln über das Menü der installierten Mods (zum Beispiel Advanced Medical Interface) | weckt wie ohne dieses Menü (es benutzt die Aufrufe des Spiels) | 1 |
-| M7 | zweiter Game Master: Überblick auf derselben Figur, beide ändern verschiedene Figuren | beide Änderungen kommen an | 1 |
-| M8 | Game Master übernimmt einen Verwundeten und lässt los | liegt wieder, KI aus | 0 |
-| M9 | Ruckelt es beim Entstehen der 25, beim Behandeln, beim Überblick? | nein. Server-Bilder je Sekunde im Log (`-logStats`, falls der Server ihn erlaubt) | alle |
-| M10 | Defibrillator, falls in der Liste | belebt Spieler wie ohne die Mod. Nicht gelesen, die Mod ist hier nicht installiert | 1 |
+| Fall | Was | erwartet, Herkunft |
+|---|---|---|
+| M1 | ganze Mod-Liste | keine Fehlerzeile mit `EV_` im Log |
+| M2 | Mitspieler bekommt `T1_Oberschenkel` über die Spielerliste und wird versorgt | wird verletzt, pausiert nicht (Schritt 3, P1), überlebt |
+| M3 | derselbe Fall ohne Hilfe | tot rund 2:08 nach dem Schließen des Fensters (Schritt 3: 4,6 s + 123 s) |
+| M4 | mehrere Sanitäter zugleich an einer Massenlage | geweckt wird nur, wem jemand auf 5 m nahe kommt |
+| M5 | Behandeln über das Menü einer anderen Mod | weckt wie ohne dieses Menü |
+| M6 | Ruckeln über eine echte Leitung, mit allen Mods und Spielern | nein |
+| M7 | Defibrillator, falls in der Liste | belebt Spieler wie ohne die Mod. Nicht gelesen, die Mod ist hier nicht installiert |
 
 ### 6.8 Weggelassen
 
 | Punkt | Grund |
 |---|---|
-| Brücken, Schiffe, weitere Karten | Platzsuche ist auf Arland an 3000 Plätzen gemessen. Die Karte des Abends kommt dazu, der Rest bleibt als Hinweis in der Doku |
-| künstliche Verzögerung und Paketverlust | das Spiel hat dafür keinen gefundenen Schalter, die echte Leitung am Abend ersetzt es |
-| jede der 283 installierten Mods einzeln | geprüft wird die Liste, die die Gruppe wirklich spielt |
+| Brücken, Schiffe, weitere Karten | Platzsuche ist auf Arland an 3000 Plätzen gemessen. Der Rest bleibt als Hinweis in der Doku |
+| künstliche Verzögerung und Paketverlust | das Spiel hat dafür keinen gefundenen Schalter, das zeigt erst der Missionstest |
+| jede der 283 installierten Mods einzeln | drei mit Berührung zu unserer Mod in E9, die gespielte Liste im Missionstest |
 | weglaufende Figuren aus dem Scenario Framework | nicht unsere Mod (Fehlerkatalog V32) |
 
 ## 7. Läufe
@@ -228,13 +226,12 @@ Steht mit Kästchen zum Abhaken in `abend.md`. Läuft auf dem Server der Gruppe 
 | 2 Hand | 6.2 und 6.3, der Verlauf für G3 entsteht nebenher | 35 min | 35 min am Client | 0 |
 | 3 Spielstand | 6.4 | 16 min | - | 0 |
 | 4 Leistung | 6.5 | 50 min | -, PC in Ruhe lassen | 0 |
-| 5 Nachholliste | 6.6 | 20 min | 5 min für E7 | 0 |
-| 6 Abend | 6.7 | 45 min | 45 min | 1, besser 3 |
+| 5 Nachholliste | 6.6 | 23 min | 5 min für E7 | 0 |
 | Nachtlauf | x10-Zeiten | 2:50 h | - | 0 |
 
-Zusammen für den Nutzer rund 50 min allein und ein Abend von 45 min. Alle Dauern sind geschätzt. Geht Aufbau A nicht, startet er die Läufe wieder selbst in der Workbench, und die Zahlen für den eigenen Server kommen erst mit dem Ausweg aus Abschnitt 4.
+Zusammen für den Nutzer rund 50 min, Mitspieler braucht es keine. Alle Dauern sind geschätzt. Geht Aufbau A nicht, startet er die Läufe wieder selbst in der Workbench, und die Zahlen für den eigenen Server kommen erst mit dem Ausweg aus Abschnitt 4.
 
-Ändert Phase 2 etwas an `mod/` (mindestens K1), ist für den Abend eine neue Testversion im Workshop nötig. Sie braucht Stopp 3, also sein Ja für genau diese Nummer. Ohne das spielt der Abend 0.9.0, K1 fehlt dann dort.
+In den Workshop kommt dabei nichts. Will der Nutzer die Korrekturen in seiner Mission haben, braucht es eine neue Version mit Stopp 3, sonst läuft dort 0.9.0 ohne K1.
 
 ## 8. Offen und Risiken
 
@@ -243,14 +240,13 @@ Das Unsicherste zuerst.
 | Unsicher | Ausweg |
 |---|---|
 | Läuft die Diag-Ausgabe als eigener Server, mit Mods von der Platte? | "Arma Reforger Server" über Steam, oder Workbench mit "Peer Tool" |
-| Zwei Clients mit einem Steam-Konto | N2, N7, G5, G6 mit dem ersten Client nacheinander (beitreten, trennen, beitreten) oder am Abend |
+| Zwei Clients mit einem Steam-Konto | N2, N7, G5, G6 mit dem ersten Client nacheinander (beitreten, trennen, beitreten), was so nicht geht, bleibt offen |
 | Speichern und Laden auf einem Server von der Platte | einmal von Hand über das Menü der Diag-Ausgabe |
 | Bekommt der Client auf dem eigenen Server Game-Master-Rechte? | Anmelden als Admin am eigenen Testserver, das Passwort tippt der Nutzer |
 | Kommt ein Client ohne Klick in eine Figur (Lauf 1 und 4)? | der Nutzer steigt je Lauf einmal ein, rund 1 min |
 | Läuft die Zeit auf einem Server ohne Spieler? Die Spielmodus-Zeit steht dann, unsere Mod nutzt die Weltzeit (`VS`:168) | steht sie auch, beginnen Marker erst mit dem ersten Spieler. Das wäre kein Fehler und kommt in die Doku |
 | Messgenauigkeit: Server und Client teilen sich einen PC | Grundlast am Anfang und am Ende, zweimal messen. Ist die Streuung größer als die Grenze, gilt der Fall als nicht entschieden |
 | Nach dem Laden sterben Pausierte, bevor jemand kommt (S1) | bis zur Entscheidung über K6 als Warnung in die Doku |
-| Eine andere Mod der Gruppe stört | Liste am PC des Nutzers halbieren, bis sie gefunden ist. Nicht am Abend |
 | Ruckler beim ersten Zivilisten trifft auch das Spiel selbst | dann bleibt es so und steht in der Doku, sofern L5 das bestätigt |
 
 ## 9. Reihenfolge
@@ -259,5 +255,4 @@ Das Unsicherste zuerst.
 2. K1, gegenlesen, übersetzen. Dafür muss die Workbench frei sein.
 3. Messhelfer, dann Lauf 1, 3, 4 und 5 ohne den Nutzer.
 4. Lauf 2 mit dem Nutzer. Was sich als nötig zeigt (K2 bis K5), bauen und nur die betroffenen Fälle wiederholen.
-5. Mod-Liste der Gruppe allein starten (M1), neue Testversion mit seinem Ja, dann der Abend.
-6. `messung.md`, Stopp 2, dort auch die Entscheidung zu K6.
+5. `messung.md`, Stopp 2, dort auch die Entscheidung zu K6.
