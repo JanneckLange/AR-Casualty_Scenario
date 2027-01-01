@@ -62,6 +62,7 @@ Reihenfolge der Mittel: **Gegenprobe oder Sperre im Werkzeug** (am besten) > **C
 | V32 | Gesunde Figuren aus einem Slot des Scenario Framework laufen zum Kartenrand | ohne eigenen Wegpunkt gibt ihnen das Spiel einen "Verteidigen" (`SlotAI.et`:9). Nur auf der flachen Testkarte gesehen, der genaue Grund ist nicht gemessen | in Testwelten `m_sWPToSpawn ""` |
 | V33 | `SCR_WorldTools.TraceCilinderUtil` übersieht Hindernisse | es ist kein Zylinder, sondern vier schräge Strahlen (`SCR_WorldTools.c`:5) | für einen vollen Raum `TraceBox` mit `TracePosition`, kleiner als 0 heißt belegt |
 | V34 | Ein Strahl mit `TraceFlags.OCEAN` meldet am Ufer trockenen Boden | er endet an der Wasseroberfläche, dort sagt `TryGetWaterSurfaceSimple` noch nein | ohne `OCEAN` bis auf den Grund, dann Wasser prüfen |
+| V35 | `Virtual Machine Exception`, `Index out of bounds` in `SCR_CopyClassAndMethodPlugin.c`, aufgerufen von `SCR_AutotestPlugin.c` | nicht von uns: ein Zusatz des Script Editors der Workbench, läuft außerhalb des Spielmodus. Vermutlich ein Tastenkürzel, nicht geprüft | ignorieren |
 | F12 | Zustand gilt nur auf einem Rechner | `RplComponent` oder `RplProp` fehlt | Server setzt, Clients lesen; Agent `skript-pruefer` |
 
 ## C. Veröffentlichen

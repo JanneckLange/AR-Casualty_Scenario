@@ -1,6 +1,6 @@
 # Messung Schritt 4: Mission
 
-Maßgeblich sind Nachmessung 2 in `EV_Messwelt4` und Geländelauf 3, beide mit dem endgültigen Code. Nur der Stillstand über 5 min stammt aus dem Messlauf. Die Handprobe steht noch aus.
+Maßgeblich sind Nachmessung 2 in `EV_Messwelt4` und Geländelauf 3, beide mit dem endgültigen Code. Nur der Stillstand über 5 min stammt aus dem Messlauf. Die Handprobe steht am Ende.
 
 ## Läufe
 
@@ -94,11 +94,13 @@ Die beiden Figuren von MS5 lagen deshalb rund 70 m neben ihrem Slot, als der Aus
 | SK5 | zwei Lagen: zusammen eine Figur je Sekunde | im Mittel 1,00 s, kleinste Lücke 0,75 s | gut |
 | Kontrolle | Figur ohne unsere Klassen bleibt unverändert, KI an | genau so | gut |
 
+## Handprobe
+
+01.01.2027, 18:59 bis 19:11 Uhr, Commit `91b49ba`, durch den Nutzer nach `handprobe.md`: Beispielwelt ohne Game Master mit Trupp am Auslöser, eigene Verteilung, "Gemischt", Englisch. Rückmeldung: "Alles passt", ohne Angaben zu den einzelnen Fragen.
+Log (`.wz/s4_handprobe.log`): keine Fehlerzeile unserer Skripte. Eine Ausnahme kam aus dem Script Editor der Workbench (V35), fünfmal das bekannte Kartensymbol (V27).
+
 ## Nicht geprüft
 
 - Stillstand über 5 min mit dem endgültigen Code, dort nur 60 s. An der Pause selbst hat sich seit dem Messlauf nichts geändert
 - Ursache des einen Bildes von 220 ms im Geländelauf 2, es kam nicht wieder
-- Beispielwelt `EV_Beispielwelt` und das Aussehen der Marker in der Workbench (Handprobe, `handprobe.md`)
-- Auslöser mit gesunden Figuren, die an ihrem Slot stehen geblieben sind
-- neue Texte auf Englisch im Spiel
 - echter Client, Dedicated Server, Speichern und Laden (Schritt 5)

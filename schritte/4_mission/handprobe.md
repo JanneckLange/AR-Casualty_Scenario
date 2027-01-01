@@ -1,5 +1,7 @@
 # Schritt 4: Handprobe
 
+**Durchgeführt am 01.01.2027, Ergebnis des Nutzers: "Alles passt".** Einzelne Antworten wurden nicht notiert.
+
 Kommt nach dem Messlauf und der Geländewelt (`plan.md`, 6.6). Dauer rund 15 min. Zeiten musst du nicht stoppen.
 `EV_Messwelt` läuft schon im Handbetrieb, dort öffnet sich nichts von selbst.
 
