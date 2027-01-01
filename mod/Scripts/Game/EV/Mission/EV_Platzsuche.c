@@ -52,12 +52,22 @@ class EV_Platzsuche
 	//! \param[in] ort in Höhe des Bodens
 	protected static bool IstRingsumEben(notnull BaseWorld welt, vector ort)
 	{
+		// Der Kasten findet auch, was zwischen zwei Strahlen passt: Pfosten, Zäune, schmale Felsen
+		TraceBox kasten = new TraceBox();
+		kasten.Flags = TraceFlags.ENTS;
+		kasten.Start = ort;
+		kasten.Mins = Vector(-RAND_M, RAND_STUFE_MAX_M, -RAND_M);
+		kasten.Maxs = Vector(RAND_M, KOERPER_HOEHE_M, RAND_M);
+		if (welt.TracePosition(kasten, null) < 0)
+			return false;
+		
 		for (int i = 0; i < RAND_RICHTUNGEN; i++)
 		{
 			float winkel = i * Math.PI2 / RAND_RICHTUNGEN;
 			vector rand = ort + Vector(Math.Sin(winkel), 0, Math.Cos(winkel)) * RAND_M;
 			TraceParam strahl = new TraceParam();
-			strahl.Flags = TraceFlags.ENTS | TraceFlags.OCEAN | TraceFlags.WORLD;
+			// Ohne OCEAN: Der Strahl soll bis auf den Grund, an der Oberfläche gilt der Platz noch als trocken
+			strahl.Flags = TraceFlags.ENTS | TraceFlags.WORLD;
 			strahl.Start = rand + vector.Up * RAND_TRACE_M;
 			strahl.End = rand - vector.Up * RAND_TRACE_M;
 			float anteil = welt.TraceMove(strahl, null);

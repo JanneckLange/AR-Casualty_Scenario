@@ -244,7 +244,7 @@ Keine ändert, was freigegeben ist.
 | "Gemischt" bleibt in der Liste, solange es gewählt ist, auch wenn inzwischen nur noch ein NPC lebt | sonst wäre es gewählt, aber nicht zu sehen |
 | Aktionen an einem Auslöser stehen in "Trigger Actions", nicht in "Activation Actions" | letztere laufen schon beim Laden (`SCR_ScenarioFrameworkLayerBase.c`:1319-1326), gefunden in Probe 1 |
 | Die Pause wählt man in der Workbench mit `NONE`, `DISTANCE`, `TREATMENT` (Nutzer, 01.01.2027), erklärt in der Feldbeschreibung. Das Fenster des Game Masters bleibt, wie es ist | die Workbench speichert den Text der Auswahl. Umformulierte Sätze schalteten die Pause in gespeicherten Missionen ohne Meldung ab (gefunden im Messlauf, MV4) |
-| Boden und Wasser werden auch einen Meter um den Platz herum geprüft, in 16 Richtungen, mit höchstens 0,5 m Höhenunterschied (27 Grad) | im Geländelauf lag einer von 25 an einer Kante auf 38,5 Grad |
+| Boden und Wasser werden auch einen Meter um den Platz herum geprüft, in 16 Richtungen, mit höchstens 0,5 m Höhenunterschied (27 Grad). Ein Kasten von 2 m Breite darüber muss frei sein | im Geländelauf lag einer von 25 an einer Kante auf 38,5 Grad |
 | MS3 mit 4 statt 5 Mitgliedern | eine Gruppe von 5 hat das Spiel in dieser Fraktion nicht |
 
 Noch offen: Verwundete in Patrouillen des Spiels. Deren Spawner löscht weit entfernte Mitglieder samt Zustand (`SCR_AIGroup.c`, `ProximityDriven`). Das kommt in die Doku, geändert wird daran nichts.

@@ -4,13 +4,15 @@ Maßgeblich sind die Nachmessung in `EV_Messwelt4` und, nur für den Stillstand 
 
 ## Läufe
 
-| | Messlauf | Nachmessung | Geländelauf 1 |
-|---|---|---|---|
-| Datum | 01.01.2027, 18:22 Uhr | 01.01.2027, 18:32 Uhr | 01.01.2027, 18:36 Uhr |
-| Code | Commit `64ae52f` | Commit `7fac29f` | Commit `7fac29f` |
-| Stillstand | 300 s | 60 s | - |
-| Ergebnis | 118 von 120 gut | 121 von 121 gut | 2 von 3 Orten gut |
-| Rohdaten in `.wz/` (nicht im Git) | `s4_messlauf1.log` | `s4_nachmessung.log` | `s4_gelaende1.log` |
+| | Messlauf | Nachmessung |
+|---|---|---|
+| Datum | 01.01.2027, 18:22 Uhr | 01.01.2027, 18:32 Uhr |
+| Code | Commit `64ae52f` | Commit `7fac29f` |
+| Stillstand | 300 s | 60 s |
+| Ergebnis | 118 von 120 gut | 121 von 121 gut |
+| Rohdaten in `.wz/` (nicht im Git) | `s4_messlauf1.log` | `s4_nachmessung.log` |
+
+Die Geländeläufe stehen bei ML9, Rohdaten in `.wz/s4_gelaende1.log` und `s4_gelaende2.log`.
 
 Spiel 1.9.0.42, ACE Medical Dev 1.5.44, Core 1.5.45, Spielmodus der Workbench. Einstellungen: 71 von 71 Werten im Spiel zurückgelesen und richtig.
 Zwischen Messlauf und Nachmessung hat sich an der Mod nur die Auswahl der Pause geändert (`NONE`, `DISTANCE`, `TREATMENT`). Auswertung: `.wz/s4_auswerten.mjs`, `.wz/s4_gelaende.mjs`.
@@ -29,12 +31,26 @@ Zwischen Messlauf und Nachmessung hat sich an der Mod nur die Auswahl der Pause 
 | ML6 | nur innerhalb von 5 m wach, tot nach 82 ± 5 s | nur dort, 81,9 s | gut |
 | ML7 | Radius 3 m: weniger Figuren, eine Warnung, Verteilung passt | 8 von 25, 1 / 2 / 3 / 1 / 1, eine Warnung | gut |
 | ML8 | kein Bild über 100 ms durch das Erzeugen | 96 ms und 28 ms. Im Messlauf 112 ms, in dem Bild legte auch der Messhelfer Figuren an | gut |
-| ML9 Dorf | keiner im Wasser, in oder auf einem Haus, höchstens 30 Grad und 0,8 m über Gelände | 25 Figuren, bis 8,0 Grad, bis 0,17 m | gut, vor der Korrektur |
-| ML9 Ufer | ebenso | 25 Figuren, bis 4,6 Grad, bis 0,70 m | gut, vor der Korrektur |
-| ML9 Hang | ebenso | 25 Figuren, **einer auf 38,5 Grad**, bis 0,73 m | **nicht gut**, wird wiederholt |
 
-**Ursache ML9 Hang:** Die Suche prüfte die Neigung nur in einem Punkt. An einer Kante ist der flach, einen Meter weiter beginnt der Steilhang. Jetzt zählen Boden und Wasser auch einen Meter um den Platz, samt Mauern, Felsen und Stegen.
-Ob die Figur dort entstand oder hinrutschte, hat Lauf 1 nicht festgehalten. Der Messhelfer misst die Neigung jetzt ringsum statt nur nach zwei Seiten, die Werte von Lauf 1 sind damit nicht vergleichbar.
+### Geländewelt auf Arland (ML9)
+
+Erwartet: niemand im Wasser, in oder auf einem Haus, auf mehr als 30 Grad, höchstens 0,8 m über dem Gelände.
+
+| Ort | Lauf 1, 18:36 Uhr, `7fac29f` | Lauf 2, 18:43 Uhr, `afa08c1` |
+|---|---|---|
+| Hang, 25 Figuren | **einer auf 38,5 Grad**, bis 0,73 m | bis 25,9 Grad, bis 0,05 m, gut |
+| Dorf, 25 Figuren | bis 8,0 Grad, bis 0,17 m | bis 8,3 Grad, bis 0,05 m, gut |
+| Ufer, 25 Figuren | bis 4,6 Grad, bis 0,70 m | bis 21,0 Grad, bis 0,40 m, gut |
+| Nur gesucht, je 1000 Plätze | - | **zu steil: Hang 4, Dorf 4. Wasser im Umkreis von 1 m: Ufer 71** |
+| Längstes Bild | 90 ms | 220 ms, einmal, Ursache offen |
+
+Keine Figur war gerutscht (Lauf 2). Eine Suche nach 25 Plätzen dauert höchstens 2 ms. Urteil: **noch nicht gut**, Lauf 3 steht aus.
+
+**Ursache Lauf 1:** Die Suche prüfte die Neigung nur in einem Punkt. An einer Kante ist der flach, einen Meter weiter beginnt der Steilhang. Jetzt zählen Boden und Wasser auch einen Meter um den Platz, samt Mauern, Felsen und Stegen.
+
+**Ursache Lauf 2:** Der Strahl rings um den Platz endete an der Wasseroberfläche und meldete trockenen Boden (V34). Zu steil waren einzelne Stellen zwischen zwei Strahlen, vermutlich schmale Hindernisse. Jetzt geht der Strahl bis auf den Grund, und ein Kasten von 2 m Breite über dem Platz muss frei sein.
+
+Ob die Figur in Lauf 1 dort entstand oder hinrutschte, ist nicht festgehalten. Der Messhelfer misst die Neigung jetzt ringsum statt nur nach zwei Seiten, die Werte von Lauf 1 sind damit nicht vergleichbar.
 
 ## Marker (6.2)
 
@@ -79,7 +95,7 @@ Die beiden Figuren von MS5 lagen deshalb rund 70 m neben ihrem Slot, als der Aus
 
 ## Nicht geprüft
 
-- ML9 mit der verbesserten Platzsuche, dazu ML1, ML7 und ML8, die dieselbe Suche benutzen
+- ML9 mit der zum zweiten Mal verbesserten Platzsuche, dazu ML1, ML7 und ML8, die dieselbe Suche benutzen
 - Beispielwelt `EV_Beispielwelt` und das Aussehen der Marker in der Workbench (Handprobe, `handprobe.md`)
 - Auslöser mit gesunden Figuren, die an ihrem Slot stehen geblieben sind
 - neue Texte auf Englisch im Spiel

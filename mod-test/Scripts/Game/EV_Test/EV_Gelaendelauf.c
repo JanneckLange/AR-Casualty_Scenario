@@ -14,6 +14,8 @@ class EV_Gelaendelauf : GenericEntity
 	
 	protected ref map<string, ref EV_Massenlage> m_mLagen = new map<string, ref EV_Massenlage>();
 	protected ref map<IEntity, vector> m_mOrte = new map<IEntity, vector>();
+	protected string m_sSteilsteAn;      //!< woran GetNeigungRingsum die steilste Stelle fand
+	protected IEntity m_Getroffen;       //!< vom letzten GetBoden
 	protected int m_iGebaeude;
 	protected bool m_bBegonnen = false;
 	protected bool m_bFertig = false;
@@ -37,6 +39,10 @@ class EV_Gelaendelauf : GenericEntity
 			m_iLaengstesMs = jetztMs - m_iLetztesBildMs;
 			EV_Mess.Schreibe(string.Format("RUCKLER ms=%1 zeit=%2", m_iLaengstesMs, GetWorld().GetWorldTime() / 1000));
 		}
+		
+		// Jedes lange Bild, und ob darin gerade eine Figur entstand
+		if (m_bBegonnen && !m_bFertig && m_iLetztesBildMs > 0 && jetztMs - m_iLetztesBildMs > 50)
+			EV_Mess.Schreibe(string.Format("BILD ms=%1 zeit=%2 figuren=%3 neu=%4", jetztMs - m_iLetztesBildMs, GetWorld().GetWorldTime() / 1000, ZaehleFiguren(), ZaehleFiguren() - m_mOrte.Count()));
 		
 		m_iLetztesBildMs = jetztMs;
 		float jetzt = GetWorld().GetWorldTime() / 1000;
@@ -137,7 +143,10 @@ class EV_Gelaendelauf : GenericEntity
 				float neigung = GetNeigungRingsum(ort, null);
 				steilste = Math.Max(steilste, neigung);
 				if (neigung > 30)
+				{
 					zuSteil++;
+					EV_Mess.Schreibe(string.Format("STEIL %1 neigung=%2 an=%3 ort=%4", name, neigung, m_sSteilsteAn, ort));
+				}
 				
 				if (IstNass(ort))
 					nass++;
@@ -160,11 +169,21 @@ class EV_Gelaendelauf : GenericEntity
 	{
 		float mitte = GetBoden(ort, ort[1], ausser);
 		float groesste = 0;
+		m_sSteilsteAn = "-";
 		for (int i = 0; i < 24; i++)
 		{
 			float winkel = (i + 0.5) * Math.PI2 / 24;
 			float boden = GetBoden(ort + Vector(Math.Sin(winkel), 0, Math.Cos(winkel)), ort[1], ausser);
-			groesste = Math.Max(groesste, Math.AbsFloat(boden - mitte));
+			if (Math.AbsFloat(boden - mitte) <= groesste)
+				continue;
+			
+			groesste = Math.AbsFloat(boden - mitte);
+			m_sSteilsteAn = "nichts";
+			if (m_Getroffen)
+				m_sSteilsteAn = m_Getroffen.Type().ToString();
+			
+			if (m_Getroffen && m_Getroffen.GetPrefabData())
+				m_sSteilsteAn += ":" + FilePath.StripPath(m_Getroffen.GetPrefabData().GetPrefabName());
 		}
 		
 		return Math.Atan2(groesste, 1) * Math.RAD2DEG;
@@ -179,7 +198,9 @@ class EV_Gelaendelauf : GenericEntity
 		strahl.Start = Vector(ort[0], hoehe + 1.2, ort[2]);
 		strahl.End = Vector(ort[0], hoehe - 3, ort[2]);
 		strahl.Exclude = ausser;
-		return hoehe + 1.2 - GetWorld().TraceMove(strahl, null) * 4.2;
+		float anteil = GetWorld().TraceMove(strahl, null);
+		m_Getroffen = strahl.TraceEnt;
+		return hoehe + 1.2 - anteil * 4.2;
 	}
 	
 	//------------------------------------------------------------------------------------------------
@@ -236,6 +257,20 @@ class EV_Gelaendelauf : GenericEntity
 		float dx = GetWorld().GetSurfaceY(ort[0] + 1, ort[2]) - hoehe;
 		float dz = GetWorld().GetSurfaceY(ort[0], ort[2] + 1) - hoehe;
 		return Math.Atan2(Math.Sqrt(dx * dx + dz * dz), 1) * Math.RAD2DEG;
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	protected int ZaehleFiguren()
+	{
+		int anzahl = 0;
+		foreach (string name, EV_Massenlage lage : m_mLagen)
+		{
+			array<IEntity> figuren = {};
+			lage.GetFiguren(figuren);
+			anzahl += figuren.Count();
+		}
+		
+		return anzahl;
 	}
 	
 	//------------------------------------------------------------------------------------------------
