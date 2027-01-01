@@ -80,5 +80,5 @@ Spiel und Tools: `D:\SteamLibrary\steamapps\common\`. Installierte Mods: `Docume
 
 ## Stand (01.01.2027)
 
-- **Schritt 1 (`1_kern`), Schritt 2 (`2_faelle`) und Schritt 3 (`3_oberflaeche`) sind fertig:** gebaut, gemessen (`messung.md`), Stopp 2 freigegeben, dokumentiert (`docs/`). Als Nächstes wird Schritt 4 (`4_mission`) geplant, sobald der Nutzer ihn beginnt.
+- **Schritt 1 (`1_kern`), Schritt 2 (`2_faelle`) und Schritt 3 (`3_oberflaeche`) sind fertig:** gebaut, gemessen (`messung.md`), Stopp 2 freigegeben, dokumentiert (`docs/`). Schritt 4 (`4_mission`) ist geplant, `plan.md` und `entwurf.html` liegen zu Stopp 1 vor.
 - `ev wb start` ist erprobt und lädt ACE Dev, `mod/` und `mod-test/`. Nicht geprüft: `ev packen` und `ev release hochladen` gegen die echte Workbench.

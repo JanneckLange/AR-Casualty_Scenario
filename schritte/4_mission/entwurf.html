@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entwurf: Gemischte Lage und Marker</title>
+<style>
+:root{
+  --seite:#15181b; --flaeche:#1d2226; --kopf:#252b30; --linie:#363d43; --text:#e9ecee; --leise:#9ba3aa; --orange:#e3a03a;
+  --kurve:#c9d1d8; --warn:#e8a33d; --krit:#f0574f; --leicht:#ecd06f; --mittel:#ee8f35; --schwer:#e5483f; --ruhig:#48525a; --neu:#57b5e8;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--seite);color:var(--text);font:15px/1.4 "Roboto Condensed",Bahnschrift,"Arial Narrow",sans-serif;font-stretch:75%}
+main{max-width:1120px;margin:0 auto;padding:24px 16px 56px}
+h1{font-size:25px;margin:0 0 4px;text-wrap:balance}
+h2{font-size:19px;margin:38px 0 4px}
+p{margin:0 0 12px;max-width:72ch;color:var(--leise)}
+button,select{font:inherit;color:inherit}
+.wahl{display:flex;flex-wrap:wrap;gap:8px 24px;margin:12px 0}
+.gruppe{display:flex;flex-wrap:wrap;gap:2px}
+.gruppe button{background:var(--flaeche);border:1px solid var(--linie);padding:6px 12px;cursor:pointer}
+.gruppe button[aria-pressed=true]{background:var(--orange);border-color:var(--orange);color:#16130c}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--neu);outline-offset:1px}
+.szene{background:#565b5c radial-gradient(ellipse at 20% 0,#6d7273,#4b5051 75%);padding:22px;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}
+
+/* Fenster des Spiels */
+.fenster{width:860px;max-width:100%;background:rgba(33,40,43,.97);padding:34px 42px 30px 48px;font-size:16px}
+.fenster h3{font-size:25px;margin:0 0 12px}
+.leiste{display:flex;align-items:center;border-bottom:4px solid var(--orange);gap:3px}
+.leiste button{background:#3a4247;border:0;height:36px;display:flex;align-items:center;gap:14px;padding:0 15px;cursor:pointer}
+.leiste button[aria-selected=true]{background:var(--orange);min-width:214px;padding:0 24px}
+.leiste button:not([aria-selected=true]) span{display:none}
+.leiste svg{width:20px;height:20px;fill:currentColor}
+.leiste kbd,.unten kbd{background:#5c5032;color:#1d1f1f;font:12px/1 inherit;padding:5px 7px;border-radius:3px}
+.leiste kbd:first-child{margin-right:12px}.leiste kbd:last-child{margin-left:12px}
+.felder{height:400px;overflow:auto;padding:12px 4px 0 0;scrollbar-width:thin;scrollbar-color:var(--orange) #20272a}
+.feld{display:grid;grid-template-columns:minmax(0,1fr) 363px;align-items:center;gap:10px;min-height:38px;padding:0 6px 0 20px;margin-bottom:11px;background:#171e21}
+.feld.unter{margin-left:34px;grid-template-columns:minmax(0,1fr) 346px}
+.feld.aus{opacity:.4}
+.feld:hover,.feld:focus-within{background:linear-gradient(90deg,#171e21,#6d5733 8%,#5b4a30 60%,#2a2a27)}
+.feld.gesetzt>span:first-child{color:var(--orange)}
+.dreh{display:grid;grid-template-columns:36px 1fr 36px;text-align:center;align-items:center}
+.dreh button{background:none;border:0;cursor:pointer;height:36px}
+.dreh i{display:flex;justify-content:center;gap:4px;margin-top:1px}
+.dreh i b{width:20px;height:4px;background:#9aa1a5}.dreh i b.an{background:var(--orange)}
+.balken{position:relative;height:26px;border:1px solid var(--orange)}
+.balken::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);background:var(--orange)}
+.balken.blut::after{content:"";position:absolute;inset:0 auto 0 0;width:20%;background:repeating-linear-gradient(125deg,#c4120f 0 11px,transparent 11px 22px)}
+.balken output{position:absolute;left:11px;top:1px;z-index:1;text-shadow:0 1px 2px #0009}
+.balken input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer;z-index:2}
+.liste{position:relative}
+.liste>button{width:100%;height:30px;background:#232b2e;border:1px solid #59626a;padding:0 30px 0 9px;display:flex;align-items:center;gap:9px;cursor:pointer;text-align:left}
+.liste>button>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.liste>button::after{content:"▼";position:absolute;right:10px;font-size:11px}
+.auswahl{position:absolute;right:0;top:31px;z-index:5;min-width:100%;width:max-content;max-width:min(560px,80vw);background:#14191b;border:1px solid #59626a}
+.auswahl button{display:flex;align-items:center;gap:9px;width:100%;border:0;background:none;height:26px;padding:0 12px 0 9px;cursor:pointer;text-align:left;font-size:15px;white-space:nowrap}
+.auswahl button:hover,.auswahl button:focus-visible{background:#6d5733}.auswahl button[aria-selected=true]{background:var(--orange);color:#16130c}
+.farbe{flex:none;width:13px;height:13px;border:1px solid #ffffff80;border-radius:50%}
+.beschreibung{border-top:2px solid #59626a;min-height:88px;padding:10px 2px;margin-top:8px}
+.beschreibung.warnt::before{content:"!";display:inline-grid;place-items:center;width:20px;height:20px;background:var(--krit);color:#16130c;font-weight:700;margin-right:9px}
+.unten{display:flex;align-items:center;gap:11px;margin-top:6px}
+.unten kbd{background:var(--orange)}
+.unten button{background:none;border:0;padding:4px 2px;cursor:pointer}
+.unten button:disabled{opacity:.35;cursor:default}
+@media (max-width:620px){.leib{grid-template-columns:1fr}.feld,.feld.unter{grid-template-columns:1fr;padding:6px;gap:4px;margin-left:0}.szene{padding:10px}.fenster{padding:16px 12px}.leiste kbd{display:none}.leiste button[aria-selected=true]{min-width:0}}
+.punkte{display:inline-flex;gap:2px;flex:none}.punkte i{width:9px;height:9px;border-radius:50%;border:1px solid #ffffff80}
+.regler{display:flex;gap:10px;align-items:center;color:var(--leise)} .regler input{width:170px;accent-color:var(--orange)} .regler output{color:var(--text);min-width:3ch;font-variant-numeric:tabular-nums}
+.felder{height:446px}
+.feld.aus input,.feld.aus button{pointer-events:none}
+.wb{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:14px;align-items:start}
+.karte{background:#4d5a3c;border:1px solid #20272a;position:relative} .karte svg{display:block;width:100%}
+.karte .knopf{position:absolute;left:10px;bottom:10px}
+.knopf{background:var(--kopf);border:1px solid var(--linie);padding:6px 12px;cursor:pointer}
+.eig{background:#2b2b2b;border:1px solid #171717;font:13px/1.3 "Segoe UI",Arial,sans-serif;font-stretch:100%}
+.eig h3{font-size:13px;margin:0;padding:7px 10px;background:#3a3a3a;font-weight:600}
+.eig h4{font-size:12px;margin:0;padding:5px 10px;background:#333;color:#c5c5c5;font-weight:600}
+.eig label,.eig div.z{display:grid;grid-template-columns:142px minmax(0,1fr);gap:8px;padding:3px 10px;align-items:center;min-height:27px;border-top:1px solid #252525}
+.eig input,.eig select{width:100%;background:#1c1c1c;border:1px solid #444;color:#eee;font:inherit;padding:2px 6px;height:22px}
+.eig input[type=checkbox]{width:15px;height:15px;accent-color:#5b9bd5} .eig .leer{color:#8d8d8d} .eig .in{padding-left:26px}
+.summe{display:flex;flex-wrap:wrap;gap:4px 16px;margin:10px 0 0} .summe span{display:inline-flex;gap:6px;align-items:center;font-variant-numeric:tabular-nums}
+@media (max-width:860px){.wb{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<h1>Entwurf: Gemischte Lage und Marker</h1>
+<p>Schritt 4. Oben der eine neue Eintrag für den Game Master, darunter die zwei Marker für Missionsbauer in der Workbench. Anzahl und Verteilung sind echt gerechnet, Aussehen und Schrift nur nachempfunden.</p>
+
+<h2>1. Game Master: "Gemischt" im Feld Vorlage</h2>
+<p>Mehrere NPC auswählen, Eigenschaften bearbeiten, Vorlage "Gemischt". Darunter steht, wer wie viele bekommt. Welcher NPC welchen Fall bekommt, wird gewürfelt. Felder, die dann für jeden anders wären, sind grau. Pause, Abstand und Verlangsamung gelten für alle. Bei einem einzelnen NPC fehlt der Eintrag, ausgewählte Spieler bleiben unverändert.</p>
+<div class="wahl"><label class="regler">Ausgewählte NPC <input type="range" id="npc" min="1" max="40" value="12"><output id="npcZahl">12</output></label></div>
+<div class="szene">
+  <div class="fenster">
+    <h3>Bearbeitung: Charakter</h3>
+    <div class="leiste" role="tablist" id="reiter"></div>
+    <div class="felder" id="felder"></div>
+    <div class="beschreibung" id="beschreibung" aria-live="polite"></div>
+    <div class="unten"><kbd>ESC</kbd><span>Schließen und übernehmen</span><kbd>R</kbd><button id="zurueck">Änderungen zurücksetzen</button></div>
+  </div>
+</div>
+
+<h2>2. Workbench: Marker "Massenlage"</h2>
+<p>In die Welt ziehen, fertig. Beim Missionsstart legt er die Figuren nacheinander in den Kreis. Der Kreis ist nur in der Workbench zu sehen. Die Punkte zeigen hier, was im Spiel entsteht.</p>
+<div class="wb">
+  <div class="karte"><svg viewBox="0 0 640 520" id="lage" role="img" aria-label="Fläche von oben mit den Verletzten"></svg><button class="knopf" id="wuerfeln" type="button">Neu würfeln</button></div>
+  <div class="eig" id="massen"></div>
+</div>
+<div class="summe" id="summe"></div>
+
+<h2>3. Workbench: Marker "Verwundeter"</h2>
+<p>Ein einzelner Verletzter an einer festen Stelle. Er erzeugt eine neue Figur oder nimmt eine, die schon in der Welt steht. Wer einen eigenen Fall anlegt, bekommt dieselben Felder wie in der Vorlagendatei. Ob die Workbench das rote Symbol zeigt, muss sich beim Bauen zeigen. Sonst sind es Kugel, Pfeil und Text wie bei den Spawnpunkten des Spiels.</p>
+<div class="wb">
+  <div class="karte"><svg viewBox="0 0 640 300" role="img" aria-label="Marker in der Workbench"><g transform="translate(320 165)"><path d="M0 0V-62" stroke="#fff" stroke-width="2"/><circle cy="-84" r="24" fill="#c8362c" stroke="#fff" stroke-width="2"/><path d="M-4-98h8v10h10v8H4v10h-8v-10h-10v-8h10z" fill="#fff"/><path d="M-12 0H12M0-12V12" stroke="#fff" stroke-width="1.500"/><text y="30" text-anchor="middle" fill="#fff" font-size="17" id="einerText"></text></g></svg></div>
+  <div class="eig" id="einer"></div>
+</div>
+</main>
+
+<script>
+const ZONEN={Head:'Kopf',Neck:'Hals',Chest:'Brust',Abdomen:'Bauch',Hips:'Hüfte',LArm:'Oberarm links',LForearm:'Unterarm links',LHand:'Hand links',RArm:'Oberarm rechts',RForearm:'Unterarm rechts',RHand:'Hand rechts',LThigh:'Oberschenkel links',LCalf:'Unterschenkel links',LFoot:'Fuß links',RThigh:'Oberschenkel rechts',RCalf:'Unterschenkel rechts',RFoot:'Fuß rechts'};
+let npc=12;
+const KL=['SK I','SK II','SK III','SK IV','Tote'],KF=['#e0352b','#ffdf3a','#3fb04b','#3d86f5','#15181a'],STANDARD=[4,6,10,2,3];
+// Ganze Zahlen: erst abrunden, den Rest bekommen die mit dem größten Bruchteil
+function verteile(n,anteile){const s=anteile.reduce((a,b)=>a+b,0);if(!s)return anteile.map(()=>0);
+  const z=anteile.map(a=>Math.floor(a*n/s)),r=anteile.map((a,i)=>[a*n%s,i]).sort((a,b)=>b[0]-a[0]||a[1]-b[1]);
+  let rest=n-z.reduce((a,b)=>a+b,0);for(let i=0;rest>0;i++,rest--)z[r[i][1]]++;return z}
+const satz=()=>'Auf '+npc+' NPC: '+verteile(npc,STANDARD).map((z,i)=>z?(i===4?z+(z===1?' Toter':' Tote'):z+'× '+KL[i]):'').filter(Boolean).join(', ')+'.';
+const PUNKTE={Head:9.75,Neck:125,Chest:32.5,Abdomen:32.5,Hips:32.5,Arm:22.75,Forearm:16.25,Hand:9.75,Thigh:22.75,Calf:16.25,Foot:9.75}, WUNDE=['keine','leicht','mittel','schwer'], REST=[1,.8,.6,.3], NEIN_JA=['Nein','Ja'];
+const VORLAGEN=[['keine',null],
+ ['SK I: Oberschenkel, starke Blutung',{LThigh:3,blut:69}],['SK I: Bauch stark, Oberarm leicht blutend',{Abdomen:3,LArm:1,blut:75}],['SK I: Bauch, mittlere Blutung',{Abdomen:2,blut:69}],['SK I: Hüfte, starke Blutung',{Hips:3,blut:69}],
+ ['SK I: Spannungspneumothorax, Brust blutet',{Chest:2,blut:81,ptx:22,spannung:1}],['SK I: Bewusstlos, Atemweg verlegt, Kopf blutet',{Head:2,blut:81,zunge:1,bewusstlos:1}],
+ ['SK II: Pneumothorax, Brust blutet leicht',{Chest:1,blut:88,ptx:22}],['SK II: Unterschenkel und Unterarm, mittlere Blutung',{LCalf:2,LForearm:2,blut:81}],
+ ['SK III: Unterarm, leichte Blutung',{LForearm:1}],['SK III: Hand, leichte Blutung',{LHand:1}],
+ ['SK IV: Mehrfach verletzt, bewusstlos',{Chest:1,Abdomen:1,LThigh:1,LArm:1,Head:1,blut:81,ptx:44,spannung:1,bewusstlos:1}],['Tot: Kopf und Brust',{Head:3,Chest:3,tot:1}],['Gemischt',{gemischt:1}]];
+const GEMISCHT=VORLAGEN.length-1;
+const ANFANG={vorlage:0,tot:0,pause:0,radius:5,langsam:0,faktor:10,blut:100,ptx:0,spannung:0,zunge:0,erbrochen:0,bewusstlos:0,schmerz:0,...Object.fromEntries(Object.keys(ZONEN).map(z=>[z,0]))};
+const KLASSEN={'SK I':['#e0352b','SK I, rot: sofort behandeln. Stirbt bald, ist mit schneller Hilfe aber zu retten.'],'SK II':['#ffdf3a','SK II, gelb: schwer verletzt, kann etwas warten.'],'SK III':['#3fb04b','SK III, grün: leicht verletzt, kann lange warten.'],
+ 'SK IV':['#3d86f5','SK IV, blau: kaum zu retten. Überlebt nur, wenn sich sofort jemand allein um ihn kümmert.'],Tot:['#0a0c0d','Schwarz: schon tot.']};
+const PUNKTE5='<i class="punkte">'+['#e0352b','#ffdf3a','#3fb04b','#3d86f5','#484c50'].map(f=>`<i style="background:${f}"></i>`).join('')+'</i>';
+const klasse=i=>KLASSEN[VORLAGEN[i][0].split(':')[0]], eintrag=i=>{if(i===GEMISCHT)return PUNKTE5+'<span>Gemischt auf die Auswahl verteilen</span>';const k=klasse(i);return `<i class="farbe" style="${k?'background:'+k[0]:'visibility:hidden'}"></i><span>${VORLAGEN[i][0]}</span>`};
+const TEXT={vorlage:'Ein fertiger Fall. SK ist die Sichtungskategorie, die Farbe gehört dazu.',
+ tot:'Die Figur ist sofort tot und bleibt liegen.',pause:'Hält den Zustand an. "Nein" weckt einen Pausierten.',radius:'So nah muss ein Spieler kommen, in alle Richtungen gemessen.',
+ langsam:'Der Zustand verschlechtert sich langsamer, bis der erste Verband oder das erste Tourniquet angelegt ist.',faktor:'10 heißt: zehnmal langsamer.',blut:'Ermöglicht Änderungen an der Schwere des Blutverlustes einer Entität. Der Wert 0 tötet die Entität in jedem Fall.',
+ ptx:'Anteil der zusammengefallenen Lunge.',spannung:'Der Pneumothorax drückt auf das Herz und wird jede Minute schlimmer.',zunge:'Nur bei Bewusstlosen. Kopf überstrecken hilft.',erbrochen:'Der Atemweg muss freigemacht werden.',bewusstlos:'Nur einschalten. Aufwachen lässt ihn ACE.',schmerz:'Erhöht den Puls.'};
+let F={...ANFANG},R=1,Z='vorlage',offen=false;
+const IMMER=['vorlage','pause','radius','langsam','faktor'];
+const feld=(k,n,i,o={})=>`<div class="feld ${o.unter?'unter':''} ${o.aus||F.vorlage===GEMISCHT&&!IMMER.includes(k)?'aus':''} ${F[k]!==ANFANG[k]?'gesetzt':''}" data-f="${k}"><span>${o.unter?'▶ &nbsp; ':''}${n}</span>${i}</div>`;
+const dreh=(k,n,L,o)=>feld(k,n,`<span class="dreh"><button type="button" data-d="${k}" data-s="-1" data-n="${L.length}" aria-label="${n}: zurück">◀</button><span>${L[F[k]]}<i>${L.map((_,i)=>`<b class="${i===F[k]?'an':''}"></b>`).join('')}</i></span><button type="button" data-d="${k}" data-s="1" data-n="${L.length}" aria-label="${n}: weiter">▶</button></span>`,o);
+const balken_=(k,n,a,b,s,e,o)=>feld(k,n,`<span class="balken ${k==='blut'?'blut':''}" style="--w:${(F[k]-a)/(b-a)*100}%"><output>${F[k]}${e}</output><input type="range" aria-label="${n}" data-k="${k}" data-a="${a}" data-b="${b}" data-e="${e}" min="${a}" max="${b}" step="${s}" value="${F[k]}"></span>`,o);
+const starr=(n,w,o)=>`<div class="feld ${o?'unter aus':''}"><span>${o?'▶ &nbsp; ':''}${n}</span>${w}</div>`, starrD=(t,i)=>`<span class="dreh"><span>◀</span><span>${t}<i><b class="${i?'':'an'}"></b><b class="${i?'an':''}"></b></i></span><span>▶</span></span>`, starrB='<span class="balken" style="--w:20%"><output>1.00×</output></span>';
+const REITER=[
+ ['Charakter','M8 1a3 3 0 1 1 4 4v1h3v7h-2v7H7v-7H5V6h3z',()=>[balken_('blut','Blut',0,100,1,'%'),starr('Gesundheitseinstellungen überschreiben',starrD('Nein',0)),starr('Bewusstlosigkeit aktivieren',starrD('Ja',1),1),starr('Blutungsrate',starrB,1),starr('Regenerationsgeschwindigkeit',starrB,1)]],
+ ['Verwundung','M7 1h6v6h6v6h-6v6H7v-6H1V7h6z',()=>[feld('vorlage','Vorlage',`<span class="liste"><button type="button" id="auf" aria-haspopup="listbox" aria-expanded="${offen}" aria-label="Vorlage: ${VORLAGEN[F.vorlage][0]}">${eintrag(F.vorlage)}</button>${offen?`<span class="auswahl" role="listbox" aria-label="Vorlage">${VORLAGEN.map((v,i)=>i===GEMISCHT&&npc<2?'':`<button type="button" role="option" data-v="${i}" aria-selected="${i===F.vorlage}">${eintrag(i)}</button>`).join('')}</span>`:''}</span>`),dreh('tot','Tot',NEIN_JA),
+   dreh('pause','Pause',['Nein','Bis ein Spieler näher kommt','Bis von Hand geweckt']),balken_('radius','Abstand',1,50,1,' m',{unter:1,aus:F.pause!==1}),dreh('langsam','Verlangsamung bis zur ersten Blutstillung',NEIN_JA),balken_('faktor','Faktor',2,50,1,'×',{unter:1,aus:!F.langsam})]],
+ ['Wunden','M10 0c4 6 7 9 7 13a7 7 0 0 1-14 0c0-4 3-7 7-13z',()=>Object.keys(ZONEN).map(z=>dreh(z,ZONEN[z],WUNDE))],
+ ['Zustand','M9 1h2v6c3 0 3-3 5-3s3 5 3 9-1 6-3 6-5-2-5-5v-4H9v4c0 3-3 5-5 5s-3-2-3-6 1-9 3-9 2 3 5 3z',()=>[balken_('ptx','Pneumothorax',0,85,1,'%'),dreh('spannung','Spannungspneumothorax',NEIN_JA,{unter:1}),dreh('zunge','Zunge verlegt den Atemweg',NEIN_JA),dreh('erbrochen','Erbrochenes im Atemweg',NEIN_JA),dreh('bewusstlos','Bewusstlos',NEIN_JA),balken_('schmerz','Schmerz',0,100,5,'%')]]];
+function sekunden(){ const rate=Object.keys(ZONEN).reduce((s,z)=>s+(PUNKTE[z]??PUNKTE[z.slice(1)])*(1-REST[F[z]]),0)*1.15; return rate?(.2+.8*F.blut/100-(F.spannung?.4:.27))*3000/rate*(F.langsam?F.faktor:1):Infinity }
+function beschreibe(){
+  const el=document.getElementById('beschreibung'), s=sekunden(), warnt=!F.tot&&s<45; el.classList.toggle('warnt',warnt);
+  el.textContent=warnt?`Stirbt ohne Hilfe voraussichtlich nach rund ${Math.max(0,Math.round(s))} s.`:Z==='vorlage'&&F.vorlage===GEMISCHT?satz():Z==='vorlage'&&klasse(F.vorlage)?klasse(F.vorlage)[1]:TEXT[Z]??'Leicht, mittel und schwer bestimmen, wie stark dieser Körperteil blutet.';
+  document.getElementById('zurueck').disabled=Object.keys(F).every(k=>F[k]===ANFANG[k]);
+}
+function zeigeFenster(){
+  document.getElementById('reiter').innerHTML='<kbd>Q</kbd>'+REITER.map(([n,p],i)=>`<button role="tab" data-r="${i}" aria-selected="${i===R}" aria-label="${n}" title="${n}"><svg viewBox="0 0 20 20"><path d="${p}"/></svg><span>${n}</span></button>`).join('')+'<kbd>E</kbd>';
+  const el=document.getElementById('felder'),oben=el.scrollTop; el.innerHTML=REITER[R][2]().join(''); el.scrollTop=oben; beschreibe();
+}
+const fenster=document.querySelector('.fenster'), felder=document.getElementById('felder');
+document.addEventListener('click',e=>{if(offen&&!e.target.closest('.liste')){offen=false;zeigeFenster()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&offen){offen=false;zeigeFenster();document.getElementById('auf').focus()}});
+fenster.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='auf'){e.stopPropagation();offen=!offen;Z='vorlage';zeigeFenster();document.getElementById('auf').focus();return}
+  if(b.dataset.v){e.stopPropagation();const i=+b.dataset.v,v=VORLAGEN[i][1];const gem=i===GEMISCHT;F={...ANFANG,...(gem?{}:v||{}),vorlage:i};if(v&&!v.tot)F.pause=1;offen=false;Z='vorlage';zeigeFenster();document.getElementById('auf').focus();return}
+  offen=false;
+  if(b.dataset.r){R=+b.dataset.r;Z=['blut','vorlage','Head','ptx'][R];felder.scrollTop=0}
+  else if(b.dataset.d&&!b.closest('.aus')){const k=b.dataset.d,n=+b.dataset.n;Z=k;F[k]=(F[k]+ +b.dataset.s+n)%n;if(k==='spannung'&&F.spannung&&!F.ptx)F.ptx=22}
+  else if(b.id==='zurueck')F={...ANFANG};else return;zeigeFenster()});
+felder.addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(!k)return;Z=k;
+  if(t.type==='range'){F[k]=+t.value;t.parentNode.style.setProperty('--w',(F[k]-t.dataset.a)/(t.dataset.b-t.dataset.a)*100+'%');t.previousElementSibling.textContent=F[k]+t.dataset.e;beschreibe()}});
+felder.addEventListener('change',e=>{if(e.target.type==='range')zeigeFenster()});
+felder.addEventListener('mouseover',e=>{const f=e.target.closest('[data-f]');if(f&&f.dataset.f!==Z){Z=f.dataset.f;beschreibe()}});
+zeigeFenster();
+document.getElementById('npc').addEventListener('input',e=>{npc=+e.target.value;document.getElementById('npcZahl').value=npc;if(npc<2&&F.vorlage===GEMISCHT)F={...ANFANG};zeigeFenster()});
+
+// ---------- Marker ----------
+const M={radius:20,anzahl:25,eigen:false,anteile:[...STANDARD],pause:1,abstand:5,langsam:0,faktor:10,wurf:1}, E={vorlage:1,pause:1,abstand:5,langsam:0,faktor:10};
+const zahl=(k,n,v,c='')=>'<label class="'+c+'"><span>'+n+'</span><input type="number" min="0" data-k="'+k+'" value="'+v+'"></label>';
+const ablauf=o=>'<h4>Ablauf</h4><label><span>Pause</span><select data-k="pause">'+['Nein','Bis ein Spieler näher kommt','Bis von Hand geweckt'].map((t,i)=>'<option value="'+i+'"'+(i===o.pause?' selected':'')+'>'+t+'</option>').join('')+'</select></label>'+zahl('abstand','Abstand in m',o.abstand)+'<label><span>Verlangsamung</span><input type="checkbox" data-k="langsam"'+(o.langsam?' checked':'')+'></label>'+zahl('faktor','Faktor',o.faktor);
+function zeigeMassen(){
+  const a=M.eigen?M.anteile:STANDARD;
+  document.getElementById('massen').innerHTML='<h3>EV_Massenlage</h3><h4>Fläche</h4>'+zahl('radius','Radius in m',M.radius)+zahl('anzahl','Anzahl',M.anzahl)
+   +'<h4>Figuren</h4><div class="z"><span>Figuren</span><span class="leer">leer: Zivilisten</span></div>'
+   +'<h4>Verteilung</h4><label><span>Eigene Verteilung</span><input type="checkbox" data-k="eigen"'+(M.eigen?' checked':'')+'></label>'
+   +(M.eigen?KL.map((n,i)=>zahl('a'+i,'Anteil '+n,a[i],'in')).join('')+'<div class="z in"><span>Einzelne Fälle</span><span class="leer">leer, sonst Vorlage und Anteil</span></div>':'<div class="z"><span></span><span class="leer">leer: 4 / 6 / 10 / 2 / 3 aus der Vorlagendatei</span></div>')+ablauf(M);
+  zeigeLage();
+}
+function zeigeLage(){
+  let s=M.wurf*7919;const w=()=>{s=(s*16807)%2147483647;return s/2147483647};
+  const k=11,R=M.radius*k*.95>235?235:M.radius*k*.95,mass=R/Math.max(M.radius,1),orte=[];
+  for(let v=0;orte.length<M.anzahl&&v<4000;v++){const r=R*Math.sqrt(w()),p=w()*6.283,x=320+r*Math.cos(p),y=255+r*Math.sin(p);if(orte.every(o=>(o[0]-x)**2+(o[1]-y)**2>(2*mass)**2))orte.push([x,y,w()*360])}
+  const z=verteile(orte.length,M.eigen?M.anteile:STANDARD),art=z.flatMap((n,i)=>Array(n).fill(i));for(let i=art.length-1;i>0;i--){const j=Math.floor(w()*(i+1));[art[i],art[j]]=[art[j],art[i]]}
+  document.getElementById('lage').innerHTML='<circle cx="320" cy="255" r="'+R+'" fill="#ffffff14" stroke="#fff" stroke-width="2"/>'+orte.map((o,i)=>'<g transform="translate('+o[0].toFixed(1)+' '+o[1].toFixed(1)+') rotate('+o[2].toFixed(0)+') scale('+Math.min(1.3,Math.max(.55,mass/11)).toFixed(2)+')"><path d="M-9-3h12v6h-12zM-9-3-20-5M-9 3-20 5M1-3 6-10M1 3 6 10" fill="'+(KF[art[i]]??'#888')+'" stroke="'+(KF[art[i]]??'#888')+'" stroke-width="3.500" stroke-linecap="round"/><circle cx="8" r="4" fill="'+(KF[art[i]]??'#888')+'"/></g>').join('')
+   +'<text x="320" y="510" text-anchor="middle" fill="#fff" font-size="16">Radius '+M.radius+' m</text>';
+  document.getElementById('summe').innerHTML=z.map((n,i)=>'<span><i class="farbe" style="background:'+KF[i]+'"></i>'+n+'× '+KL[i]+'</span>').join('')+(orte.length<M.anzahl?'<span class="hinweis">Nur '+orte.length+' von '+M.anzahl+' haben Platz. Das steht auch im Log.</span>':'');
+}
+function zeigeEinen(){
+  document.getElementById('einer').innerHTML='<h3>EV_Verwundeter</h3><h4>Figur</h4><div class="z"><span>Figur</span><span class="leer">leer: Zivilist</span></div><div class="z"><span>Vorhandene Figur</span><span class="leer">leer, sonst ihr Name in der Welt</span></div>'
+   +'<h4>Fall</h4><label><span>Vorlage</span><select data-k="vorlage">'+VORLAGEN.slice(1,-1).map((v,i)=>'<option value="'+(i+1)+'"'+(i+1===E.vorlage?' selected':'')+'>'+v[0]+'</option>').join('')+'</select></label><div class="z"><span>Eigener Fall</span><span class="leer">leer, sonst gilt er statt der Vorlage</span></div>'+ablauf(E);
+  document.getElementById('einerText').textContent=VORLAGEN[E.vorlage][0];
+}
+const lies=e=>e.target.type==='checkbox'?e.target.checked:Math.max(0,+e.target.value||0);
+document.getElementById('massen').addEventListener('change',e=>{const k=e.target.dataset.k,v=lies(e);if(/^a\d$/.test(k))M.anteile[k[1]]=Math.round(v);else M[k]=k==='anzahl'?Math.min(60,Math.round(v)):k==='radius'?Math.max(1,v):v;zeigeMassen()});
+document.getElementById('einer').addEventListener('change',e=>{E[e.target.dataset.k]=lies(e);zeigeEinen()});
+document.getElementById('wuerfeln').addEventListener('click',()=>{M.wurf++;zeigeLage()});
+zeigeMassen();zeigeEinen();
+</script>
+</body>
+</html>

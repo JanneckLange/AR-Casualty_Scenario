@@ -56,6 +56,7 @@ Drei Reiter neben "Charakter": Verwundung (Vorlage, tot, Pause, Verlangsamung), 
 - Nach der Wahl einer Vorlage gilt genau das, was im Fenster steht, auch wenn danach noch Felder geändert werden.
 - Eine Vorlage heilt zuerst alles und setzt dann ihren Fall. Sie schaltet die Pause auf 5 m ein, die Verlangsamung bleibt aus.
 - Bei Spielerfiguren schaltet eine Vorlage keine Pause ein.
+- **"Gemischt"** im Feld Vorlage verteilt die Fälle und Toten nach der Voreinstellung (Abschnitt 8) auf die ausgewählten NPC. Neue Figuren entstehen dabei nicht. Entscheidung des Nutzers vom 01.01.2027 auf die Frage, ob auch der Game Master in der laufenden Mission eine Massenlage setzen kann: "Auf Auswahl verteilen". Ein eigenes Objekt zum Platzieren gibt es nicht. Kommt mit Schritt 4.
 - Heilen bleibt der Eintrag im Rechtsklick. Geweckt wird mit Pause "nein".
 
 ### 3.2 Was sich an den vorhandenen Anzeigen ändert
@@ -102,7 +103,7 @@ nach 13:19 min.
 
 - Sie wirkt auf alle Ursachen der Verschlechterung: Blutverlust, Pneumothorax, Erbrechen, sinkende Sättigung bei verlegtem Atemweg, Gehirnschaden.
 - Sie wirkt nie auf die Behandlung: Verbände, Infusion, Medikamente, Wiederbelebung und Erholung laufen normal schnell. Ist der Atemweg frei, steigt die Sättigung normal.
-- **Sie endet mit der ersten Blutstillung** und kommt von selbst nicht wieder. Nutzer, 01.01.2027: "verlangsamung wird deaktiviert, wenn erster verband oder TQ angelegt wird. also erste blutungsstillende maßnahmen eingeleitet werden". Gebaut in Schritt 3, nicht geprüft.
+- **Sie endet mit der ersten Blutstillung** und kommt von selbst nicht wieder. Nutzer, 01.01.2027: "verlangsamung wird deaktiviert, wenn erster verband oder TQ angelegt wird. also erste blutungsstillende maßnahmen eingeleitet werden". Gebaut und gemessen in Schritt 3.
   Es zählen Verband und Tourniquet, gleich ob Spieler oder NPC ihn anlegt. Danach läuft alles an dieser Figur normal, auch eine zweite Wunde oder ein Pneumothorax. Andere Handgriffe beenden sie nicht, auch nicht "Blutung stoppen" des Game Masters.
 - Die Anzeige für Sanitäter bleibt richtig: Eine schwere Blutung heißt weiter "schwer", das Blut sinkt nur langsamer.
 
@@ -164,8 +165,8 @@ Alles läuft auf dem Server und mit denselben Einstellungen wie im Menü.
 1. **Marker in der Workbench, ohne Skript.**
    - "Verwundeter": Figur, Vorlage oder eigene Werte, Pause, Verlangsamung. Er kann auch eine schon platzierte Figur nehmen.
    - "Massenlage": Fläche, Gesamtzahl und **Verteilung**. Einstellbar ist je Eintrag ein Anteil: für jeden einzelnen Fall der Vorlagendatei, für eine ganze Klasse oder für Tote.
-     Voreinstellung bei 25 Figuren: 4x T1, 6x T2, 10x T3, 2x T4, 3 Tote. Die Anteile werden genau eingehalten, gewürfelt wird nur, wer wo liegt. Per Skript geht dasselbe. Die Figuren erscheinen nacheinander, nicht alle auf einmal.
-2. **Scenario Framework:** Aktionen "Verwundung setzen" und "Wecken" in der vorhandenen Sanitätsaktion des Spiels, etwa nach einem Auslöser.
+     Voreinstellung bei 25 Figuren: 4x T1, 6x T2, 10x T3, 2x T4, 3 Tote. Sie steht in `Vorlagen.conf` und gilt auch für "Gemischt" beim Game Master (Abschnitt 3.1). Die Anteile werden genau eingehalten, gewürfelt wird nur, wer wo liegt. Per Skript geht dasselbe. Die Figuren erscheinen nacheinander, nicht alle auf einmal.
+2. **Scenario Framework:** zwei eigene Aktionen "Verwundung setzen" und "Wecken", etwa nach einem Auslöser. Ziel ist eine Figur, eine Gruppe oder ein Marker.
 3. **Skript**, beschrieben in `docs/skript.md`. `Spawne` kommt mit Schritt 4, alles andere spätestens mit Schritt 2:
 
 ```
@@ -177,6 +178,7 @@ v.m_fZeitfaktor = 0.1;                         // zehnmal langsamer, bis zum ers
 
 EV_Verwundete.Setze(figur, v);                 // NPC oder Spieler
 EV_Verwundete.Spawne(prefab, position, v);
+EV_Verwundete.SpawneMassenlage(mitte, radius, anzahl);   // Verteilung, Ablauf und Figuren nach Wunsch dazu
 EV_Verwundete.Pausiere(figur, 0);
 EV_Verwundete.Wecke(figur);
 EV_Verwundete.GetOnGeweckt().Insert(...);      // Figur und auslösender Spieler
@@ -296,8 +298,9 @@ Damit sind Mehrfachauswahl, Gamepad und Netzwerk des Fensters schon vorhanden. `
 ## 13. Marker und Szenario-Aktionen
 
 - Marker: unsichtbare Entity mit den Feldern aus 3.1, arbeitet beim Missionsstart auf dem Server. Symbol nur in der Workbench.
-- Spawnen: Figur stehend setzen, umfallen lassen, Wunden etwa 1 s nach dem Liegen, nächste Figur nach 1 bis 3 s. Liegend gespawnte Figuren hängen lange (Erfahrung aus MASCAS Trainer Plus).
-- Szenario-Aktionen: abgeleitet von `SCR_ScenarioFrameworkMedicalAction`, eingesetzt in `SCR_ScenarioFrameworkActionMedical`.
+- Spawnen: Figur stehend setzen, in eine eigene Gruppe aufnehmen, nach 1 s den Fall setzen. Hingelegt wird sie vom Fall selbst, ein Umwerfen vorher gibt es nicht (berichtigt 01.01.2027: `EV_Setze` setzt Wunden und legt hin in einem Aufruf). Nächste Figur nach 1 s. Liegend gespawnte Figuren hängen lange (Erfahrung aus MASCAS Trainer Plus).
+- In einem geladenen Spielstand legen die Marker nichts nach: Das Spiel speichert erzeugte Figuren selbst.
+- Szenario-Aktionen: abgeleitet von `SCR_ScenarioFrameworkActionBase` (berichtigt 01.01.2027: Die Sanitätsaktion des Spiels nimmt nur genau eine Figur und meldet bei Gruppen einen Fehler). Einzelheiten: `schritte/4_mission/plan.md`.
 - KI: Bei Bewusstlosen schaltet das Spiel die KI selbst ab. Bei wachen Verwundeten `DeactivateAI()` und liegen lassen. Wacht jemand auf, schaltet das Spiel sie wieder ein (`SCR_ChimeraAIAgent.OnLifeStateChanged`): danach erneut abschalten.
 - Kameraden: Eine neue Blutung ruft in der Gruppe von selbst einen Sanitäter (`SCR_AIInfoReaction_Wounded`). Für unsere Verwundeten wird das unterbunden, sonst weckt ein NPC sie.
 - Feinde: Bewusstlose gelten dem Spiel als entwaffnet, wache Verwundete nicht. Feindliche NPC schießen also auf sie, wie auf jeden Verwundeten im Spiel.

@@ -1,7 +1,7 @@
 # Schritt 4: Mission
 
 Phase: 1 Planen
-Nächster Schritt: Skill `planen`
+Nächster Schritt: Freigabe Stopp 1
 
 - Stopp 1 Plan des Schritts: offen
 - Stopp 2 Test: offen
@@ -12,10 +12,12 @@ Nächster Schritt: Skill `planen`
 ## Hinweise
 
 - **Verteilung einstellbar** (Nutzer 31.12.2026: "Es soll einstellbar sein wie die verteilung der unterschiedlichen verwundungen und tot ist"): Anteil je Fall, je Klasse und für Tote, am Marker "Massenlage" und per Skript (Mod-Plan, Abschnitt 8).
-- Den Nutzer beim Planen fragen: Soll auch der Game Master während der laufenden Mission eine Massenlage mit Verteilung setzen können? Bisher gibt es sie nur als Marker und per Skript.
+- **Game Master:** Im Feld "Vorlage" kommt "Gemischt" dazu und verteilt Fälle und Tote auf die ausgewählten NPC, ohne neue Figuren (Nutzer 01.01.2027, Auswahl "Auf Auswahl verteilen").
 - Erst die Figur in die Gruppe, dann `Setze`: Andersherum schaltet das Spiel ihre KI wieder ein (`SCR_AIGroup.c`:1941, nur gelesen).
-- Klären, ob die Beispielwelt mit in die Mod gehört oder in `mod-test/` bleibt.
+- **Die Beispielwelt bleibt in `mod-test/`** (Nutzer 01.01.2027, Auswahl "Nur in die Testwelt"). Die Mod bringt kein eigenes Szenario mit.
 
 ## Verlauf
 
 - 31.12.2026: angelegt, nichts gebaut.
+- 01.01.2027: Planen begonnen, zwei Fragen vom Nutzer entschieden (siehe Hinweise).
+- 01.01.2027: `plan.md` und `entwurf.html` liegen zu Stopp 1 vor. Mod-Plan berichtigt: Ablauf beim Spawnen und Basis der Szenario-Aktionen stimmten nicht.
