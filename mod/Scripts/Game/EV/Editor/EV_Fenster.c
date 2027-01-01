@@ -35,7 +35,7 @@ modded class SCR_AttributesManagerEditorComponent
 	}
 	
 	//------------------------------------------------------------------------------------------------
-	//! Ohne Server meldet das Spiel dasselbe Bestätigen zweimal. Beim zweiten Mal ist die Liste schon leer
+	//! Ohne Server und beim Gastgeber meldet das Spiel dasselbe Bestätigen zweimal. Beim zweiten Mal ist die Liste schon leer
 	protected void EV_WendeAuftraegeAn(array<SCR_BaseEditorAttribute> felder)
 	{
 		array<ref EV_Fensterauftrag> auftraege = m_EV_aAuftraege;

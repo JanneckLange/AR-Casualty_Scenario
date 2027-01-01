@@ -1,0 +1,33 @@
+SCR_MapEntity Karte : "{731564B66F91B107}Prefabs/World/Game/MapEntity.et" {
+ coords 90 1 116
+}
+PerceptionManager PerceptionManager : "{028DAEAD63E056BE}Prefabs/World/Game/PerceptionManager.et" {
+ coords 90 1 112
+}
+SCR_AIWorld AIWorld : "{E0A05C76552E7F58}Prefabs/AI/SCR_AIWorld.et" {
+ coords 90 1 114
+}
+SCR_GameModeEditor GameMode_GameMaster : "{DA3986AF1B5032B7}Prefabs/MP/Modes/Editor/GameMode_Editor_Full.et" {
+ components {
+  SCR_EditorCameraDefaultsComponent "{DE270AE9038E9F9C}" {
+   m_aPositions {
+    SCR_CameraCoordinates "{F3C3EB78A4EC6D9A}" {
+     m_vCameraPosition 105 14 84
+     m_vCameraAngles -35 0 0
+    }
+   }
+  }
+  SCR_RespawnSystemComponent "{56B2B4793051E7C9}" {
+   m_SpawnLogic SCR_AutoSpawnLogic "{71B1CE78AB1B7EEB}" {
+    m_sForcedFaction "US"
+   }
+  }
+ }
+ coords 90 1 110
+}
+SCR_SpawnPoint Start : "{5A2220DD0C16958B}Prefabs/MP/Spawning/SpawnPoint_US.et" {
+ coords 105 1 75
+}
+EV_Netzlauf Netzlauf {
+ coords 105 1 100
+}

@@ -1,5 +1,7 @@
 //------------------------------------------------------------------------------------------------
 //! Die Welt startet in der Workbench ohne Mission. Hier bekommt ACE den Missionskopf auf demselben Weg wie in einer echten Mission.
+//! Auf einem eigenen Server nicht: Dort gilt der Kopf aus -MissionHeader, und ACE nimmt nur den ersten
+#ifdef WORKBENCH
 modded class ArmaReforgerScripted
 {
 	//------------------------------------------------------------------------------------------------
@@ -21,6 +23,7 @@ modded class ArmaReforgerScripted
 		s_bACE_WasMissionHeaderApplied = true;
 	}
 }
+#endif
 
 //------------------------------------------------------------------------------------------------
 //! Beide Werte sind in ACE geschützt, hier nur lesbar gemacht
@@ -109,7 +112,7 @@ class EV_TestEinstellungen
 		Vergleiche("kreislauf.m_CardiacArrestThresholds.m_eBloodState", kreislauf.m_CardiacArrestThresholds.m_eBloodState, 5);
 		Vergleiche("kreislauf.m_CardiacArrestDamageEffect.m_fBrainDamageRate", kreislauf.m_CardiacArrestDamageEffect.EV_GetSchadenJeS(), 0.333);
 		Vergleiche("kreislauf.m_CardiacArrestDamageEffect.m_fEffectStartDelayS", kreislauf.m_CardiacArrestDamageEffect.EV_GetVorlaufS(), 10);
-		Vergleiche("kreislauf.m_bCardiacArrestForAIEnabled", kreislauf.m_bCardiacArrestForAIEnabled, 0);
+		Vergleiche("kreislauf.m_bCardiacArrestForAIEnabled", kreislauf.m_bCardiacArrestForAIEnabled, GetHerzstillstandFuerKi());
 		Vergleiche("kreislauf.m_fCPRStrokeVolumeScale", kreislauf.m_fCPRStrokeVolumeScale, 0.23);
 		Vergleiche("kreislauf.m_fCPRSuccessCheckTimeoutS", kreislauf.m_fCPRSuccessCheckTimeoutS, 30);
 		Vergleiche("kreislauf.m_fCPRSuccessChanceMin", kreislauf.m_fCPRSuccessChanceMin, 0);
@@ -136,6 +139,17 @@ class EV_TestEinstellungen
 		
 		EV_Mess.Schreibe(string.Format("EINSTELLUNGEN geprueft=%1 falsch=%2 SpO2_instabil=%3 SpO2_kritisch=%4 SpO2_herzstillstand=%5", s_iGeprueft, s_iFalsch, kreislauf.m_UnstableThresholds.m_fSpO2, kreislauf.m_CriticalThresholds.m_fSpO2, kreislauf.m_CardiacArrestThresholds.m_fSpO2));
 		return s_iFalsch == 0;
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! Nur der Kopf EV_Netzwelt_Herz.conf schaltet ihn ein
+	protected static int GetHerzstillstandFuerKi()
+	{
+		SCR_MissionHeader kopf = SCR_MissionHeader.Cast(GetGame().GetMissionHeader());
+		if (kopf && kopf.m_sName == "EV Netzwelt Herz")
+			return 1;
+		
+		return 0;
 	}
 	
 	//------------------------------------------------------------------------------------------------

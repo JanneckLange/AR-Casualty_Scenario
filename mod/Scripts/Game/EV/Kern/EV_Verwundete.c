@@ -114,7 +114,7 @@ class EV_Verwundete
 	}
 	
 	//------------------------------------------------------------------------------------------------
-	//! Ereignis beim Wecken. Parameter: Verwundeter, wer ihn geweckt hat (Spieler in der Nähe, Helfer oder Verursacher eines Schadens, null bei Skript, Wiederbelebung und Schaden ohne Verursacher).
+	//! Ereignis beim Wecken. Parameter: Verwundeter, wer ihn geweckt hat (Spieler in der Nähe, Helfer oder Verursacher eines Schadens, null bei Skript, Wiederbelebung, abgenommenem Tourniquet und Schaden ohne Verursacher).
 	//! Endet die Pause durch Heilen oder einen neuen Fall ohne Pause, kommt es nicht. Ein tödlicher Treffer kann es noch kurz vor dem Tod auslösen.
 	//! Es kann mitten in der Verarbeitung eines Treffers kommen: die Figur darin nicht löschen oder töten, sondern erst danach (CallLater)
 	//! \return null auf Clients und solange keine Welt läuft

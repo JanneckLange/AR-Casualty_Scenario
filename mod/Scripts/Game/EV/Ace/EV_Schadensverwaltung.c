@@ -312,17 +312,27 @@ modded class SCR_CharacterDamageManagerComponent
 	}
 	
 	//------------------------------------------------------------------------------------------------
-	//! Die erste Blutstillung beendet die Verlangsamung, auch wenn das Tourniquet über das Inventar angelegt wird
+	//! Die erste Blutstillung beendet die Verlangsamung, auch wenn das Tourniquet über das Inventar angelegt wird.
+	//! Das Abnehmen weckt wie jede Behandlung. Wer es abnimmt, meldet das Spiel hier nicht
 	override void SetTourniquettedGroup(ECharacterHitZoneGroup hitZoneGroup, bool setTourniquetted)
 	{
-		bool neu = setTourniquetted && !GetGroupTourniquetted(hitZoneGroup);
+		bool vorher = GetGroupTourniquetted(hitZoneGroup);
 		super.SetTourniquettedGroup(hitZoneGroup, setTourniquetted);
 		
-		if (!setTourniquetted || !Replication.IsServer())
+		if (!Replication.IsServer())
 			return;
 		
+		if (!setTourniquetted)
+		{
+			// Nicht beim Heilen vor einem neuen Fall und nicht, wenn die Figur gerade gelöscht wird
+			if (vorher && !m_EV_bEigenesHeilen && !GetOwner().IsDeleted())
+				EV_Wecke();
+			
+			return;
+		}
+		
 		EV_BeendeVerlangsamung();
-		if (neu)
+		if (!vorher)
 			EV_Merke(EV_EMassnahme.TOURNIQUET, hitZoneGroup);
 	}
 	
