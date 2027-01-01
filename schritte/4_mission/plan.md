@@ -111,7 +111,7 @@ lage.Wecke();
 
 | Marker | Felder |
 |---|---|
-| beide | Ablauf: Pause (nein, bis ein Spieler näher kommt, bis von Hand geweckt), Abstand 1 bis 50 m (5), Verlangsamung (aus), Faktor 2 bis 50 (10) |
+| beide | Ablauf: Pause (`NONE`, `DISTANCE`, `TREATMENT`), Abstand 1 bis 50 m (5), Verlangsamung (aus), Faktor 2 bis 50 (10) |
 | `EV_Verwundeter` | Figur (Prefab, leer = Zivilist), vorhandene Figur (Name in der Welt), Vorlage (Liste), eigener Fall |
 | `EV_Massenlage` | Radius 1 bis 200 m (20), Anzahl 1 bis 100 (25), Figuren (Liste von Prefabs, leer = Zivilisten), eigene Verteilung (leer = Voreinstellung) |
 
@@ -243,6 +243,7 @@ Keine ändert, was freigegeben ist.
 | Massenlagen halten auch Abstand zu Figuren, die erst noch entstehen | sonst lägen ein einzelner Marker und die Lage um ihn herum ineinander |
 | "Gemischt" bleibt in der Liste, solange es gewählt ist, auch wenn inzwischen nur noch ein NPC lebt | sonst wäre es gewählt, aber nicht zu sehen |
 | Aktionen an einem Auslöser stehen in "Trigger Actions", nicht in "Activation Actions" | letztere laufen schon beim Laden (`SCR_ScenarioFrameworkLayerBase.c`:1319-1326), gefunden in Probe 1 |
+| Die Pause wählt man in der Workbench mit `NONE`, `DISTANCE`, `TREATMENT` (Nutzer, 01.01.2027), erklärt in der Feldbeschreibung. Das Fenster des Game Masters bleibt, wie es ist | die Workbench speichert den Text der Auswahl. Umformulierte Sätze schalteten die Pause in gespeicherten Missionen ohne Meldung ab (gefunden im Messlauf, MV4) |
 | MS3 mit 4 statt 5 Mitgliedern | eine Gruppe von 5 hat das Spiel in dieser Fraktion nicht |
 
 Noch offen: Verwundete in Patrouillen des Spiels. Deren Spawner löscht weit entfernte Mitglieder samt Zustand (`SCR_AIGroup.c`, `ProximityDriven`). Das kommt in die Doku, geändert wird daran nichts.

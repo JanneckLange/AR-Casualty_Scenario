@@ -155,7 +155,7 @@ class EV_Fensterauftrag
 		if (!m_mWerte.Contains(EV_EFeld.PAUSE) && !m_mWerte.Contains(EV_EFeld.ABSTAND))
 			return;
 		
-		if (GetWert(EV_EFeld.PAUSE) == EV_EPausenwahl.KEINE)
+		if (GetWert(EV_EFeld.PAUSE) == EV_EPausenwahl.NONE)
 			m_Verwaltung.EV_Wecke();
 		else
 			m_Verwaltung.EV_Pausiere(GetWeckradius());
@@ -164,7 +164,7 @@ class EV_Fensterauftrag
 	//------------------------------------------------------------------------------------------------
 	protected void SetzeZeit(notnull EV_Verwundung verwundung)
 	{
-		verwundung.m_bPause = GetWert(EV_EFeld.PAUSE) != EV_EPausenwahl.KEINE;
+		verwundung.m_bPause = GetWert(EV_EFeld.PAUSE) != EV_EPausenwahl.NONE;
 		verwundung.m_bPauseNurNpc = IstPauseNurFuerNpc();
 		verwundung.m_fWeckRadiusM = GetWeckradius();
 		verwundung.m_fZeitfaktor = GetZeitfaktor();
@@ -251,7 +251,7 @@ class EV_Fensterauftrag
 	//! \return 0, wenn kein Spieler wecken soll
 	protected float GetWeckradius()
 	{
-		if (GetWert(EV_EFeld.PAUSE) != EV_EPausenwahl.BIS_SPIELER)
+		if (GetWert(EV_EFeld.PAUSE) != EV_EPausenwahl.DISTANCE)
 			return 0;
 		
 		// Ein krummer Abstand aus einem Skript bleibt, solange ihn hier niemand ändert

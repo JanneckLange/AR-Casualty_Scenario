@@ -418,7 +418,7 @@ class EV_Messlauf3Voll : EV_Messlauf3
 			
 			case "F12":
 			{
-				Waehle(fenster, EV_PauseAttribut, EV_EPausenwahl.BIS_HAND);
+				Waehle(fenster, EV_PauseAttribut, EV_EPausenwahl.TREATMENT);
 				break;
 			}
 			
@@ -463,7 +463,7 @@ class EV_Messlauf3Voll : EV_Messlauf3
 			case "P2":
 			{
 				Waehle(fenster, EV_VorlageAttribut, GetNummer("T1_Oberschenkel"));
-				Waehle(fenster, EV_PauseAttribut, EV_EPausenwahl.BIS_HAND);
+				Waehle(fenster, EV_PauseAttribut, EV_EPausenwahl.TREATMENT);
 				break;
 			}
 			
@@ -510,7 +510,7 @@ class EV_Messlauf3Voll : EV_Messlauf3
 	protected void StelleLangsam(notnull SCR_AttributesManagerEditorComponent fenster, float faktor)
 	{
 		Waehle(fenster, EV_VorlageAttribut, GetNummer("T1_Oberschenkel"));
-		Waehle(fenster, EV_PauseAttribut, EV_EPausenwahl.KEINE);
+		Waehle(fenster, EV_PauseAttribut, EV_EPausenwahl.NONE);
 		Waehle(fenster, EV_VerlangsamungAttribut, 1);
 		Waehle(fenster, EV_FaktorAttribut, faktor);
 	}

@@ -578,7 +578,7 @@ class EV_Messlauf3 : EV_Messlauf2
 					Stelle(fenster, wunde, rest + 1);
 				}
 				
-				Waehle(fenster, EV_PauseAttribut, EV_EPausenwahl.BIS_HAND);
+				Waehle(fenster, EV_PauseAttribut, EV_EPausenwahl.TREATMENT);
 				break;
 			}
 			
@@ -661,7 +661,7 @@ class EV_Messlauf3 : EV_Messlauf2
 			
 			case "F1Wecken":
 			{
-				Waehle(fenster, EV_PauseAttribut, EV_EPausenwahl.KEINE);
+				Waehle(fenster, EV_PauseAttribut, EV_EPausenwahl.NONE);
 				break;
 			}
 		}

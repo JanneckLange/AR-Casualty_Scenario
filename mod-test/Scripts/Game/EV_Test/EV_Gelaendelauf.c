@@ -16,6 +16,8 @@ class EV_Gelaendelauf : GenericEntity
 	protected bool m_bBegonnen = false;
 	protected bool m_bFertig = false;
 	protected float m_fNaechster = 3;
+	protected int m_iLetztesBildMs = 0;
+	protected int m_iLaengstesMs = 0;
 	
 	//------------------------------------------------------------------------------------------------
 	void EV_Gelaendelauf(IEntitySource src, IEntity parent)
@@ -27,6 +29,14 @@ class EV_Gelaendelauf : GenericEntity
 	//------------------------------------------------------------------------------------------------
 	override protected void EOnFrame(IEntity owner, float timeSlice)
 	{
+		int jetztMs = System.GetTickCount();
+		if (m_bBegonnen && !m_bFertig && m_iLetztesBildMs > 0 && jetztMs - m_iLetztesBildMs > m_iLaengstesMs)
+		{
+			m_iLaengstesMs = jetztMs - m_iLetztesBildMs;
+			EV_Mess.Schreibe(string.Format("RUCKLER ms=%1 zeit=%2", m_iLaengstesMs, GetWorld().GetWorldTime() / 1000));
+		}
+		
+		m_iLetztesBildMs = jetztMs;
 		float jetzt = GetWorld().GetWorldTime() / 1000;
 		if (m_bFertig || jetzt < m_fNaechster || !GetGame().InPlayMode() || !Replication.IsServer())
 			return;
@@ -36,6 +46,7 @@ class EV_Gelaendelauf : GenericEntity
 		{
 			m_bBegonnen = true;
 			Beginne();
+			m_iLetztesBildMs = System.GetTickCount();
 			return;
 		}
 		

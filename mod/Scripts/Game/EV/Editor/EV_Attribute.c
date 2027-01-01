@@ -524,7 +524,7 @@ class EV_PauseAttribut : EV_EinzelAttribut
 	//------------------------------------------------------------------------------------------------
 	override protected void AktualisiereAbhaengige(float wert, notnull SCR_AttributesManagerEditorComponent manager)
 	{
-		Schalte(manager, EV_AbstandAttribut, IstOffen() || wert == EV_EPausenwahl.BIS_SPIELER);
+		Schalte(manager, EV_AbstandAttribut, IstOffen() || wert == EV_EPausenwahl.DISTANCE);
 	}
 }
 

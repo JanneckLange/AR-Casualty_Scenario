@@ -215,6 +215,10 @@ class EV_Messlauf4 : EV_Messlauf3
 		spaeter.CallLater(WeckeLage, 123500, false, "SK3");
 		spaeter.CallLater(Halte, 126000, false, "SK4danach");
 		
+		// Kontrolle: An diesem Auslöser hängt nur eine Aktion des Spiels. Kommt die Fehlerzeile beim Verlassen auch hier?
+		spaeter.CallLater(StelleSpielerAn, 131000, false, "KAusloeser");
+		spaeter.CallLater(SpielerZurueck, 136000);
+		
 		// Eine Figur aus einer Lage ist für den Game Master wie jede andere
 		Fenster(127, "MG5", "MG5");
 		spaeter.CallLater(Halte, 192000, false, "MG5vorlage");

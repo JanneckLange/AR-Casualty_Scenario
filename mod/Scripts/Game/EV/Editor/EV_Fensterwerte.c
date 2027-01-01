@@ -133,7 +133,7 @@ class EV_Fensterwerte
 				if (vorlage.m_bTot)
 					return vector.Zero;
 				
-				return Wert(EV_EPausenwahl.BIS_SPIELER);
+				return Wert(EV_EPausenwahl.DISTANCE);
 			}
 			
 			case EV_EFeld.ABSTAND:
@@ -285,12 +285,12 @@ class EV_Fensterwerte
 	protected static EV_EPausenwahl LiesPause(notnull SCR_CharacterDamageManagerComponent verwaltung)
 	{
 		if (!verwaltung.EV_BleibtPausiert())
-			return EV_EPausenwahl.KEINE;
+			return EV_EPausenwahl.NONE;
 		
 		if (verwaltung.EV_GetWeckRadius() > 0)
-			return EV_EPausenwahl.BIS_SPIELER;
+			return EV_EPausenwahl.DISTANCE;
 		
-		return EV_EPausenwahl.BIS_HAND;
+		return EV_EPausenwahl.TREATMENT;
 	}
 	
 	//------------------------------------------------------------------------------------------------

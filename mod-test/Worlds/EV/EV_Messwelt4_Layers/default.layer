@@ -40,7 +40,7 @@ EV_VerwundeterMarker MV3 : "{4857BF54DF5E0207}Prefabs/EV/EV_Verwundeter.et" {
 EV_VerwundeterMarker MV4 : "{4857BF54DF5E0207}Prefabs/EV/EV_Verwundeter.et" {
  coords 126 1 94
  m_Ablauf EV_Ablauf "{6D2A9FEECC3B36C7}" {
-  m_ePause BIS_HAND
+  m_ePause TREATMENT
  }
  m_EigenerFall EV_Vorlage "{907C49DE38A125DA}" {
   m_sKennung "Unterschenkel"
@@ -56,7 +56,7 @@ EV_VerwundeterMarker MV4 : "{4857BF54DF5E0207}Prefabs/EV/EV_Verwundeter.et" {
 EV_VerwundeterMarker MV5 : "{4857BF54DF5E0207}Prefabs/EV/EV_Verwundeter.et" {
  coords 130 1 94
  m_Ablauf EV_Ablauf "{6D2A9FEECC3B36C7}" {
-  m_ePause KEINE
+  m_ePause NONE
   m_bVerlangsamung 1
  }
  m_sVorlage "T1_Bauch"
@@ -117,7 +117,7 @@ GenericEntity EV_Bereich : "{C72F956E4AC6A6E7}Prefabs/Systems/ScenarioFramework/
     GenericEntity MS5 : "{8D43830F02C3F114}Prefabs/Systems/ScenarioFramework/Components/SlotAI.et" {
      components {
       SCR_ScenarioFrameworkSlotAI "{5A26B3E02AC77BA0}" {
-       m_sObjectToSpawn "{26A9756790131354}Prefabs/Characters/Factions/BLUFOR/US_Army/Character_US_Rifleman.et"
+       m_sObjectToSpawn "{3BF36BDEEB33AEC9}Prefabs/Groups/BLUFOR/Group_US_SentryTeam.et"
       }
      }
      coords 24 0 0
@@ -194,12 +194,29 @@ GenericEntity EV_Bereich : "{C72F956E4AC6A6E7}Prefabs/Systems/ScenarioFramework/
      }
      coords 28 0 -14
     }
+    GenericEntity KAusloeser : "{D183AFE8DAF9793D}Prefabs/Systems/ScenarioFramework/Components/SlotPlayerTrigger.et" {
+     components {
+      SCR_ScenarioFrameworkSlotTrigger "{5A4B5098DE424991}" {
+       m_aTriggerActions {
+        SCR_ScenarioFrameworkActionHideHint "{5D1C7A90E24B3F68}" {
+        }
+       }
+       m_aPlugins {
+        SCR_ScenarioFrameworkPluginTrigger "{5AC53D73FCB1F805}" {
+         m_fAreaRadius 3
+         m_bOnce 0
+        }
+       }
+      }
+     }
+     coords 40 0 -14
+    }
    }
   }
  }
 }
 EV_Messlauf4 Messlauf {
  coords 100 1 100
- m_fStillstandS 300
+ m_fStillstandS 60
  m_sSprache "de_de"
 }

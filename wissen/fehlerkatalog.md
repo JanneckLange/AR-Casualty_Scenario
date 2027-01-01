@@ -57,6 +57,7 @@ Reihenfolge der Mittel: **Gegenprobe oder Sperre im Werkzeug** (am besten) > **C
 | V27 | `Trying to use managed texture as widget's image`, oder `Wrong GUID/name ... material/metal.gamemat` mit `UTM_KingLT` und `Failed to open` | nicht von uns: Kartensymbol der Werkzeugleiste des Spiels (`ToolbarAction_Map.edds`), und der Larynxtubus von ACE Dev verweist auf ein Material, das es nicht gibt | nichts tun, im Spiel ist nichts davon zu sehen |
 | V28 | Aktion an einem Auslöser des Scenario Framework wirkt schon beim Laden der Welt | `m_aActivationActions` gehört zum Slot und läuft, sobald er da ist (`SCR_ScenarioFrameworkLayerBase.c`:1319-1326). Beim Betreten läuft nur `m_aTriggerActions` (`SCR_ScenarioFrameworkSlotTrigger.c`:8-9) | Aktion am Auslöser in "Trigger Actions". Steht auch in der Feldbeschreibung unserer Aktionen |
 | V29 | Gemessene Bilddauer ist nie länger als 100 ms | `timeSlice` in `EOnFrame` endet bei 0,1 s | mit `System.GetTickCount()` messen |
+| V30 | Auswahlfeld in einer `.layer`- oder `.et`-Datei wirkt wie der Wert 0 | bei `enums: { ParamEnum("Text", "1") }` steht in der Datei der Text, nicht der Wert (`m_iLightSide Left` in `BRDM2_base.et`). Unbekannter Text wird ohne Meldung 0 | Auswahlfelder nur mit `ParamEnumArray.FromEnum`. Die Enum-Namen stehen dann in den Missionen und werden nie umbenannt |
 | F12 | Zustand gilt nur auf einem Rechner | `RplComponent` oder `RplProp` fehlt | Server setzt, Clients lesen; Agent `skript-pruefer` |
 
 ## C. Veröffentlichen
