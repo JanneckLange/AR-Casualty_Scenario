@@ -1,6 +1,6 @@
 # Messung Schritt 2: Fälle
 
-Bisher sind die beiden Proben gelaufen. Der Messlauf steht noch aus.
+Gelaufen sind beide Proben und der Messlauf. Die Handprobe steht noch aus. Maßgeblich ist der Messlauf am Ende dieser Datei.
 
 ## Probe 1
 
@@ -83,3 +83,77 @@ Bisher sind die beiden Proben gelaufen. Der Messlauf steht noch aus.
 **H2:** ACE würfelte 60 s nach dem Wecken eine neue Spannung (10 %). Für diesen Ausgang ergibt die Rechnung 1:01. Für den Messlauf stehen beide Ausgänge in `plan.md`.
 
 H1 erbrach 3 min nach dem Wecken und lag am Ende noch bewusstlos mit verlegtem Atemweg da (SpO2 67 %). Das ist ACE, nicht die Mod: Auch ein geretteter T4 braucht weiter Aufsicht.
+
+## Messlauf
+
+| | |
+|---|---|
+| Datum | 01.01.2027, 0:45 bis 1:08 Uhr, Spielmodus der Workbench |
+| Spiel, ACE | 1.9.0.42, ACE Medical Dev 1.5.44, Core 1.5.45 |
+| Code | Commit `e1b3270` |
+| Aufbau | 67 Figuren, bei 60 von 60 lief die KI vor dem Setzen |
+| Einstellungen | 71 von 71 richtig |
+| Fehlerzeilen | 0 neue, 18 bekannte des Spiels |
+| Rohdaten | `.wz/roh_logs_2027-01-01_00-25-28.txt` (nicht im Git), Auswertung `.wz/messlauf_auswerten.mjs` |
+
+### Vorlagen
+
+Beim Auffinden stimmen bei allen Puls, Blutdruck, SpO2 und Bewusstsein, und in der Pause (1 min, beim Pneumothorax bis 1:48) ändert sich kein Wert. Zeiten ab dem Wecken, ohne Hilfe:
+
+| Vorlage | Tot, erwartet | Gemessen | Tot x10, erwartet | Gemessen | Urteil |
+|---|---|---|---|---|---|
+| `T1_Oberschenkel` | 1:22 | 1:22,6 | 13:19 | 13:18 | gut |
+| `T1_BauchArm` | 0:54 | 0:54,3 | 8:35 | 8:35 | gut |
+| `T1_Bauch` | 1:40 | 1:39,8 | 16:18 | 16:17 | gut |
+| `T1_Huefte` | 0:58 | 0:58,3 | 9:20 | 9:20 | gut |
+| `T1_Spannung` | 1:34 | 1:32,7 | 15:07 | 15:07 | gut |
+| `T1_Atemweg` | 6:35 | 6:34,9 | 65:22 | nicht gemessen | gut |
+| `T2_Pneumothorax` | 2:01 bis 4:18 | 2:01, 2:13, 2:37, 3:23, 3:23 | 29:01 bis 42:35 | nicht gemessen | gut |
+| `T2_BeinArm` | 2:00 | 2:00,0 | 19:38 | 19:38 | gut |
+| `T3_Unterarm` | 9:53 | 9:53,1 | 98:29 | nicht gemessen | gut |
+| `T3_Hand` | 16:27 | 16:27,4 | 164:07 | nicht gemessen | gut |
+| `T4_Mehrfach` | 0:52 | 0:51,2 und 0:54,3 | 8:12 | 8:12 | gut |
+| `Tot` | liegt nach 16 min noch da | liegt nach 22:40 min noch da | - | - | gut |
+
+**Der früheste Tod einer Vorlage liegt bei 0:51,2, also über den 45 s.**
+Beim Pneumothorax liegt das Mittel der fünf bei 2:43, gerechnet waren rund 3:12. Mit fünf Figuren ist das noch Zufall: In rund 10 % solcher Fünfergruppen fällt es so niedrig aus (`.wz/ptx_mittel.mjs`).
+
+Kontrollen ohne unsere Klassen: `KB` 1:40,4 (erwartet 1:40), `KH` 0:58,9 (0:58), `KT` nach 10:01 min weggeräumt (10 min).
+
+### Alles Übrige
+
+| Figur | Erwartet | Gemessen | Urteil |
+|---|---|---|---|
+| A1 | liegt, höchstens 0,5 m, KI aus; tot nach 1:22 | 0,00 m in der Pause, KI aus, 1:22,1 | gut |
+| A2 | wacht nach rund 2:15 auf, bleibt liegen | 2:16, liegt bis zum Ende (weitere 19 min), KI aus | gut |
+| A3, A3k | niemand behandelt; ohne uns kommt der Sanitäter | 5 min keine Änderung, tot nach 2:00,5; ohne uns verbunden | gut |
+| HK | - | steht trotz Hinlegen wieder auf, weil die KI läuft | Kontrolle |
+| W1 | bei 4 m nach höchstens 0,5 s geweckt, tot nach 1:40 | 0,22 s, 1:40,1 | gut |
+| W2, W3 | bleiben in der Pause | 21 min keine Änderung | gut |
+| W4 | bleibt neben dem Bewusstlosen in der Pause | keine Änderung in 1 min | gut |
+| W5a bis d, W6 | Behandlung weckt und wirkt | sofort; Blutung 0 und 0,02, Blut auf 85 %, Puls 117 auf 67 | gut |
+| M1 gegen M1k | 300 s jünger, ± 1 s | 300,0 s, Puls und Blutdruck in der Pause fest | gut |
+| E1 | Sperrzeit bleibt stehen | nach dem nächsten Minutentakt 535 s, gerechnet 535 s | gut |
+| C1 | Kleidung in der Pause nicht blutiger | 118 über die ganze Pause, danach steigend | gut |
+| R1, R2 | tot bei 4:22 und 3:37 | 4:21,9 und 3:37,5 | gut |
+| R3, R3b | nur noch die neue Blutung; tot nach 1:22 | 3,74; 1:22,4 | gut |
+| R4 | Puls 117,5, 18,3 kPa | 117,5, 18,27 kPa | gut |
+| R5, R6 | Atmung 0; Blut steht trotz Treffer | wie erwartet | gut |
+| R7a bis c | erstes Erbrechen nicht vor 9:00 | 19:01, die anderen nie in 21:40 | gut |
+| F1, F2 | gesund, KI an; Atemweg frei | beides bis zum Ende | gut |
+| X1 | Warnung im Log | Warnung "rund 22 s", bei keiner Vorlage eine | gut |
+| H1 | überlebt, tiefstes Blut 50 %, am Ende 75 % | 49,6 und 74,6 % | gut, mit Glück (siehe unten) |
+| H1b | überlebt, tiefstes Blut 42 % | 42,3 % | gut |
+| H2 | tot bei 1:10, oder 1 s nach neuer Spannung | 1:00,3 | **Erwartung war unvollständig** |
+| H3 | überlebt, 48,8 % | 48,8 % | gut |
+
+**H2:** Die Figur wachte 0,2 s vor einem Wurf von ACE auf. Der hob den Pneumothorax auf 66 %, der nächste nach einer Minute auf den Höchstwert, und das ist in ACE sofort Herzstillstand. Dass es so war, ist aus Zeitpunkt und Skript geschlossen (`ACE_Medical_PneumothoraxJob.c`:33 bis 43), der letzte Messwert davor lag bei 66 %.
+H2 zeigt weiter, was sie zeigen soll: Bei Beginn nach 40 s stirbt T4. Den Ausgang "am Blutverlust bei 1:10" hat kein Lauf gezeigt, er ist **nicht gemessen**.
+
+**H1** lag genauso und hatte beim zweiten Wurf Glück (27 %). Daraus folgt für die Spieler: Bei T4 gehört das Brustpflaster gleich nach die Nadel. Die Zahlen dazu stehen berichtigt im Mod-Plan, Abschnitt 7.
+
+### Nicht geprüft
+
+- x10-Zeiten von Atemweg, Pneumothorax, Unterarm und Hand (freiwilliger Langlauf)
+- Dauer der Handgriffe, Aussehen, Heilen als Game Master, echte Schüsse, Sichten am Befund (Handprobe)
+- Mehrspieler mit getrenntem Server

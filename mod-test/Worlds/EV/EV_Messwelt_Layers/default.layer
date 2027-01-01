@@ -19,5 +19,5 @@ SCR_AIWorld AIWorld : "{E0A05C76552E7F58}Prefabs/AI/SCR_AIWorld.et" {
 }
 EV_Messlauf2 Messlauf {
  coords 100 1 100
- m_eLauf MESSLAUF
+ m_eLauf HANDPROBE
 }

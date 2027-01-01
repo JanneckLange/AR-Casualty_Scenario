@@ -556,7 +556,9 @@ class EV_Messlauf2 : EV_Messlauf
 
 		// Zweite Reihe: T4 retten, zwei Versuche
 		MitFall("Retten1", Vorlage("T4_Mehrfach")).SetzePlatz(4, 12);
-		MitFall("Retten2", Vorlage("T4_Mehrfach")).SetzePlatz(12, 12);
+		fall = Vorlage("T4_Mehrfach");
+		fall.m_fWeckRadiusM = 5; // wie im Einsatz: Die Zeit läuft, sobald jemand näher kommt
+		MitFall("Retten2", fall).SetzePlatz(20, 12);
 
 		// Dritte Reihe: sichten, durcheinander
 		MitFall("Sichten1", Vorlage("T3_Unterarm")).SetzePlatz(0, 24);

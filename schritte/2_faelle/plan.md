@@ -141,12 +141,12 @@ Behandelt wird mit den echten Gegenständen über `ApplyItemEffect`, ein Handgri
 |---|---|---|
 | H1 | `T4_Mehrfach`, Beginn 0:10: Nadel, fünf Verbände, Brustpflaster, eine Infusion (25 % Blut in 90 s) | überlebt. Tiefstes Blut rund 50 %, am Ende rund 75 % (± 3), Pneumothorax 0 |
 | H1b | dasselbe, geweckt kurz vor dem Minutenwurf von ACE, das Pflaster gleich nach der Nadel | überlebt, tiefstes Blut rund 42 % (± 3) |
-| H2 | dasselbe wie H1, Beginn 0:40 | tot bei rund 1:10 (± 5 s). Löst der Wurf von ACE bei rund 1:00 eine neue Spannung aus (10 %), schon 1 s danach |
+| H2 | dasselbe wie H1, Beginn 0:40 | tot, am Blutverlust bei rund 1:10 (± 5 s) oder früher an der Lunge: Löst der Wurf von ACE bei rund 1:00 eine neue Spannung aus (10 %), stirbt er 1 s danach. Liegt auch das Wecken kurz vor einem Wurf, steht die Lunge schon bei 66 %, und der zweite Wurf bei 1:00 tötet zu 73 % sofort (ergänzt nach dem Messlauf, `.wz/schritt2_h2b.mjs`) |
 | H3 | `T1_Huefte`, ein Verband bei 0:30 | überlebt, Blut bleibt bei 48,8 % (± 1,5) |
 
 Bei H1 und H1b hält der Lauf den Atemweg frei. Beide bleiben bewusstlos, und ACE lässt Bewusstlose nach einigen Minuten erbrechen: In Probe 2 erbrach H1 3 min nach dem Wecken, ohne Absaugen wäre er später doch gestorben. Hier soll die Zeile nur Blutung und Lunge prüfen.
 
-Gerechnet (`.wz/schritt2_h1b.mjs`): Fallen zwei Würfe in die Behandlung und kommt das Pflaster zuletzt, überlebt T4 nur in rund einem Viertel der Fälle, mit dem Pflaster gleich nach der Nadel immer.
+Gerechnet (`.wz/schritt2_h1b.mjs`): Fallen zwei Würfe in die Behandlung und kommt das Pflaster zuletzt, überlebt T4 nur in rund einem Viertel der Fälle, mit dem Pflaster gleich nach der Nadel immer. Über alle Lagen des Wurfs gemittelt: Mod-Plan, Abschnitt 7 (`.wz/t4_chancen.mjs`).
 
 H1 und H2 zeigen, dass bei T4 allein die Behandlung entscheidet, H3 den Unterschied zu T1: ein Handgriff genügt.
 
@@ -197,7 +197,7 @@ H1 und H2 zeigen, dass bei T4 allein die Behandlung entscheidet, H3 den Untersch
 
 ### 6.7 Handprobe durch den Nutzer
 
-Eigene Figuren am Rand der Testwelt, alle in der Pause mit Radius 0. Der Nutzer übernimmt einen Sanitäter mit Material:
+Eigene Figuren am Rand der Testwelt, alle in der Pause mit Radius 0. Nur der zweite T4 wacht beim Näherkommen auf (5 m), denn beim ersten beginnt die Zeit erst mit dem ersten Handgriff, und er wirkt leichter als im Einsatz. Der Nutzer übernimmt einen Sanitäter mit Material:
 
 1. Verband, Infusion, Medical Kit, Kopf überstrecken, Erbrochenes entfernen: Weckt jeder Handgriff, und läuft die Behandlung normal?
 2. **`T4_Mehrfach` retten.** Dabei wird gestoppt, wie lange ein Verband, die Nadel und das Pflaster wirklich dauern. Danach steht fest, wie schwer der Fall ist.

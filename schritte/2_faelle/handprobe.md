@@ -7,8 +7,9 @@ Vorher stellt Claude in der Testwelt `m_eLauf HANDPROBE` ein und startet die Wor
 
 1. `Worlds/EV/EV_Messwelt.ent` öffnen, Spielmodus starten, rund eine Minute warten, bis alle liegen.
 2. Als Game Master den stehenden Sanitäter vor der ersten Reihe rechts anklicken, "Take control". Er hat Verbände, Nadeln, Brustpflaster, Kochsalz, Tourniquets und Morphin.
+   Lässt er sich nicht übernehmen, brich ab und schreib mir: Dann stelle ich den Lauf um.
 
-Alle Verwundeten sind pausiert und wachen durch Näherkommen **nicht** auf, nur durch Behandlung.
+Alle Verwundeten sind pausiert und wachen durch Näherkommen **nicht** auf, nur durch Behandlung. Einzige Ausnahme: der rechte in der zweiten Reihe, bleib ihm bis Teil 2 mindestens 6 m fern.
 
 ## 1. Vorderste Reihe, von links: Weckt jeder Handgriff?
 
@@ -22,7 +23,10 @@ Alle Verwundeten sind pausiert und wachen durch Näherkommen **nicht** auf, nur 
 
 ## 2. Zweite Reihe: zwei Schwerstverletzte retten
 
-Beide sind gleich. Behandle den ersten so schnell du kannst und so, wie du es für richtig hältst. Beim zweiten darfst du es noch einmal versuchen.
+Beide haben dieselben Verletzungen. Beim linken läuft die Zeit ab deinem ersten Handgriff: Behandle ihn so schnell du kannst und so, wie du es für richtig hältst.
+Der rechte liegt 16 m weiter und wacht auf, sobald du näher als 5 m bist, wie im Einsatz. Lauf zügig hin. Bei ihm setz das Brustpflaster gleich nach der Nadel und verbinde erst danach: Laut Rechnung ist das bei schnellem Beginn der sicherste Weg.
+
+"Überlebt" heißt hier: Er blutet nicht mehr und hat kein Loch in der Lunge mehr. Bewusstlos bleibt er vermutlich, und nach einigen Minuten kann er erbrechen. Das ist ACE.
 
 | Figur | Überlebt? | Kam es dir zu leicht, richtig oder unmöglich vor? |
 |---|---|---|
@@ -50,5 +54,6 @@ Sanitäter verlassen, die Figur anklicken und heilen. Steht sie auf und verhält
 - Liegen die wachen Verwundeten glaubhaft?
 - Ist Blut auf der Kleidung? Auch beim Toten?
 - Auf eine pausierte Figur schießen: Wirkt der Treffer, und bleibt sie danach in der Pause?
+- Unsere Verwundeten haben in ACE keinen Schmerz, weil die Vorlagen keinen setzen. Fehlt dir das beim Untersuchen, oder ist es dir recht?
 
 Mit Esc beenden und kurz schreiben, was auffiel.

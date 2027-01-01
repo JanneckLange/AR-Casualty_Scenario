@@ -115,7 +115,7 @@ An der Figur ändert die Mod nur das Tempo, und nur wenn die Verlangsamung an is
 
 ## 7. Vorlagen
 
-Liste in einer Konfigurationsdatei, frei änderbar, auch die Namen der Klassen. "Tot nach" gilt ab dem Wecken, ohne Hilfe, für NPC mit den Einstellungen aus Abschnitt 6. Im Spiel gemessen ist bisher nur die erste Zeile (31.12.2026), die übrigen sind gerechnet. Kein Fall liegt unter 45 s, das prüft `ev test`.
+Liste in einer Konfigurationsdatei, frei änderbar, auch die Namen der Klassen. "Tot nach" gilt ab dem Wecken, ohne Hilfe, für NPC mit den Einstellungen aus Abschnitt 6. Im Spiel gemessen (01.01.2027, `schritte/2_faelle/messung.md`): alle Werte beim Auffinden, alle Zeiten "normal" und sieben Zeiten "x10". Nur gerechnet sind die x10-Zeiten von Atemweg, Pneumothorax, Unterarm und Hand. Kein Fall liegt unter 45 s, das prüft `ev test`.
 
 | Klasse | Fall | Beim Auffinden | Tot nach, normal | Tot nach, x10 |
 |---|---|---|---|---|
@@ -133,7 +133,10 @@ Liste in einer Konfigurationsdatei, frei änderbar, auch die Namen der Klassen. 
 | Tot | Kopf und Brust schwer | tot | - | - |
 
 - **T4** heißt: stirbt sehr wahrscheinlich, ist aber zu retten, wenn sofort jemand nur für ihn da ist. Nötig sind Nadel, fünf Verbände und Brustpflaster, danach Infusionen.
-  Gerechnet mit angenommenen 8 s je Handgriff: Beginnt die Hilfe spätestens rund 35 s nach dem Wecken, überlebt er. Ohne Verbände oder bei späterem Beginn stirbt er. Bewusst gibt es keine Frist und keinen Schalter.
+  Gerechnet mit angenommenen 8 s je Handgriff (berichtigt 01.01.2027, vorher fehlte der Minutenwurf von ACE für die Lunge):
+  Kommt das Brustpflaster gleich nach der Nadel, überlebt er fast immer (98 bis 100 %), wenn die Hilfe spätestens 25 s nach dem Wecken beginnt. Ab 30 s stirbt er am Blutverlust.
+  Kommt das Pflaster zuletzt, überlebt er bei Beginn nach 10 s zu 92 %, nach 20 s zu 81 %, nach 35 s zu 60 %: Zwei Würfe vor dem Pflaster können die Lunge auf den Höchstwert bringen, das ist in ACE sofort Herzstillstand.
+  Ohne Verbände stirbt er. Bewusst gibt es keine Frist und keinen Schalter.
 - **Keine offene Leistenschlagader.** Sie blutet in ACE erst unter 60 % der Zone und tötet dann selbst bei vollem Blut nach rund 0:31 min, also immer vor den 45 s. Dasselbe gilt für den Hals ab "mittel" (0:41 min), am Hals geht nur "leicht" (1:19 min).
 - **Eigene Zusammenstellungen** können unter 45 s fallen. Die Mod ändert daran nichts, sie warnt: per Skript im Log, im Fenster des Game Masters mit einem Hinweis (Schritt 3).
 - **Tote** werden als Tote gesetzt. Das Spiel räumt Leichen nach 10 Minuten weg, diese sind davon ausgenommen. Wer erst später stirbt, wird wie üblich weggeräumt.

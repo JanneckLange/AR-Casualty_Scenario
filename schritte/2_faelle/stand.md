@@ -1,7 +1,7 @@
 # Schritt 2: Fälle
 
 Phase: 3 Testen
-Nächster Schritt: Messlauf (`m_eLauf MESSLAUF` ist eingestellt, rund 23 min), dann Handprobe (`handprobe.md`)
+Nächster Schritt: Handprobe durch den Nutzer (`handprobe.md`, `m_eLauf HANDPROBE` ist eingestellt, rund 15 min), dann Stopp 2
 
 - Stopp 1 Plan des Schritts: **freigegeben** 31.12.2026
 - Stopp 2 Test: offen
@@ -32,3 +32,4 @@ Nächster Schritt: Messlauf (`m_eLauf MESSLAUF` ist eingestellt, rund 23 min), d
 - 31.12.2026: gebaut, einmal gegengelesen, Befunde behoben, ohne Fehlerzeile übersetzt. Im Spiel ist noch nichts davon gelaufen. Abweichungen und Grenzen: `plan.md`, Abschnitt 9.
 - 01.01.2027: Probe 1 gelaufen (`messung.md`). Haltung, Abstand, Medikamente und Zeiten bis zum Tod passen. Die KI lief dabei bei keiner Figur, das prüft erst Probe 2.
 - 01.01.2027: Probe 2 gelaufen (`messung.md`). Zwei Erwartungen waren falsch gerechnet (Schmerz, H2) und sind berichtigt, an der Mod war nichts zu ändern. Nutzer dazu: Die Pause beginnt nur auf Befehl, Medikamente stehen in der Pause still (Mod-Plan, Abschnitt 4).
+- 01.01.2027: Messlauf gelaufen (`messung.md`). Alle Vorlagen im Rahmen, niemand stirbt vor 45 s. Bei H2 war die Erwartung noch einmal unvollständig (zwei Würfe für die Lunge), dadurch auch die Aussage zur Rettung von T4 im Mod-Plan. Beides berichtigt, die Mod blieb unverändert.
