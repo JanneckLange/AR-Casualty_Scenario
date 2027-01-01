@@ -18,14 +18,18 @@ Prepare casualties for mass casualty training with ACE Medical. Their condition 
 ## Description
 
 ```text
-Casualty Scenario lets Game Masters and mission makers prepare casualties of different triage categories for ACE Medical. Their condition is held until the responders arrive.
+Casualty Scenario prepares casualties of different triage categories for ACE Medical. Their condition is held until the responders arrive: it continues when a player comes close, treats them or when they take damage.
 
-Requires ACE Dev (Core, Medical Core, Circulation, Breathing). Medical Hitzones is optional.
+The mod only sets injuries. ACE calculates the rest. Apart from those placed as dead, no casualty has a scripted outcome.
+
+Casualties are set by script. There is no Game Master interface yet.
+
+Requires ACE Dev (Core, Medical Core, Circulation, Breathing).
 
 Documentation: https://jannecklange.github.io/AR-Casualty_Scenario/
 License: GPL-2.0
 
-Deutsch: Game Master und Missionen stellen Verletzte verschiedener Klassen für ACE Medical bereit. Ihr Zustand bleibt stehen, bis die Truppe eintrifft.
+Deutsch: Verletzte verschiedener Klassen für ACE Medical. Ihr Zustand bleibt stehen, bis die Truppe eintrifft: Er läuft weiter, sobald ein Spieler nahe kommt, sie behandelt oder sie Schaden nehmen. Die Mod legt nur Verletzungen fest, den Rest rechnet ACE. Gesetzt werden sie bisher per Skript, eine Oberfläche für den Game Master gibt es noch nicht.
 ```
 
 ## Changelog -

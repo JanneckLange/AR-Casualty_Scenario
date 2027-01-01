@@ -2,7 +2,14 @@
 
 Arma Reforger mod for mass casualty training with ACE Medical. The goal: Game Masters and mission makers prepare casualties of different triage categories, and their condition is held until the responders arrive.
 
-> **Status: in development, no release yet.** The core works and has been measured in the Workbench: setting injuries, freezing a casualty and slowing down deterioration, [by script only](docs/skript.md) (German). There is no Game Master interface yet. The full design is in [plan/mod-plan.md](plan/mod-plan.md) (German).
+> **Status: in development, no release yet.** The features under "What works" run [by script only](docs/skript.md) (German) and have been measured in the Workbench, not yet in multiplayer. What is untested is listed in [docs/grenzen.md](docs/grenzen.md) (German). There is no Game Master interface yet. The full design is in [plan/mod-plan.md](plan/mod-plan.md) (German).
+
+## What works
+
+- **Twelve ready-made casualties**, from a minor hand wound to a dead body, plus your own combinations. Measured survival times are in [docs/vorlagen.md](docs/vorlagen.md) (German).
+- **Freeze:** the condition of a casualty is held until a player comes close (5 m for the ready-made casualties), someone treats them, they take damage, or a script wakes them. The freeze only starts on command and never comes back by itself.
+- **Slow deterioration**, off by default. Treatment and recovery keep their normal speed.
+- The mod only sets injuries. ACE calculates the rest. Apart from those placed as dead, no casualty has a scripted outcome. Left untreated, none of the ready-made casualties died earlier than 45 seconds after the freeze ended.
 
 ## Requirements
 
@@ -14,7 +21,8 @@ ACE **Dev** for Arma Reforger. The release edition of ACE uses different IDs and
 | ACE Medical Core Dev | `6586079789278413` |
 | ACE Medical Circulation Dev | `65AD7D4F994EA327` |
 | ACE Medical Breathing Dev | `671F73D99978B4F2` |
-| ACE Medical Hitzones Dev (optional) | `65B343F799FB521B` |
+
+ACE Medical Hitzones is not required. It was loaded in all tests.
 
 ## Optional: cardiac arrest for AI
 
@@ -32,8 +40,8 @@ What changes:
 
 - **It applies to every NPC in the mission, including enemies.** Someone who bleeds out in a firefight lies unconscious for a while instead of dying at once.
 - **Without help the casualty still dies, only later:** between about 35 seconds and 6 minutes after the heart stops, depending on the injuries (calculated, not measured).
-- **Once the bleeding is stopped,** about 10 minutes remain until brain death (measured on single NPCs without a bleeding wound).
-- **CPR needs blood.** At 20 % blood or less it never succeeds (unless you raise `m_fCPRSuccessChanceMin` above its default of 0), the full chance starts at 70 %. Someone who has bled out is at about 26 %, so stop the bleeding and give saline first. The full chance is `m_fCPRSuccessChanceMax`, rolled every `m_fCPRSuccessCheckTimeoutS` seconds. CPR on NPCs has not been tested yet.
+- **Once the bleeding is stopped,** about 10 minutes remain until brain death (measured on single NPCs without a bleeding wound, with an earlier test build instead of this setting).
+- **CPR needs blood.** At 20 % blood or less it never succeeds (unless you raise `m_fCPRSuccessChanceMin` above its default of 0), the full chance starts at 70 %. Someone who has bled out is at about 26 %, so stop the bleeding and give saline first. The full chance is `m_fCPRSuccessChanceMax`, rolled every `m_fCPRSuccessCheckTimeoutS` seconds. CPR on NPCs and this setting itself have not been tested yet.
 
 The times apply to the ACE settings in [plan/ace_einstellungen.txt](plan/ace_einstellungen.txt).
 
@@ -55,9 +63,9 @@ The tools expect Windows, Node 18 and the Arma Reforger Tools. Paths are defined
 
 ## Deutsch
 
-Mod für Arma Reforger mit ACE Medical. Das Ziel: Game Master und Missionen stellen Verletzte verschiedener Klassen bereit, deren Zustand stehen bleibt, bis die Truppe eintrifft. Der Kern ist fertig und gemessen, bisher nur [per Skript](docs/skript.md) bedienbar. Eine Version gibt es noch nicht.
+Mod für Arma Reforger mit ACE Medical. Das Ziel: Game Master und Missionen stellen Verletzte verschiedener Klassen bereit, deren Zustand stehen bleibt, bis die Truppe eintrifft. Fertig und gemessen sind zwölf [Vorlagen](docs/vorlagen.md), eigene Fälle, Pause und Verlangsamung, bisher nur [per Skript](docs/skript.md) bedienbar. Die Mod legt nur Verletzungen fest, den Rest rechnet ACE. Eine Version gibt es noch nicht.
 
-**Herzstillstand bei KI:** Ein NPC stirbt in ACE sofort, wenn sein Herz stehen bleibt. Mit `"m_bCardiacArrestForAIEnabled": 1` unter `m_ACE_Medical_Circulation` im Missionskopf geht er wie ein Spieler in den Herzstillstand und kann wiederbelebt werden. Das gilt für alle NPC der Mission, auch für Gegner. Ohne Hilfe stirbt er trotzdem, nur später. Eine Wiederbelebung gelingt erst mit mehr als 20 % Blut, also zuerst die Blutung stillen und Infusionen geben. Einzelheiten stehen oben im englischen Abschnitt.
+**Herzstillstand bei KI:** Ein NPC stirbt in ACE sofort, wenn sein Herz stehen bleibt. Mit `"m_bCardiacArrestForAIEnabled": 1` unter `m_ACE_Medical_Circulation` im Missionskopf geht er wie ein Spieler in den Herzstillstand und kann wiederbelebt werden (noch nicht geprüft). Das gilt für alle NPC der Mission, auch für Gegner. Ohne Hilfe stirbt er trotzdem, nur später. Eine Wiederbelebung gelingt erst mit mehr als 20 % Blut, also zuerst die Blutung stillen und Infusionen geben. Einzelheiten stehen oben im englischen Abschnitt.
 
 ## License
 

@@ -115,6 +115,22 @@ Beim Auffinden stimmen bei allen Puls, Blutdruck, SpO2 und Bewusstsein, und in d
 | `T4_Mehrfach` | 0:52 | 0:51,2 und 0:54,3 | 8:12 | 8:12 | gut |
 | `Tot` | liegt nach 16 min noch da | liegt nach 22:40 min noch da | - | - | gut |
 
+Gemessene Werte beim Auffinden, in der Pause:
+
+| Vorlage | Puls | Mittlerer Blutdruck | Atmung je min | SpO2 | Bewusstsein |
+|---|---|---|---|---|---|
+| `T1_Oberschenkel` | 80 | 9,33 kPa (70 mmHg) | 14,6 | 97,1 % | wach |
+| `T1_BauchArm` | 80 | 9,95 kPa (75 mmHg) | 14,6 | 97,1 % | wach |
+| `T1_Bauch` | 80 | 9,33 kPa (70 mmHg) | 14,6 | 97,1 % | wach |
+| `T1_Huefte` | 80 | 9,33 kPa (70 mmHg) | 14,6 | 97,1 % | wach |
+| `T1_Spannung` | 88 | 5,31 kPa (40 mmHg) | 18,7 | 92,6 % | wach |
+| `T1_Atemweg` | 80 | 10,58 kPa (79 mmHg) | 0,0 | 97,1 % | bewusstlos |
+| `T2_Pneumothorax` | 88 | 12,35 kPa (93 mmHg) | 18,7 | 94,7 % | wach |
+| `T2_BeinArm` | 80 | 10,58 kPa (79 mmHg) | 14,6 | 97,1 % | wach |
+| `T3_Unterarm` | 80 | 12,44 kPa (93 mmHg) | 14,6 | 97,1 % | wach |
+| `T3_Hand` | 80 | 12,44 kPa (93 mmHg) | 14,6 | 97,1 % | wach |
+| `T4_Mehrfach` | 103 | 6,19 kPa (46 mmHg) | 26,0 | 88,7 % | bewusstlos |
+
 **Der früheste Tod einer Vorlage liegt bei 0:51,2, also über den 45 s.**
 Beim Pneumothorax liegt das Mittel der fünf bei 2:43, gerechnet waren rund 3:12. Mit fünf Figuren ist das noch Zufall: In rund 10 % solcher Fünfergruppen fällt es so niedrig aus (`.wz/ptx_mittel.mjs`).
 

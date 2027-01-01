@@ -1,11 +1,11 @@
 # Schritt 2: Fälle
 
-Phase: 3 Testen (Nachtrag)
-Nächster Schritt: Freigabe Stopp 2 durch den Nutzer, danach Phase 4
+Phase: fertig
+Nächster Schritt: -
 
 - Stopp 1 Plan des Schritts: **freigegeben** 31.12.2026
 - Nachtrag zum Plan, Schaden beendet die Pause: **freigegeben** 01.01.2027
-- Stopp 2 Test: offen
+- Stopp 2 Test: **freigegeben** 01.01.2027 (Nutzer: "Freigegeben")
 
 **Inhalt:** alle Vorlagen, Tote, KI und Haltung, Wecken durch Abstand und Behandlung, Pause vollständig, Felder zum Herzstillstand ausbauen (Mod-Plan, Abschnitte 2, 4, 7, 10, 11 und 13).
 **Fertig, wenn:** jede Zeile aus Abschnitt 7 einmal gemessen, Tabelle berichtigt.
@@ -39,3 +39,4 @@ Nächster Schritt: Freigabe Stopp 2 durch den Nutzer, danach Phase 4
 - 01.01.2027: Handprobe gelaufen (`handprobe.md`, `messung.md`). Behandeln, Retten und Heilen gehen. Neue Vorgabe: Jeder Schaden beendet die Pause. Offen: Koffer, Schießen auf Pausierte. Am Ende Abbruch im Rollenmenü des Spiels, weil der Testwelt eine Karte fehlt (V09).
 - 01.01.2027: Nachtrag freigegeben (Nutzer: "Freigegeben / Ich baue alles nach Abschnitt 11 und bereite den kurzen Lauf vor"), gebaut, gegengelesen, ohne Fehlerzeile übersetzt. Im Spiel noch nicht gelaufen. Beim Gegenlesen gefunden und behoben: Treffer in die Weste hätten nicht geweckt. Gegenüber der freigegebenen Fassung weckt auch Gift, der Aufprall zählt auch in den ersten 5 s nach `Pausiere` nicht, und die Messliste ist länger.
 - 01.01.2027: Lauf zum Nachtrag und zweite Handprobe gelaufen (`messung.md`). Alle Zeilen wie erwartet, auch echte Schüsse und eine Granate wecken. Der verlegte Atemweg bei `Retten2` ist geklärt: Der Nutzer hatte die Figur kurz davor gedreht, dabei würfelt ACE ihn neu.
+- 01.01.2027: Stopp 2 freigegeben (Nutzer: "Freigegeben"). Dokumentiert: `docs/skript.md`, `docs/vorlagen.md`, `docs/grenzen.md`, `docs/index.md`, README, Änderungsliste, Workshop-Text, Mod-Plan. Veröffentlicht wurde nichts.

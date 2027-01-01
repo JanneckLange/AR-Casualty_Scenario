@@ -13,6 +13,7 @@ Nächster Schritt: wartet auf Schritt 3
 
 - **Verteilung einstellbar** (Nutzer 31.12.2026: "Es soll einstellbar sein wie die verteilung der unterschiedlichen verwundungen und tot ist"): Anteil je Fall, je Klasse und für Tote, am Marker "Massenlage" und per Skript (Mod-Plan, Abschnitt 8).
 - Den Nutzer beim Planen fragen: Soll auch der Game Master während der laufenden Mission eine Massenlage mit Verteilung setzen können? Bisher gibt es sie nur als Marker und per Skript.
+- Erst die Figur in die Gruppe, dann `Setze`: Andersherum schaltet das Spiel ihre KI wieder ein (`SCR_AIGroup.c`:1941, nur gelesen).
 - Klären, ob die Beispielwelt mit in die Mod gehört oder in `mod-test/` bleibt.
 
 ## Verlauf

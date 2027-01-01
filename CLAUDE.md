@@ -77,7 +77,7 @@ Fünf Schritte (Mod-Plan, Abschnitt 14), einer nach dem anderen. Jeder läuft du
 
 Spiel und Tools: `D:\SteamLibrary\steamapps\common\`. Installierte Mods: `Documents\My Games\ArmaReforger\addons`. Node 18; in der Bash gibt es kein `python`.
 
-## Stand (31.12.2026)
+## Stand (01.01.2027)
 
-- **Schritt 1 (`schritte/1_kern/`) ist fertig:** gebaut, gemessen (`messung.md`), Stopp 2 freigegeben, dokumentiert (`docs/skript.md`, `docs/grenzen.md`). Schritt 2 (`schritte/2_faelle/plan.md`) ist freigegeben (Stopp 1) und wird gebaut.
+- **Schritt 1 (`1_kern`) und Schritt 2 (`2_faelle`) sind fertig:** gebaut, gemessen (`messung.md`), Stopp 2 freigegeben, dokumentiert (`docs/skript.md`, `docs/vorlagen.md`, `docs/grenzen.md`). Als Nächstes Schritt 3 (`3_oberflaeche`), noch nicht geplant.
 - `ev wb start` ist erprobt und lädt ACE Dev, `mod/` und `mod-test/`. Nicht geprüft: `ev packen` und `ev release hochladen` gegen die echte Workbench.

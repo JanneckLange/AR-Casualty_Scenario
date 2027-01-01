@@ -1,8 +1,8 @@
 # Mod-Plan: Casualty Scenario, Verwundete für die Massenlage (ACE)
 
-Stand 31.12.2026. Schritt 1 ist gebaut und im Spiel gemessen. Alles andere ist Plan.
+Stand 01.01.2027. Schritt 1 (Kern) und Schritt 2 (Fälle) sind gebaut und im Spiel gemessen. Game-Master-Oberfläche, Marker und Mehrspieler (Abschnitte 3, 8, 12, 13) sind noch Plan.
 Grundlage: Skripte des Spiels, ACE Dev 1.5.44 (ACE Core Dev 1.5.45) und installierte Vorbilder auf diesem Rechner, dazu die ACE-Einstellungen der Missionen (`ace_einstellungen.txt`).
-Alle Zeiten sind mit diesen Einstellungen gerechnet. Blutung, Gehirnschaden, Sättigung und Blutdruck der Rechnung sind an der Probe geprüft.
+Alle Zeiten gelten für diese Einstellungen. Was gemessen und was nur gerechnet ist, steht in Abschnitt 7 und in `schritte/*/messung.md`.
 
 Teil A sagt, was die Mod kann. Teil B sagt, wie sie gebaut wird. Beide zusammen genügen für eine frische Sitzung.
 
@@ -218,7 +218,7 @@ Reihenfolge: anhalten -> heilen (nur bei Vorlage) -> Wunden -> Blut -> Pneumotho
 
 | Was | Aufruf |
 |---|---|
-| Heilen | `FullHeal()` |
+| Heilen | `FullHeal(false)`, beendet auch eine laufende Infusion |
 | Wunde | `GetHitZoneByName(name).SetHealthScaled(x)`, dann `AddBleedingEffectOnHitZone(zone)`; leicht 0,8, mittel 0,6, schwer 0,3 |
 | Blut | `GetBloodHitZone().SetHealthScaled(x)` |
 | Pneumothorax | `ACE_Medical_VitalsComponent.SetPneumothoraxScale(x)`, `SetHasTensionPneumothorax(b)`. Nur `SetPneumothoraxScale` meldet die Figur beim ACE-System an, ein Spannungspneumothorax braucht deshalb immer auch einen Wert über 0 |
@@ -254,11 +254,14 @@ Ohne Eintrag ist `f` = 1, und der ACE-Code läuft unverändert.
 - Nicht `Unregister`/`Register` benutzen: Das legt den Zustand neu an und beginnt bei "stabil".
 - Der ACE-Zustandsautomat rechnet jede Sekunde, der Pneumothorax jede Minute, und zwar für alle Betroffenen im selben Takt (gemessen).
 - Einrechnen vor der Pause: Alles steht, nur der Zustandsautomat läuft etwa 60 s normal, dann steht auch er. Der Atemweg wird so lange frei gehalten und erst am Ende verlegt, sonst sinkt die Sättigung schon. Mindestens 5 s, weil ACE ihn beim Umfallen neu würfelt.
-- Nach Schritt 1 laufen in der Pause noch weiter: die Sperrzeit nach dem Erbrechen, das Abklingen von Medikamenten und das Blut auf der Kleidung. Alle drei werden in Schritt 2 angehalten.
+- Auch die Sperrzeit nach dem Erbrechen, das Abklingen von Medikamenten und das Blut auf der Kleidung stehen in der Pause (gemessen 01.01.2027).
 - `EV_VerwundeteSystem` (`GameSystem`, nur Server): viermal je Sekunde Abstand der pausierten Figuren zu lebenden Spielerfiguren. Liste nur aus eingetragenen Figuren.
 - Das System muss zusätzlich in `Configs/Systems/ChimeraSystemsConfig.conf` stehen, mit der Kennung des Originals `{86E953538A28A98D}` in der `.meta`. So macht es ACE.
 - Behandlung weckt, immer vor dem `super`-Aufruf, sonst hält die Pause die neue Wirkung gleich wieder an:
   alle Verbrauchsgegenstände über `SCR_ConsumableItemComponent.ApplyItemEffect`, Medical Kit und Heilstationen über `SCR_HealSupportStationComponent.OnExecutedServer`, Wiederbelebung über `ACE_Medical_VitalsComponent.SetIsCPRPerformed(true)`, die drei Handgriffe am Atemweg über `PerformAction`.
+- Schaden weckt: `SCR_CharacterDamageManagerComponent.OnDamage(damageContext)` für Treffer, Aufprall und Feuer, `ArmorHitEventDamage(type, damage, instigator)` für das, was die Weste abfängt (das Spiel meldet es nicht über `OnDamage`), `OnDamageEffectAdded` für anhaltendes Feuer und Gift.
+  Nicht gezählt werden Blutung, Heilung, Erholung, Sauerstoffmangel, das Bewusstlosmachen per Skript (`TRUE` an der Resilienz) und der Aufprall in den ersten 5 s nach dem Setzen und nach Beginn der Pause.
+- Heilen (`FullHeal`) und Tod löschen den Eintrag, die Figur gehört dann wieder ganz dem Spiel.
 
 ## 12. Game-Master-Oberfläche
 
@@ -287,8 +290,8 @@ Damit sind Mehrfachauswahl, Gamepad und Netzwerk des Fensters schon vorhanden. `
 
 | Schritt | Inhalt | Fertig, wenn |
 |---|---|---|
-| 1 Kern messen | Setzen, Pause, Verlangsamung nur per Skript, ohne Menü | drei NPC mit Oberschenkel schwer und Blut 75 %: normal tot nach rund 1:20 min, x10 nach rund 13 min, pausiert nach 15 min unverändert und danach wie normal |
-| 2 Fälle | alle Vorlagen, Tote, KI und Haltung, Wecken durch Abstand und Behandlung, Pause vollständig (Medikamente, Erbrechen, Kleidung), Felder zum Herzstillstand wieder ausbauen | jede Zeile aus Abschnitt 7 einmal gemessen, Tabelle berichtigt |
+| 1 Kern messen (fertig) | Setzen, Pause, Verlangsamung nur per Skript, ohne Menü | drei NPC mit Oberschenkel schwer und Blut 75 %: normal tot nach rund 1:20 min, x10 nach rund 13 min, pausiert nach 15 min unverändert und danach wie normal |
+| 2 Fälle (fertig) | alle Vorlagen, Tote, KI und Haltung, Wecken durch Abstand und Behandlung, Pause vollständig (Medikamente, Erbrechen, Kleidung), Felder zum Herzstillstand wieder ausbauen | jede Zeile aus Abschnitt 7 einmal gemessen, Tabelle berichtigt |
 | 3 Oberfläche | Fenster, Ausblenden, Panel | jede Einstellung aus 3.1 wirkt an NPC und Spieler, alte Einträge weg |
 | 4 Mission | Marker, Szenario-Aktionen, Beispielwelt mit 25 Verletzten | Welt läuft ohne Game Master, Eingriff geht |
 | 5 Mehrspieler | zwei Spieler, später Beitretende, Dedicated Server, eure ganze Mod-Liste | braucht den Nutzer |
@@ -299,21 +302,24 @@ Hochgeladen wird nur mit dem Ja des Nutzers.
 ## 15. Noch nicht geprüft
 
 - Ob die Effekte auch auf Clients rechnen. In der Workbench wirken Pause und Verlangsamung wie gelesen (`schritte/1_kern/messung.md`).
-- `Pausiere`, `SetzeZeitfaktor`, `IstPausiert`, vorher heilen, Schmerz, Spannungspneumothorax und Erbrochenes: gebaut, im Messlauf aber nicht benutzt. Mit Schritt 2 messen.
-- Wache Verwundete: ob sie ruhig liegen bleiben und Kameraden sie nicht von selbst verbinden.
-- Blut auf der Kleidung: nimmt in der Pause nach dem Skript weiter zu (Abschnitt 11). Offen ist, was später Beitretende sehen.
-- Erholung der Resilienz: steht in der Pause (gemessen, 15 min). Nach dem Wecken wacht ein nur Bewusstloser nach rund 2:15 min auf.
-- `SetActive(false)` hält alle Effekte an, auch in der Pause neu hinzugekommene Wunden und Infusionen (gemessen, 15 min Pause).
-- Halber Gehirnschaden: geklärt, Faktor 0,5 der Gehirnzone für Hypoxie (im Spiel ausgelesen). In Skripten und Prefabs von ACE steht er nicht, ein Update kann ihn ändern.
+- Was später Beitretende sehen, auch beim Blut auf der Kleidung (Schritt 5).
+- Fälle an Spielerfiguren (Schritt 3 und 5).
+- x10-Zeiten von Atemweg, Pneumothorax, Unterarm und Hand: nur gerechnet. Der Langlauf von rund 3 h ist freiwillig.
+- Nadel, Brustpflaster, Umlagern und Koffer als erster Handgriff an einem Pausierten: nach dem Skript wecken sie. Gemessen sind Verband, Tourniquet, Infusion, Morphin, Wiederbelebung, Kopf überstrecken und Erbrochenes entfernen.
+- Die Aufrufe `IstPausiert` und `IstVerwundeter`.
+- Eigene Liste der Vorlagen in einem anderen Addon ("Override in ...").
+- Betrieb ohne ACE Medical Hitzones: In allen Tests war es geladen.
+- Testwelt: ob die Kartenfehler mit der getauschten Reihenfolge weg sind (V09).
 - SpO2-Schwellen der Missionen (Abschnitt 6): Der Nutzer hat außer `ace_einstellungen.txt` keine weiteren Einstellungen (31.12.2026). Es ist also davon auszugehen, dass sie fehlen. Dann gelten sie als 0: Eine Figur mit verlegtem Atemweg blieb auch unter 65 % "stabil" (gemessen).
-- `Math.Pow(x, 2/3)` in ACE (Durchblutung bei Pneumothorax): `2/3` wird als Kommazahl gerechnet (Probe: `Pow(0.5, 2/3)` = 0,63). Die Rechnung hatte das richtig.
 - Defibrillator-Mod (`m_ACE_Medical_Defibrillation`): auf diesem Rechner nicht installiert, nicht gelesen. Betrifft Spieler, NPC nur in Missionen mit Herzstillstand für KI.
 - Zusammenspiel mit NIRE Advanced GM (greift in `HijackDamageHandling` ein, das brauchen wir nur im Ausweg) und Advanced Medical Interface.
 - Speichern und Laden einer Game-Master-Sitzung.
-- ACE als Abhängigkeit in der Workbench: geladen und geprüft am 31.12.2026 (ACE Dev, `mod/` und `mod-test/` stehen im Log unter "Loaded addons"). Von selbst sucht sie nicht im Ordner der installierten Mods, `ev wb start` gibt ihn deshalb mit `-addonsDir` an (V01).
-- Das getrennte Test-Addon (`mod-test/`) lädt die Mod als Abhängigkeit, geprüft am 31.12.2026.
-- Dauer eines Verbandes, der Nadel und des Brustpflasters: Die 8 s je Handgriff in Abschnitt 7 sind angenommen. In der Handprobe von Schritt 2 stoppen.
 - Nach jedem ACE-Update die Klassen aus Abschnitt 11 ansehen.
+
+Geklärt, aber nach einem ACE-Update neu anzusehen:
+
+- Halber Gehirnschaden: geklärt, Faktor 0,5 der Gehirnzone für Hypoxie (im Spiel ausgelesen). In Skripten und Prefabs von ACE steht er nicht, ein Update kann ihn ändern.
+- `Math.Pow(x, 2/3)` in ACE (Durchblutung bei Pneumothorax): `2/3` wird als Kommazahl gerechnet (Probe: `Pow(0.5, 2/3)` = 0,63). Die Rechnung hatte das richtig.
 
 ## 16. Vorbilder
 
