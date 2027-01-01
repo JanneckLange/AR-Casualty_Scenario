@@ -342,7 +342,7 @@ const REITER=[
 function sekunden(){ const rate=Object.keys(ZONEN).reduce((s,z)=>s+(PUNKTE[z]??PUNKTE[z.slice(1)])*(1-REST[F[z]]),0)*1.15; return rate?(.2+.8*F.blut/100-(F.spannung?.4:.27))*3000/rate*(F.langsam?F.faktor:1):Infinity }
 function beschreibe(){
   const el=document.getElementById('beschreibung'), s=sekunden(), warnt=!F.tot&&s<45; el.classList.toggle('warnt',warnt);
-  el.textContent=warnt?`Stirbt ohne Hilfe voraussichtlich nach rund ${Math.max(0,Math.round(s))} s. Vorgesehen sind mindestens 45 s.`:Z==='vorlage'&&klasse(F.vorlage)?klasse(F.vorlage)[1]:TEXT[Z]??'Leicht, mittel und schwer bestimmen, wie stark dieser Körperteil blutet.';
+  el.textContent=warnt?`Stirbt ohne Hilfe voraussichtlich nach rund ${Math.max(0,Math.round(s))} s.`:Z==='vorlage'&&klasse(F.vorlage)?klasse(F.vorlage)[1]:TEXT[Z]??'Leicht, mittel und schwer bestimmen, wie stark dieser Körperteil blutet.';
   document.getElementById('zurueck').disabled=Object.keys(F).every(k=>F[k]===ANFANG[k]);
 }
 function zeigeFenster(){

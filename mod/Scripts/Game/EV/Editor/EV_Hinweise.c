@@ -24,7 +24,6 @@ class EV_FruehHinweis : SCR_BaseAttributeDynamicDescription
 	{
 		super.GetDescriptionData(attribute, attributeUi, uiInfo, param1, param2, param3);
 		param1 = Math.Round(m_fDauerS).ToString();
-		param2 = EV_Abschaetzung.MINDESTZEIT_S.ToString();
 	}
 	
 	//------------------------------------------------------------------------------------------------

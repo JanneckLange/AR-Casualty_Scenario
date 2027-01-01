@@ -69,6 +69,7 @@ Dazu eine Änderung am Kern: Die Verlangsamung endet mit der ersten Blutstillung
 | `.../Ace/EV_Behandlung.c` | vorhanden | Verband beendet die Verlangsamung; Verband und Riechsalz für den Verlauf merken |
 | `.../Ace/EV_Schadensverwaltung.c` | vorhanden | Tourniquet beendet die Verlangsamung, Beginn und Ende des Verlaufs, Abfragen für Fenster und Überblick, `EV_LegeHin(bool erzwungen = false)`. Korrektur: Macht die Mission Spieler unsterblich, nimmt `EV_SetzeTot` die Ausnahme vom Aufräumen zurück |
 | `.../Spiel/EV_Uebernahme.c` | modded `SCR_PlayerController` | nach dem Freigeben hinlegen |
+| `.../Ace/EV_AceSchutz.c` | modded `SCR_BleedingScreenEffect` | fängt den Absturz in ACE beim Übernehmen eines Blutenden ab (V11), bis zur Handprobe nur in der Testwelt |
 | `mod/Configs/Editor/AttributeLists/Edit.conf` mit `.meta` `{F3D6C6D25642352C}` | - | unsere 29 Einträge, Vorlage zuerst |
 | `mod/Configs/EV/Editor/` | - | drei Kategorien mit Name, Symbol und `m_iPriority` 89, 88, 87 (Charakter hat 90, sortiert wird absteigend, `EditorAttributesDialogUI.c`:40) |
 | `mod/Configs/EV/Vorlagen.conf` | - | Titel werden Schlüssel (`#EV-Vorlage_T1_Oberschenkel`) ohne Kategorie, die kommt aus `m_eKlasse`. Eigene Vorlagen dürfen weiter Klartext haben |
@@ -96,6 +97,7 @@ Wo nichts anderes steht, läuft ohne Eintrag an der Figur nur `super`.
 | `SCR_ConsumableItemComponent`: `void ApplyItemEffect(IEntity target, IEntity user, ItemUseParameters animParams, IEntity item, bool deleteItem = true)` | `.c`:32, schon von uns gemodded | bei `SCR_ConsumableBandage` erst Verlangsamung beenden, dann wecken; für den Verlauf merken | gemerkt nur bei laufender Aufzeichnung |
 | `ACE_Medical_MedicationComponent`: `void AddMedication(ACE_Medical_Dose dose)` | ACE Circulation, `.c`:24, Server | Art für den Verlauf merken. CPR und Kochsalz liest jeder Stand selbst ab, dafür gibt es keinen Eingriff mehr | gemerkt nur bei laufender Aufzeichnung |
 | `SCR_PlayerController`: `void SetPossessedEntity(IEntity entity)` | `PC`:328, Server | vorher `GetControlledEntity()` merken, `super`, danach bei einem Verwundeten `EV_LegeHin(true)`. Beim Freigeben schaltet das Spiel die KI ein (`PC`:392) | nichts |
+| `SCR_BleedingScreenEffect`: `override void DisplayControlledEntityChanged(IEntity from, IEntity to)` | ACE Circulation, `.c`:10, im Spiel `.c`:46, Client | **nachträglich, Nutzer 01.01.2027: "ACE Bug in der mod absichern".** `m_pACE_Medical_VitalsComponent` vor `super` setzen statt danach. Ohne das `NULL pointer`, wenn jemand ohne vorherige Figur einen Blutenden übernimmt (V11) | gilt für jede Figur: derselbe Wert, nur einen Aufruf früher |
 
 **Spielerliste:** Dort öffnet "Eigenschaften bearbeiten" nicht mit der Figur, sondern mit dem Stellvertreter `SCR_EditablePlayerDelegateComponent`. Unsere Felder holen die Figur aus `SCR_EditableEntityComponent GetControlledEntity()` (`.c`:90). Der Regler Blut fehlt dort, das Blut einer Vorlage kommt dann aus der Vorlage selbst.
 
@@ -126,7 +128,7 @@ Alle leiten von `EV_BasisAttribut : SCR_BaseValueListEditorAttribute` ab, denn n
 - **Zusammengehörige Felder:** Wird Spannung oder Pneumothorax allein geändert, kommt der andere Wert aus der Figur. Ebenso Zunge und Erbrochenes. Spannung ohne Pneumothorax setzt ihn im Fenster auf 22 %.
 - **Farbe in der Liste:** Zugeklappt zeigt das Spiel den Text in einem `RichTextWidget` (`WLib_ComboBox.layout`:126), die Einträge der offenen Liste in einem einfachen `TextWidget`. Ein eigenes Eintragslayout mit `RichTextWidget` wird in `m_sElementLayout` eingetragen (`SCR_ComboBoxComponent.c`:13). Farbe kommt mit `<color rgba=...>`.
 - **Hinweise:** abgeleitet von `SCR_BaseAttributeDynamicDescription` mit `bool IsValid(notnull SCR_BaseEditorAttribute attribute, notnull SCR_BaseEditorAttributeUIComponent attributeUi)` und `GetDescriptionData(...)` (`.c`:26, :40). Sie erscheinen im Beschreibungsfeld, sobald ein Feld geändert oder berührt wird (`AU`:289 bis :372).
-  - Unter 45 s an Vorlage, Wunden, Pneumothorax, Spannung und Verlangsamung: "Stirbt ohne Hilfe voraussichtlich nach rund 22 s. Vorgesehen sind mindestens 45 s." Gerechnet wie im Log: Blut bis 27 %, mit Spannung bis 40 %, geteilt durch die Blutung, mal Verlangsamung. Verbundene und abgebundene Wunden zählen nicht, solange sie niemand ändert. Die Rate schickt der Server mit, denn ACE setzt die 1,15 nur dort. Er verhindert nichts.
+  - Unter 45 s an Vorlage, Wunden, Pneumothorax, Spannung und Verlangsamung: "Stirbt ohne Hilfe voraussichtlich nach rund 22 s." Die 45 s stehen nicht dabei (Nutzer, 01.01.2027, Handprobe) Gerechnet wie im Log: Blut bis 27 %, mit Spannung bis 40 %, geteilt durch die Blutung, mal Verlangsamung. Verbundene und abgebundene Wunden zählen nicht, solange sie niemand ändert. Die Rate schickt der Server mit, denn ACE setzt die 1,15 nur dort. Er verhindert nichts.
   - Sonst an der Vorlage die Bedeutung: "SK I, rot: sofort behandeln. Stirbt bald, ist mit schneller Hilfe aber zu retten."
 
 **Überblick:** Aufbau nach `entwurf.html`, Variante B. Ein Stand sind zwei ganze Zahlen (Blut, Puls, zwei Drücke, SpO2, Atmung, Kochsalz, CPR), der ganze Verlauf also 242 Zahlen. `GetBloodPressures()` liefert kPa, erst den unteren, dann den oberen Wert; angezeigt wird mmHg. Wirkstärke der Medikamente aus ihrem Alter im Verlauf und den Raten von ACE (Abschnitt 10). Kurven mit `CanvasWidget.SetDrawCommands` und `LineDrawCommand` (Vorbild `SCR_WaypointLinesEditorUIComponent.c`:64), die Liste der Befehle muss gehalten werden.
@@ -325,6 +327,7 @@ Wer als Toter gesetzt wird oder sofort stirbt, hat nur diesen einen Stand. Dort 
 
 **Bekannte Lücken, kommen in die Grenzen:**
 
+- `EV_AceSchutz.c` fängt nur den Wechsel der Figur ab. Derselbe Absturz in ACE bliebe möglich, wenn eine übernommene, blutende Figur in diesem Moment gelöscht wird, oder bei einer blutenden Figur ganz ohne Vitalwerte von ACE (beides nur gelesen, nie gesehen). Abhilfe wäre eine zweite Prüfung in `BlackoutEffect`.
 - Stand der Blutregler beim Öffnen genau auf dem Wert der Vorlage und blutet die Figur bei offenem Fenster weiter, gilt ihr Blut beim Schließen. Den Regler sendet das Spiel nur, wenn er sich geändert hat.
 - Spieler aus der Spielerliste zusammen mit NPC ausgewählt, Vorlage gewählt und danach das Blut verstellt: Der Regler gilt nur für die NPC, der Spieler bekommt das Blut der Vorlage.
 - Mehrere verschiedene Figuren: Der Hinweis zur Zeit bis zum Tod rechnet für Felder ohne Haken mit dem Wert einer der Figuren. Er kann dann eine Figur beschreiben, die es so nicht gibt.

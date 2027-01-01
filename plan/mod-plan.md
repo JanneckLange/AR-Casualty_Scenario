@@ -287,6 +287,7 @@ Alles in den Skripten belegt (01.01.2027), im Spiel noch nicht erprobt. Signatur
 | Daten dafür | alles vom Server, nur solange die Maus darüber steht: beim Überfahren einmal der ganze Verlauf, danach jede Sekunde der neue Stand. So bekommt kein anderer Spieler etwas davon, und es gibt nur eine Quelle. Aufgezeichnet wird am Server alle 5 s, höchstens 121 Werte je Figur, in der Pause nicht. |
 | Rechte | Der Server prüft bei jeder Anfrage `GetManager().IsLimited()`. Das Spiel selbst prüft an diesen Stellen nicht. |
 | Übernahme | Gibt ein Game Master einen übernommenen Verwundeten frei, schaltet `SCR_PlayerController.SetPossessedEntity` dessen KI ein. Danach legt die Mod ihn wieder hin und schaltet sie ab. |
+| Fehler in ACE beim Übernehmen | ACE Dev bricht ab, wenn ein Game Master ohne eigene Figur einen Blutenden übernimmt: `SCR_BleedingScreenEffect` benutzt die Vitalwerte, bevor ACE sie setzt. Die Mod setzt sie vorher (Nutzer, 01.01.2027: "ACE Bug in der mod absichern"). Entfällt, sobald ACE es behebt. |
 | Spielerfiguren | Für ACE ist ein übernommener NPC weiter ein NPC (`ACE_EntityUtils.IsPlayer`). Ein echter Spieler stirbt beim Herzstillstand nicht sofort, er wird bewusstlos und blutet weiter. |
 | Texte | Sprachtabelle `Language/EV_localization`, angemeldet in der `addon.gproj`, deutsch und englisch. Die übrigen 11 Sprachen zeigen auf die englische. |
 

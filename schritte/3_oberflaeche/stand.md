@@ -1,7 +1,7 @@
 # Schritt 3: Oberfläche
 
 Phase: 3 Testen
-Nächster Schritt: Handprobe (`handprobe.md`), Antworten eintragen, dann Stopp 2 vorlegen
+Nächster Schritt: Stopp 2, Freigabe des Nutzers. Danach Phase 4 mit dem Skill `dokumentieren`
 
 - Stopp 1 Plan des Schritts: **freigegeben** 01.01.2027 (Nutzer: "Freigegeben")
 - Stopp 2 Test: offen
@@ -150,7 +150,7 @@ Auf seinen drei Bildern zu sehen und wie im Entwurf: Figur mit Farben und Tropfe
 - Der Lauf war auf Englisch. Deutsche Texte in der Liste hat im Spiel noch niemand gesehen.
 - Neu im Log und von ACE: dem Tubus fehlt ein Material (`material/metal.gamemat`, `UTM_KingLT`), zwei Fehlerzeilen beim ersten Benutzen.
 
-- **Offen für den Nutzer:** Soll `EV_AceSchutz.c` in die Mod? Das wäre ein Eingriff in eine fremde Klasse, der nicht in der freigegebenen Liste steht (`plan.md`, Abschnitt 5).
+- **Entschieden (Nutzer, 01.01.2027, "ACE Bug in der mod absichern"):** `EV_AceSchutz.c` ist aus der Testwelt in die Mod gezogen, Eintrag in `plan.md`, Abschnitt 4.
 
 **Probe 2 (01.01.2027, 16:08 bis 16:19, `logs_2027-01-01_16-04-26`, ganze Messliste 6.1 bis 6.5, zählt nicht als Messung):** durchgelaufen ohne Skriptfehler, 156 Prüfungen gut, keine Abweichung. Spiel auf Englisch.
 
@@ -201,4 +201,5 @@ Erwartet über die Messliste hinaus: M1 (drei verschiedene, alle Reiter angesehe
 - 01.01.2027: Probe 1 dreimal gelaufen. Entwurf um Tote, Ausgeheilte und viele Wunden ergänzt.
 - 01.01.2027: Entwurf der dritten Runde angenommen und danach ohne Todesursache und Ablauf vereinfacht. Punkt 3 geschrieben.
 - 01.01.2027: Überblick vom Nutzer im Spiel angesehen. Entwurf, vierte Runde: Liste der Behandlungen.
-- 01.01.2027: Probe 2 und Messlauf (16:39 bis 16:51, auf Deutsch) ohne Abweichung, `messung.md` geschrieben. Handprobe steht aus.
+- 01.01.2027: Probe 2 und Messlauf (16:39 bis 16:51, auf Deutsch) ohne Abweichung, `messung.md` geschrieben. Handprobe ohne Probleme, nur der Hinweis bei zu frühem Tod wurde gekürzt.
+- 01.01.2027: Schutz vor dem ACE-Absturz in die Mod übernommen, mit dem gekürzten Hinweis im Spiel angesehen. Stopp 2 vorgelegt.

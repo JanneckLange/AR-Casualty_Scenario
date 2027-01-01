@@ -1,6 +1,7 @@
 //------------------------------------------------------------------------------------------------
-//! ACE Dev merkt sich die Vitalwerte der neuen Figur erst nach super. Blutet sie schon, ruft super aber gleich BlackoutEffect und greift auf sie zu:
-//! NULL pointer, sobald ein Game Master ohne eigene Figur einen Blutenden übernimmt (wissen/fehlerkatalog.md, V11)
+//! Fängt einen Fehler in ACE Dev ab (1.5.44): ACE merkt sich die Vitalwerte der neuen Figur erst nach super.
+//! Blutet sie schon, ruft super aber gleich BlackoutEffect und greift auf sie zu. Übernimmt ein Game Master ohne eigene Figur einen Blutenden, bricht das Skript ab.
+//! Hier stehen sie vorher fest, sonst ändert sich nichts
 modded class SCR_BleedingScreenEffect
 {
 	//------------------------------------------------------------------------------------------------

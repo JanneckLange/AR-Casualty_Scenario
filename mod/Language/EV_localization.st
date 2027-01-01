@@ -244,8 +244,8 @@ StringTable {
   }
   CustomStringTableItem "{37A58267C681811E}" {
    Id "EV-Hinweis_Frueh"
-   Target_en_us "Will probably die after about %1 s without help. At least %2 s are intended."
-   Target_de_de "Stirbt ohne Hilfe voraussichtlich nach rund %1 s. Vorgesehen sind mindestens %2 s."
+   Target_en_us "Will probably die after about %1 s without help."
+   Target_de_de "Stirbt ohne Hilfe voraussichtlich nach rund %1 s."
   }
   CustomStringTableItem "{E483D309980281F5}" {
    Id "EV-Vorlage_T1_Oberschenkel"

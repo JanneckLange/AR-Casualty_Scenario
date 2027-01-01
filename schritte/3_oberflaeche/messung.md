@@ -1,6 +1,6 @@
 # Messung Schritt 3: Oberfläche
 
-Maßgeblich ist der Messlauf. Die Proben davor stehen in `stand.md`. Die Handprobe (`handprobe.md`) steht noch aus.
+Maßgeblich ist der Messlauf. Die Proben davor stehen in `stand.md`, die Handprobe am Ende dieser Datei.
 
 ## Messlauf
 
@@ -12,7 +12,7 @@ Maßgeblich ist der Messlauf. Die Proben davor stehen in `stand.md`. Die Handpro
 | Aufbau | bei 66 von 66 Figuren lief die KI vor dem Setzen |
 | Einstellungen | 71 von 71 Werten der Missionen im Spiel zurückgelesen und richtig |
 | Ergebnis | 157 Prüfungen, 157 gut, 0 nicht |
-| Fehlerzeilen | 0 von unseren Skripten. 3 andere: eine Textur der Oberfläche (Herkunft nicht geprüft), zwei vom Larynxtubus aus ACE |
+| Fehlerzeilen | 0 von unseren Skripten. 3 andere: das Kartensymbol in der Werkzeugleiste des Spiels, zwei vom Larynxtubus aus ACE |
 | Zeilen der Mod im Log | 2, beides berechtigte Warnungen vor frühem Tod (M2 und F5) |
 | Rohdaten | `.wz/roh_logs_2027-01-01_16-38-45.txt` (nicht im Git), Auswertung `.wz/probe2_auswerten.mjs` |
 
@@ -147,6 +147,33 @@ Maßgeblich ist der Messlauf. Die Proben davor stehen in `stand.md`. Die Handpro
 ### Nicht geprüft
 
 - Mehrspieler: echter Client, Dedicated Server
-- Panel und Überblick an den Rändern des Bildschirms (Handprobe)
-- Fenster aus der Spielerliste von Hand geöffnet. Der Lauf benutzt denselben Stellvertreter, aber nicht den Klick (Handprobe)
 - P7 über den Lauf hinaus: ob die Wunde blutet, wenn der Schaden wieder an ist
+
+## Handprobe
+
+01.01.2027, 16:55 bis 17:02 Uhr, auf Deutsch, durch den Nutzer. Fragen und Antworten stehen in `handprobe.md`. Hier zählt sein Urteil, gemessen wurde dabei nichts.
+
+| Was | Ergebnis | Urteil |
+|---|---|---|
+| Drei Reiter an einem und an mehreren NPC, Vorlagen, Wunden | "gut alleine und mehree" | gut |
+| Hinweis bei zu frühem Tod | erscheint, der Satz mit den 45 s soll weg | **geändert**, siehe unten |
+| Überblick, auch an den Rändern | "passt" | gut |
+| Verlangsamten verbinden | läuft danach normal | gut |
+| Verwundeten übernehmen, aufstehen, zurück | legt sich wieder hin | gut |
+| Reiter aus der Spielerliste | da | gut |
+| Texte auf Deutsch und Englisch | "alles gut" | gut |
+| Log | keine Fehlerzeile unserer Skripte, Karte ohne Fehler (V09). Neunmal das Kartensymbol des Spiels | gut |
+
+**Danach geändert:** Der Hinweis lautet jetzt nur noch "Stirbt ohne Hilfe voraussichtlich nach rund 22 s." ("Will probably die after about 22 s without help."). Gerechnet wird unverändert. Geprüft im Nachtrag.
+
+## Nachtrag: gekürzter Hinweis und Schutz vor dem ACE-Absturz
+
+01.01.2027, 17:07 bis 17:10 Uhr (`logs_2027-01-01_17-07-06`), durch den Nutzer. `EV_AceSchutz.c` liegt jetzt in der Mod statt in der Testwelt (V11), der Code ist derselbe wie im Messlauf.
+
+| Was | Ergebnis | Urteil |
+|---|---|---|
+| Ohne eigene Figur einen wartenden, blutenden Verwundeten übernehmen | "Sieht gut aus", im Log kein `NULL pointer` | gut |
+| Hinweis bei Hals "schwer" | "Sieht gut aus" | gut |
+| Log | keine Fehlerzeile unserer Skripte. Der Nutzer hat zwei fremde gemeldet: Kartensymbol des Spiels, fehlendes Material am Larynxtubus von ACE (V27) | gut |
+
+Dass wirklich ohne eigene Figur übernommen wurde, steht nicht im Log, es beruht auf der Anleitung. Gemessen ist dieser Fall im Messlauf (U3, `eigeneFigur=0`).
