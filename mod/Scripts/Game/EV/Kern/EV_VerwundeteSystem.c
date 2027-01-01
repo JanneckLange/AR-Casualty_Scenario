@@ -1,11 +1,12 @@
 //------------------------------------------------------------------------------------------------
-//! Weckt pausierte Verwundete, sobald ein Spieler nahe genug ist, und hält die Ereignisse bereit. Läuft nur auf dem Server
-//! und nur, solange jemand mit Weckradius pausiert.
+//! Weckt pausierte Verwundete, sobald ein Spieler nahe genug ist, zeichnet den Verlauf der übrigen auf und hält die Ereignisse bereit.
+//! Läuft nur auf dem Server und nur, solange jemand mit Weckradius pausiert oder aufgezeichnet wird.
 class EV_VerwundeteSystem : GameSystem
 {
 	protected static const float TAKT_S = 0.25;
 	
 	protected ref array<SCR_CharacterDamageManagerComponent> m_aPausierte = {};
+	protected ref array<SCR_CharacterDamageManagerComponent> m_aAufgezeichnete = {};
 	protected ref ScriptInvokerEntity2 m_OnGeweckt = new ScriptInvokerEntity2();
 	protected ref ScriptInvokerEntity m_OnGestorben = new ScriptInvokerEntity();
 	protected float m_fSeitTaktS = 0;
@@ -40,7 +41,13 @@ class EV_VerwundeteSystem : GameSystem
 	//------------------------------------------------------------------------------------------------
 	override protected void OnInit()
 	{
-		Enable(!m_aPausierte.IsEmpty());
+		Enable(IstNoetig());
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	protected bool IstNoetig()
+	{
+		return !m_aPausierte.IsEmpty() || !m_aAufgezeichnete.IsEmpty();
 	}
 	
 	//------------------------------------------------------------------------------------------------
@@ -49,6 +56,17 @@ class EV_VerwundeteSystem : GameSystem
 	{
 		if (!m_aPausierte.Contains(verwaltung))
 			m_aPausierte.Insert(verwaltung);
+		
+		if (!IsEnabled())
+			Enable(true);
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! Auch hier ohne Abmelden: Wer geheilt oder tot ist, fällt beim nächsten Takt heraus
+	void ZeichneAuf(notnull SCR_CharacterDamageManagerComponent verwaltung)
+	{
+		if (!m_aAufgezeichnete.Contains(verwaltung))
+			m_aAufgezeichnete.Insert(verwaltung);
 		
 		if (!IsEnabled())
 			Enable(true);
@@ -75,8 +93,38 @@ class EV_VerwundeteSystem : GameSystem
 		if (m_fSeitTaktS < TAKT_S)
 			return;
 		
+		float dauerS = m_fSeitTaktS;
 		m_fSeitTaktS = 0;
 		
+		NimmVerlaufAuf(dauerS);
+		
+		if (!m_aPausierte.IsEmpty())
+			WeckeNahe();
+		
+		if (!IstNoetig())
+			Enable(false);
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	protected void NimmVerlaufAuf(float dauerS)
+	{
+		for (int i = m_aAufgezeichnete.Count() - 1; i >= 0; i--)
+		{
+			SCR_CharacterDamageManagerComponent verwaltung = m_aAufgezeichnete[i];
+			EV_Verlauf verlauf;
+			if (verwaltung)
+				verlauf = verwaltung.EV_GetVerlauf();
+			
+			if (!verlauf || verlauf.IstBeendet())
+				m_aAufgezeichnete.Remove(i);
+			else if (verwaltung.EV_GetZeitfaktor() > 0)
+				verlauf.Zaehle(verwaltung, dauerS);
+		}
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	protected void WeckeNahe()
+	{
 		array<IEntity> spieler = {};
 		array<vector> orte = {};
 		SammleSpieler(spieler, orte);
@@ -98,9 +146,6 @@ class EV_VerwundeteSystem : GameSystem
 			if (naher >= 0)
 				verwaltung.EV_Wecke(spieler[naher]);
 		}
-		
-		if (m_aPausierte.IsEmpty())
-			Enable(false);
 	}
 	
 	//------------------------------------------------------------------------------------------------

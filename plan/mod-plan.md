@@ -44,7 +44,7 @@ Drei Reiter neben "Charakter": Verwundung (Vorlage, tot, Pause, Verlangsamung), 
 |---|---|---|
 | Vorlage | fertige Fälle aus Abschnitt 7 | keine |
 | Wunden | 17 Körperteile, je keine / leicht / mittel / schwer | wie vorgefunden |
-| Blutverlust | der vorhandene Regler "Blut" im Reiter Charakter. Er zählt ab der Todesgrenze: 0 % ist tot, 69 % dort sind 75 % Füllstand | wie vorgefunden |
+| Blutverlust | der vorhandene Regler "Blut" im Reiter Charakter. Er zeigt direkt den Füllstand: 75 dort sind 75 % (gemessen 01.01.2027, vorher falsch als 69 gerechnet). 0 ist tot | wie vorgefunden |
 | Atmung | Pneumothorax in %, Spannungspneumothorax, Zunge verlegt, Erbrochenes | wie vorgefunden |
 | Zustand | bewusstlos (nur setzen, aufwachen lässt ihn ACE), Schmerz; tot | nach ACE |
 | Pause | nein / bis ein Spieler näher kommt / bis von Hand oder per Skript geweckt; Radius | nein; Radius 5 m |
@@ -70,10 +70,15 @@ Drei Reiter neben "Charakter": Verwundung (Vorlage, tot, Pause, Verlangsamung), 
 
 Entwurf zum Ansehen: `schritte/3_oberflaeche/entwurf.html`. Der Nutzer hat ihn am 01.01.2027 angenommen ("Passt so"), gebaut wird nach Anordnung A, neben dem vorhandenen Panel.
 
-- Bei jeder Figur, NPC und Spieler, nur für den Game Master. Unverletzte bekommen eine kurze Fassung.
+- Bei jeder Figur, NPC und Spieler, nur für den Game Master. Wer keine Wunde hat und normale Werte, bekommt eine kurze Fassung. Schmerz steht dort dabei: ACE lässt ihn bis zu 15 min nachklingen, auch wenn alle Wunden zu sind.
 - **Zustand:** pausiert, verlangsamt, normal oder tot; Bewusstsein, Atemweg, Lunge, Schmerz, Gehirn; Körperbild mit den Wunden und ihrer Blutung.
-- **Verlauf der letzten 10 Minuten ohne die Zeit in der Pause** (Nutzer, 01.01.2027): Kurven für Blut, Puls, Blutdruck, SpO2 und Atmung, darunter Blutstillung, Kochsalz, CPR und Medikamente.
-- Der Verlauf beginnt mit dem Wecken, bei anderen Figuren mit der ersten Verletzung. Mit dem Tod bleibt er stehen, mit dem Heilen ist er gelöscht.
+- **Die Wunden zeigt eine gezeichnete Figur, keine Liste** (Nutzer, 01.01.2027: "Ein blutungszeichen und farbe der region könnten blutung und verletzungsgrad anzeigen"). Farbe je Region für die schwerste Wunde, ein bis drei Tropfen für ihre Blutung, ein weißer Streifen quer über Arm oder Bein für das Tourniquet (Nutzer: "das war offensichtlicher"). Form nach dem Entwurf, dritte Runde, angenommen am 01.01.2027 ("der plan ist okay und kann starten").
+- An der Figur ist auch zu sehen, was gerade angelegt ist: ein Kochsalzbeutel direkt am rechten Arm (Nutzer: "Saline geht nur eine, die ist dann direkt am arm, nie am bein"), Larynxtubus, Sauerstoffmaske (Nutzer, 01.01.2027: "können wir auch eine grafik mit einbauen, wenn wir saline, tubus, o2 maske haben").
+- **Eingeteilt wird nach Körperregion**, so wie man verbindet: Kopf, Oberkörper, Unterkörper, linker und rechter Arm, linkes und rechtes Bein (Nutzer, 01.01.2027: "Im overview reicht körperregion wie man sie auch verbindet"). Je Region die schwerste Wunde und was die Region zusammen verliert.
+- **Tote zeigen dasselbe wie Lebende:** Status "tot", alle Werte (Puls und Atmung 0) und den Verlauf bis zum Tod. Auch die Liste der Behandlungen bleibt stehen. Eine Todesursache oder einen Ablauf des Geschehenen gibt es nicht (Nutzer, 01.01.2027: "Wir brauchen keine funkiton zur ermittlung der ursache oder mehr infos die extra berechnet und gespeichert werden müssen").
+- **Verlauf der letzten 10 Minuten ohne die Zeit in der Pause** (Nutzer, 01.01.2027): Kurven für Blut, Puls, Blutdruck, SpO2 und Atmung, darunter CPR und die Behandlungen.
+- **Behandlungen stehen als Liste im Verlauf, nicht als Balken** (Nutzer, 01.01.2027: "Medication und bandage (ort) in den verlauf (wenn daten von ace vorhanden), keinen graphen. Saline mit in den blood graphen integieren"): Zeit, was, Körperregion, bei Medikamenten die Wirkstufe (Nutzer: "steigt an, höhepunkt, etc"). Zwei Spalten, höchstens 16 Einträge; darüber fallen zuerst Riechsalz, dann Verbände, dann Medikamente ohne Wirkung weg. Kochsalz ist eine Fläche in der Blutkurve. Wer ein Medikament bekommen hat, das noch wirkt, hat auch ohne Wunde die große Ansicht. Beide Spalten sind gleich lang. Form nach dem Entwurf, achte Runde, angenommen am 01.01.2027 ("Ja, so bauen"), gebaut und im Spiel angesehen ("Ja, alles passt").
+- Der Verlauf beginnt mit dem Wecken, bei anderen Figuren mit der ersten Blutung oder Behandlung. Mit dem Tod bleibt er stehen, mit dem Heilen ist er gelöscht.
 - Die Stärke der Blutung heißt so wie bei den Sanitätern (Schwellen des Spiels). Resilienz und Gesundheit stehen nicht mehr als Zahl da: "Bewusstsein" und die Wunden sagen dasselbe.
 
 ## 4. Pause
@@ -97,7 +102,7 @@ nach 13:19 min.
 
 - Sie wirkt auf alle Ursachen der Verschlechterung: Blutverlust, Pneumothorax, Erbrechen, sinkende Sättigung bei verlegtem Atemweg, Gehirnschaden.
 - Sie wirkt nie auf die Behandlung: Verbände, Infusion, Medikamente, Wiederbelebung und Erholung laufen normal schnell. Ist der Atemweg frei, steigt die Sättigung normal.
-- **Sie endet mit der ersten Blutstillung** und kommt von selbst nicht wieder. Nutzer, 01.01.2027: "verlangsamung wird deaktiviert, wenn erster verband oder TQ angelegt wird. also erste blutungsstillende maßnahmen eingeleitet werden". Geplant für Schritt 3, noch nicht gebaut.
+- **Sie endet mit der ersten Blutstillung** und kommt von selbst nicht wieder. Nutzer, 01.01.2027: "verlangsamung wird deaktiviert, wenn erster verband oder TQ angelegt wird. also erste blutungsstillende maßnahmen eingeleitet werden". Gebaut in Schritt 3, nicht geprüft.
   Es zählen Verband und Tourniquet, gleich ob Spieler oder NPC ihn anlegt. Danach läuft alles an dieser Figur normal, auch eine zweite Wunde oder ein Pneumothorax. Andere Handgriffe beenden sie nicht, auch nicht "Blutung stoppen" des Game Masters.
 - Die Anzeige für Sanitäter bleibt richtig: Eine schwere Blutung heißt weiter "schwer", das Blut sinkt nur langsamer.
 
@@ -145,7 +150,7 @@ Liste in einer Konfigurationsdatei, frei änderbar, auch die Namen der Klassen. 
   In der Handprobe (01.01.2027) brauchte ein geübter Spieler 8,5 bis 9,6 s je Handgriff und rettete beide T4, obwohl er mit Verbänden begann.
   Ohne Verbände stirbt er. Bewusst gibt es keine Frist und keinen Schalter.
 - **Keine offene Leistenschlagader.** Sie blutet in ACE erst unter 60 % der Zone und tötet dann selbst bei vollem Blut nach rund 0:31 min, also immer vor den 45 s. Dasselbe gilt für den Hals ab "mittel" (0:41 min), am Hals geht nur "leicht" (1:19 min).
-- **Eigene Zusammenstellungen** können unter 45 s fallen. Die Mod ändert daran nichts, sie warnt: per Skript im Log, im Fenster des Game Masters mit einem Hinweis (Schritt 3).
+- **Eigene Zusammenstellungen** können unter 45 s fallen. Die Mod ändert daran nichts, sie warnt: per Skript im Log mit "[Casualty Scenario]" davor, im Fenster des Game Masters mit einem Hinweis (Schritt 3).
 - **Kein Schmerz in den Vorlagen.** Nutzer, 01.01.2027: "Schmerz nur bei spielern relevant im ui". Das Feld bleibt für eigene Fälle.
 - **Tote** werden als Tote gesetzt. Das Spiel räumt Leichen nach 10 Minuten weg, diese sind davon ausgenommen. Wer erst später stirbt, wird wie üblich weggeräumt.
 - Pneumothorax: ACE würfelt je Minute, der erste Wurf kommt 0 bis 60 s nach dem Wecken. Mit Spannung verschlechtert jeder Wurf, ohne 73 %. Beim Fall mit Spannung stirbt er vorher am Blutverlust, die Zeit ist deshalb fest.
@@ -273,7 +278,7 @@ Alles in den Skripten belegt (01.01.2027), im Spiel noch nicht erprobt. Signatur
 | Teil | Weg |
 |---|---|
 | Reiter | drei eigene Kategorien (`SCR_EditorAttributeCategory`) und unsere Attribute in `AttributeLists/Edit.conf`. Ab zwei Reitern zeigt das Spiel nur beim aktiven den Namen, sonst das Symbol (`AttributesDialog.layout`:8). Geöffnet wird mit "Eigenschaften bearbeiten", ohne Eingriff. Aus der Spielerliste kommt dabei nicht die Figur, sondern ein Stellvertreter (`SCR_EditablePlayerDelegateComponent`): Unsere Attribute holen sich die Figur aus `GetControlledEntity()`, der Reiter Charakter fehlt dort. |
-| Blut | `SCR_BloodEditorAttribute` bleibt der einzige Regler. Die Vorlage stellt ihn mit Umrechnung (ACE: tot bei 20 % Füllstand). Ein Eingriff ist nicht nötig: Das Spiel schreibt den Regler, bevor wir unseren Fall anwenden, und wir lesen das Blut vor dem Heilen aus der Figur. |
+| Blut | `SCR_BloodEditorAttribute` bleibt der einzige Regler. Die Vorlage stellt ihn. Er zählt ab `GetDamageStateThreshold(DESTROYED)`, und das ist mit ACE 0 und nicht 20 % (gemessen 01.01.2027). Ein Eingriff ist nicht nötig: Das Spiel schreibt den Regler, bevor wir unseren Fall anwenden, und wir lesen das Blut vor dem Heilen aus der Figur. |
 | Felder | eigene Attribute mit `ReadVariable`, `WriteVariable`. Jede Wunde ist eine eigene kleine Klasse: Das Spiel rät bei Figuren von mehrfach benutzten Klassen ab (`SCR_BaseEditorAttribute.c`:102), und `SetAttributeVariable` trifft je Klasse nur die erste. Die Vorlage füllt die anderen Felder über `UpdateInterlinkedVariables`. |
 | Setzen | Der Server bekommt nur geänderte Felder, und zwar Feld für Feld, nicht Figur für Figur. `WriteVariable` sammelt daher nur, gesetzt wird einmal je Figur nach dem letzten Feld (`GetOnAttributesConfirm`). Was nicht geändert wurde, kommt aus dem Zustand der Figur. |
 | Hinweis unter 45 s | eigene `SCR_BaseAttributeDynamicDescription` an Vorlage, Wunden, Blut, Pneumothorax, Spannung und Verlangsamung. Die Blutungsrate je Zone schickt der Server mit: ACE setzt die 1,15 nur dort. |

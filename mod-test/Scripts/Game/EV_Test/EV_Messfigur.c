@@ -34,7 +34,7 @@ class EV_Befehl
 	string m_sText;
 	string m_sZone;
 	bool m_bAbBeginn = false;           //!< Zeit ab dem Setzen, sonst ab dem Ende des Einrechnens
-
+	
 	//------------------------------------------------------------------------------------------------
 	void EV_Befehl(float nachS, EV_EBefehl art, float wert = 0, string text = "", string zone = "")
 	{
@@ -60,7 +60,7 @@ class EV_Messfigur
 	bool m_bAtemwegFreihalten = false;
 	ref EV_Verwundung m_ZweiterFall;    //!< wird später auf dieselbe Figur gesetzt
 	float m_fZweiterNachS;              //!< ab dem ersten Setzen
-
+	
 	// Ab Schritt 2
 	ref array<ref EV_Befehl> m_aBefehle = {};
 	ResourceName m_sPrefab;             //!< leer = Schütze
@@ -71,7 +71,7 @@ class EV_Messfigur
 	vector m_vStartOrt;
 	float m_fWegMaxM = 0;
 	bool m_bVerschwunden = false;
-
+	
 	IEntity m_Figur;
 	SCR_CharacterDamageManagerComponent m_Verwaltung;
 	SCR_CharacterControllerComponent m_Steuerung;
@@ -79,14 +79,18 @@ class EV_Messfigur
 	float m_fStart = -1;                //!< Spielzeit in s, ab hier zählt T
 	float m_fGeweckt = -1;
 	bool m_bTot = false;
-
+	
+	protected static const float SPAETESTENS_S = 30;
+	protected ref map<string, string> m_mZuletzt = new map<string, string>();
+	protected ref map<string, float> m_mZuletztUm = new map<string, float>();
+	
 	//------------------------------------------------------------------------------------------------
 	void EV_Messfigur(string name, EV_Verwundung fall = null)
 	{
 		m_sName = name;
 		m_Fall = fall;
 	}
-
+	
 	//------------------------------------------------------------------------------------------------
 	EV_Befehl Dann(float nachS, EV_EBefehl art, float wert = 0, string text = "", string zone = "")
 	{
@@ -94,7 +98,20 @@ class EV_Messfigur
 		m_aBefehle.Insert(befehl);
 		return befehl;
 	}
-
+	
+	//------------------------------------------------------------------------------------------------
+	//! Hält das Log lesbar: Messwerte, die stehen bleiben, kommen nur alle 30 s
+	//! \param[in] art der Messzeile
+	bool IstNeu(string art, string werte, float jetzt)
+	{
+		if (m_mZuletzt.Contains(art) && m_mZuletzt.Get(art) == werte && jetzt - m_mZuletztUm.Get(art) < SPAETESTENS_S)
+			return false;
+		
+		m_mZuletzt.Set(art, werte);
+		m_mZuletztUm.Set(art, jetzt);
+		return true;
+	}
+	
 	//------------------------------------------------------------------------------------------------
 	void SetzePlatz(float x, float z)
 	{

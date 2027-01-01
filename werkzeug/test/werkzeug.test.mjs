@@ -35,3 +35,42 @@ test('45 s: keine Vorlage stirbt früher', () => assert.deepEqual(zuFrueh(), [])
 test('45 s: ein zu schwerer Fall wird gefunden', () => assert.deepEqual(zuFrueh({ Leistenschlagader: { rate: 82, blut: 1 }, gut: { rate: 10 } }), ['Leistenschlagader']));
 test('45 s: gilt auch für eine geänderte Vorlagendatei', () => { const conf = z => `EV_VorlagenListe {\n m_aVorlagen {\n  EV_Vorlage "{1}" {\n   m_sKennung "X"\n   m_aWunden {\n    EV_VorlagenWunde "{2}" {\n     m_sZone "Hips"\n     m_fZustand ${z}\n    }\n   }\n   m_fBlut 0.6\n  }\n }\n}\n`; assert.deepEqual(zuFrueh(liesVorlagen(conf(0.3))), ['X']); assert.deepEqual(zuFrueh(liesVorlagen(conf(0.8))), []); assert.throws(() => liesVorlagen(conf(0.3).replace('Hips', 'LeftLeg')), /unbekannte Trefferzone/); });
 test('ACE-Stand ist eingetragen', () => { const g = JSON.parse(fs.readFileSync(path.join(import.meta.dirname ?? path.dirname(new URL(import.meta.url).pathname.slice(1)), '../ace_stand.json'), 'utf8')).gelesen; assert.ok(Object.keys(g).some(k => /MedicalCirculation/.test(k))); });
+
+// Enforce leert die Liste, bevor es aus ihr liest (V13)
+const liestSichSelbst = text => text.split('\n').flatMap((z, i) => /(?<![\w.])(\w+) = \{[^}]*(?<![\w.])\1\[/.test(z.replace(/\/\/.*/, '')) ? [i + 1] : []);
+test('Skripte: keine Liste wird aus sich selbst neu angelegt', () => { assert.deepEqual(liestSichSelbst('a = {b[0], c[1]};\n\tpunkte = {punkte[i], punkte[i + 1]};\n// x = {x[0]}'), [2]);
+  for (const ordner of ['mod', 'mod-test']) for (const p of alle(ordner, /\.c$/)) assert.deepEqual(liestSichSelbst(lies(p)), [], p); });
+// Findet keine Dialoge, auch nicht "Eigenschaften bearbeiten" (V12)
+const nimmtTopMenu = text => text.split('\n').flatMap((z, i) => /\bGetTopMenu\(/.test(z.replace(/\/\/.*/, '')) ? [i + 1] : []);
+test('Skripte: kein Fenster über GetTopMenu', () => { assert.deepEqual(nimmtTopMenu('// GetTopMenu()\nx = GetMenuManager().GetTopMenu();'), [2]);
+  for (const ordner of ['mod', 'mod-test']) for (const p of alle(ordner, /\.c$/)) assert.deepEqual(nimmtTopMenu(lies(p)), [], p); });
+// Ein leerer Slot erbt nur mit der Kennung der Vorlage, sonst setzt er deren Ausrichtung zurück (V16)
+const SLOTS_DES_SPIELS = ['5DB8C57A14F7A8AF'], leereSlots = text => [...text.matchAll(/Slot \w+ "\{([0-9A-F]{16})\}" \{\s*\}/g)].map(m => m[1]).filter(id => !SLOTS_DES_SPIELS.includes(id));
+test('Layouts: kein leerer Slot mit eigener Kennung', () => { assert.deepEqual(leereSlots('Slot OverlayWidgetSlot "{5DB8C57A14F7A8AF}" {\n }\nSlot OverlayWidgetSlot "{3AE0447EC93FB272}" {\n }\nSlot LayoutSlot "{4A6876F21ADCDCE7}" {\n  HorizontalAlign 0\n }'), ['3AE0447EC93FB272']);
+  for (const p of alle('mod/UI', /\.layout$/)) assert.deepEqual(leereSlots(lies(p)), [], p); });
+
+// Texte der Mod: Ein fehlender Schlüssel fällt im Spiel nur dem auf, der das Spiel in dieser Sprache hat
+const WURZEL = path.join(import.meta.dirname ?? path.dirname(new URL(import.meta.url).pathname.slice(1)), '../..'), lies = p => fs.readFileSync(path.join(WURZEL, p), 'utf8');
+const alle = (ordner, art) => fs.readdirSync(path.join(WURZEL, ordner), { withFileTypes: true }).flatMap(e => e.isDirectory() ? alle(ordner + '/' + e.name, art) : art.test(e.name) ? [ordner + '/' + e.name] : []);
+const liste = (text, block) => [...text.split(new RegExp(`^ ${block} \\{$`, 'm'))[1].split(/^ \}$/m)[0].matchAll(/^  "((?:[^"\\]|\\.)*)"$/gm)].map(m => m[1]);
+const sprache = s => { const t = lies(`mod/Language/EV_localization.${s}.conf`), ids = liste(t, 'Ids'), texte = liste(t, 'Texts'); assert.equal(ids.length, texte.length, s + ': Listen verschieden lang'); return new Map(ids.map((id, i) => [id, texte[i]])); };
+// V24: Ins Log schreibt nur eine Stelle je Projekt, sonst fehlt der Name davor oder derselbe Satz steht hundertfach da
+const schreibtSelbst = text => text.split('\n').flatMap((z, i) => /\b(Print|PrintFormat|PrintToTty)\s*\(|\bDebug\.Error/.test(z.replace(/\/\/.*/, '')) ? [i + 1] : []);
+test('Log: nur EV_Log und EV_Mess schreiben, mit dem Namen davor', () => {
+  assert.deepEqual(schreibtSelbst('// Print("a")\nPrint("b");\n  PrintFormat("c");\nEV_Log.Warne("d");\nFlaschenPrint2();'), [2, 3]);
+  for (const [ordner, stelle, name] of [['mod/Scripts', 'EV_Log.c', '[Casualty Scenario] '], ['mod-test/Scripts', 'EV_Mess.c', '[Casualty Scenario Test] EV_MESS ']]) {
+    for (const d of alle(ordner, /\.c$/)) if (!d.endsWith('/' + stelle)) assert.deepEqual(schreibtSelbst(lies(d)), [], d + ' schreibt am Log-Helfer vorbei');
+    const t = lies(alle(ordner, /\.c$/).find(d => d.endsWith('/' + stelle))), zeilen = t.split('\n').filter(z => /\bPrint\(/.test(z));
+    assert.ok(t.includes(`NAME = "${name}"`) && zeilen.length && zeilen.every(z => z.includes('Print(NAME + ')), stelle);
+  }
+});
+
+test('Texte: jeder benutzte Schlüssel ist deutsch und englisch da', () => {
+  const de = sprache('de_de'), en = sprache('en_us'), code = alle('mod', /\.(c|conf|layout)$/).filter(p => !p.includes('/Language/')).map(lies).join('\n');
+  const namen = (text, muster) => [...text.match(muster)[1].matchAll(/\w+/g)].map(m => m[0]), klassen = namen(lies('mod/Scripts/Game/EV/Kern/EV_Vorlagen.c').replace(/\/\/.*/g, ''), /enum EV_ESichtungsklasse\s*\{([^}]*)\}/), zonen = namen(lies('mod/Scripts/Game/EV/Editor/EV_Fensterwerte.c'), /ZONEN = \{([^}]*)\}/);
+  const teile = { 'EV-Klasse_': klassen, 'EV-Hinweis_': klassen, 'EV-Zone_': zonen, 'EV-Medikament_': ['EPINEPHRINE', 'METOPROLOL', 'MORPHINE', 'NALOXONE', 'PHENYLEPHRINE'], 'EV-Region_': [...lies('mod/Scripts/Game/EV/Editor/EV_Lage.c').match(/REGIONEN = \{([^}]*)\}/)[1].matchAll(/ECharacterHitZoneGroup\.(\w+)/g)].map(m => m[1]), 'EV-Wert_': [...new Set([...lies('mod/Scripts/Game/EV/Editor/EV_Ueberblick.c').matchAll(/Befund\("(\w+)"/g)].map(m => m[1]))] };
+  assert.ok(teile['EV-Wert_'].length >= 11); assert.equal(teile['EV-Region_'].length, 7);
+  const benutzt = new Set([...code.matchAll(/#(EV-\w+)(" \+)?/g)].flatMap(([, id, weiter]) => { if (!weiter) return [id]; assert.ok(teile[id], id + ': zusammengesetzt, hier eintragen'); return teile[id].map(t => id + t); }));
+  assert.ok(benutzt.size > 80); assert.deepEqual([...benutzt].filter(id => !de.get(id) || !en.get(id)), []); assert.deepEqual([...de.keys()], [...en.keys()]);
+  const stellen = t => [...new Set(t.match(/%\d/g) ?? [])].sort().join(); assert.deepEqual([...de.keys()].filter(id => stellen(de.get(id)) !== stellen(en.get(id))), [], 'Platzhalter verschieden');
+  const st = lies('mod/Language/EV_localization.st'); assert.deepEqual([...st.matchAll(/^   Id "(.*)"$/gm)].map(m => m[1]), [...de.keys()], 'Tabelle und Listen verschieden'); });

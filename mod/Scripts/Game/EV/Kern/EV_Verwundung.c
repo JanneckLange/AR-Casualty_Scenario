@@ -44,7 +44,7 @@ class EV_Verwundung
 		EV_Vorlage vorlage = liste.Finde(kennung);
 		if (!vorlage)
 		{
-			Print(string.Format("EV: Vorlage '%1' gibt es nicht", kennung), LogLevel.WARNING);
+			EV_Log.Warne(string.Format("Vorlage '%1' gibt es nicht", kennung));
 			return null;
 		}
 		

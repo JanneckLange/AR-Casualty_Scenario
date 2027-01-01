@@ -53,7 +53,7 @@ export function log(_, o) {
   const bekannt = lies(path.join(WURZEL, 'werkzeug/log_bekannt.txt')).split(/\r?\n/).filter(x => x && !x.startsWith('#')).map(x => new RegExp(x)), r = werteAus(lies(p), bekannt), max = +o.max || 15;
   console.log(`${path.basename(path.dirname(p))}: ${r.zeilen} Zeilen, ${r.fehler} Fehlerzeilen, ${r.arten.length} verschiedene${r.egal ? `; dazu ${r.egal} bekannte des Spiels` : ''}`);
   for (const a of r.arten.slice(0, max)) console.log(`${a.n}x Zeile ${a.zeile}: ${a.text}`); if (r.arten.length > max) console.log(`... ${r.arten.length - max} weitere (--max=)`);
-  if (o.suche) { const re = new RegExp(o.suche); lies(p).split(/\r?\n/).forEach((t, i) => { if (re.test(t)) console.log(`${i + 1}: ${t.slice(0, 220)}`); }); } return r.fehler ? 1 : 0;
+  if (o.suche) { const re = new RegExp(o.suche); lies(p).split(/\r?\n/).forEach((t, i) => { if (re.test(t)) console.log(`${i + 1}: ${t.slice(0, 900)}`); }); } return r.fehler ? 1 : 0;
 }
 
 /** Mod nach ziel packen. Liefert den Pfad der .pak oder null */

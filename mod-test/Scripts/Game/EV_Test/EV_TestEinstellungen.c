@@ -13,7 +13,7 @@ modded class ArmaReforgerScripted
 		SCR_MissionHeader kopf = SCR_MissionHeader.Cast(MissionHeader.ReadMissionHeader("{EAE97585554AEBF9}Missions/EV_Messwelt.conf"));
 		if (!kopf)
 		{
-			Print("EV_MESS FEHLER Missionskopf nicht lesbar", LogLevel.ERROR);
+			EV_Mess.Schreibe("FEHLER Missionskopf nicht lesbar", LogLevel.ERROR);
 			return;
 		}
 		
@@ -58,7 +58,7 @@ class EV_TestEinstellungen
 		ACE_Medical_Breathing_Settings atmung = ACE_SettingsHelperT<ACE_Medical_Breathing_Settings>.GetModSettings();
 		if (!kern || !zonen || !kreislauf || !atmung)
 		{
-			Print("EV_MESS FEHLER ACE-Einstellungen fehlen", LogLevel.ERROR);
+			EV_Mess.Schreibe("FEHLER ACE-Einstellungen fehlen", LogLevel.ERROR);
 			return false;
 		}
 		
@@ -134,7 +134,7 @@ class EV_TestEinstellungen
 		Vergleiche("atmung.m_fDefaultPalvCO2KPA", atmung.m_fDefaultPalvCO2KPA, 5.21);
 		Vergleiche("atmung.m_bPaCO2Enabled", atmung.m_bPaCO2Enabled, 1);
 		
-		Print(string.Format("EV_MESS EINSTELLUNGEN geprueft=%1 falsch=%2 SpO2_instabil=%3 SpO2_kritisch=%4 SpO2_herzstillstand=%5", s_iGeprueft, s_iFalsch, kreislauf.m_UnstableThresholds.m_fSpO2, kreislauf.m_CriticalThresholds.m_fSpO2, kreislauf.m_CardiacArrestThresholds.m_fSpO2));
+		EV_Mess.Schreibe(string.Format("EINSTELLUNGEN geprueft=%1 falsch=%2 SpO2_instabil=%3 SpO2_kritisch=%4 SpO2_herzstillstand=%5", s_iGeprueft, s_iFalsch, kreislauf.m_UnstableThresholds.m_fSpO2, kreislauf.m_CriticalThresholds.m_fSpO2, kreislauf.m_CardiacArrestThresholds.m_fSpO2));
 		return s_iFalsch == 0;
 	}
 	
@@ -146,6 +146,6 @@ class EV_TestEinstellungen
 			return;
 		
 		s_iFalsch++;
-		Print(string.Format("EV_MESS FALSCH %1 ist=%2 soll=%3", name, ist, soll), LogLevel.WARNING);
+		EV_Mess.Schreibe(string.Format("FALSCH %1 ist=%2 soll=%3", name, ist, soll), LogLevel.WARNING);
 	}
 }

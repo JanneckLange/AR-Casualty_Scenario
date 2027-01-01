@@ -5,8 +5,18 @@ modded class SCR_ConsumableItemComponent
 	//------------------------------------------------------------------------------------------------
 	override void ApplyItemEffect(IEntity target, IEntity user, ItemUseParameters animParams, IEntity item, bool deleteItem = true)
 	{
+		// Zuerst das Tempo: Wer noch pausiert, wacht dann gleich mit normaler Zeit auf
+		bool verband = SCR_ConsumableBandage.Cast(m_ConsumableEffect) != null;
+		if (verband)
+			EV_Verwundete.BeendeVerlangsamung(target);
+		
 		if (SCR_ConsumableEffectHealthItems.Cast(m_ConsumableEffect))
 			EV_Verwundete.WeckeDurchBehandlung(target, user);
+		
+		if (verband)
+			EV_Verwundete.MerkeVerband(target, animParams);
+		else if (ACE_Medical_ConsumableAmmoniumCarbonate.Cast(m_ConsumableEffect))
+			EV_Verwundete.Merke(target, EV_EMassnahme.RIECHSALZ);
 		
 		super.ApplyItemEffect(target, user, animParams, item, deleteItem);
 	}

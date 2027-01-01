@@ -9,4 +9,71 @@ GameProject {
   "65AD7D4F994EA327"
   "671F73D99978B4F2"
  }
+ Configurations {
+  GameProjectConfig PC {
+   WidgetManagerSettings WidgetManagerSettings "{36463560D4480837}" {
+    StringTables {
+     StringTableDefinition "{98EB17944ABC807C}" {
+      StringTableSource "{943CAA4DD2A5F65E}Language/EV_localization.st"
+      Languages {
+       LanguageDefinition "{70184F394E54D462}" {
+        Code "en_us"
+        StringTableRuntime "{F8D58CFE028FD0FF}Language/EV_localization.en_us.conf"
+       }
+       LanguageDefinition "{89E08ABDC5923D51}" {
+        Code "de_de"
+        StringTableRuntime "{8EC220BD6867F3CE}Language/EV_localization.de_de.conf"
+       }
+       LanguageDefinition "{086200FF3CDE19DE}" {
+        Code "fr_fr"
+        StringTableRuntime "{F8D58CFE028FD0FF}Language/EV_localization.en_us.conf"
+       }
+       LanguageDefinition "{462DC07E4C967377}" {
+        Code "it_it"
+        StringTableRuntime "{F8D58CFE028FD0FF}Language/EV_localization.en_us.conf"
+       }
+       LanguageDefinition "{AA5B9D7F1E84B411}" {
+        Code "es_es"
+        StringTableRuntime "{F8D58CFE028FD0FF}Language/EV_localization.en_us.conf"
+       }
+       LanguageDefinition "{3A43D360D1D462E8}" {
+        Code "cs_cz"
+        StringTableRuntime "{F8D58CFE028FD0FF}Language/EV_localization.en_us.conf"
+       }
+       LanguageDefinition "{94C11CA6CAE1AA38}" {
+        Code "pl_pl"
+        StringTableRuntime "{F8D58CFE028FD0FF}Language/EV_localization.en_us.conf"
+       }
+       LanguageDefinition "{139E594C5B23239D}" {
+        Code "ru_ru"
+        StringTableRuntime "{F8D58CFE028FD0FF}Language/EV_localization.en_us.conf"
+       }
+       LanguageDefinition "{B3DC7D0F2D29212D}" {
+        Code "ja_jp"
+        StringTableRuntime "{F8D58CFE028FD0FF}Language/EV_localization.en_us.conf"
+       }
+       LanguageDefinition "{1CDF60867C76F262}" {
+        Code "ko_kr"
+        StringTableRuntime "{F8D58CFE028FD0FF}Language/EV_localization.en_us.conf"
+       }
+       LanguageDefinition "{827ADED17C126962}" {
+        Code "pt_br"
+        StringTableRuntime "{F8D58CFE028FD0FF}Language/EV_localization.en_us.conf"
+       }
+       LanguageDefinition "{1AA53801CA99C50A}" {
+        Code "uk_ua"
+        StringTableRuntime "{F8D58CFE028FD0FF}Language/EV_localization.en_us.conf"
+       }
+       LanguageDefinition "{543502B851173288}" {
+        Code "zh_cn"
+        StringTableRuntime "{F8D58CFE028FD0FF}Language/EV_localization.en_us.conf"
+       }
+      }
+     }
+    }
+   }
+  }
+  GameProjectConfig HEADLESS {
+  }
+ }
 }

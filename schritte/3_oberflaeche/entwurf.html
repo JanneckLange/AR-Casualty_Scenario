@@ -45,14 +45,10 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .kacheln b.w::before,.kacheln b.k::before,.hinweis::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;background:var(--warn)}
 .kacheln b.k::before{background:var(--krit)}
 .leib{display:grid;grid-template-columns:172px minmax(0,1fr);gap:14px;padding:12px 14px}
-.koerper svg{display:block;width:118px;margin:0 auto}
+.koerper>svg{display:block;width:170px;margin:0 auto}
 .seiten{display:flex;justify-content:space-between;width:118px;margin:2px auto 8px;color:var(--leise);font-size:12px}
-.wunden{list-style:none;margin:0;padding:0;display:grid;gap:7px}
-.wunden li{display:grid;grid-template-columns:10px 1fr;gap:0 7px;align-items:baseline;line-height:1.22}
-.wunden i{width:9px;height:9px;background:var(--f)}
-.wunden small{grid-column:2;color:var(--leise);font-size:13px}
-.spur{display:grid;grid-template-columns:72px minmax(0,1fr) 84px;gap:8px;align-items:center}
-.spur+.spur{margin-top:5px}
+.spur{display:grid;grid-template-columns:84px minmax(0,1fr) 84px;gap:8px;align-items:center}
+.spur+.spur{margin-top:5px} .leer .spur{height:39px} .spur.bahn,.spur.bahn small{line-height:17px}
 .spur>span{color:var(--leise)}
 .spur svg{display:block;width:100%;background:#15191c}
 .wert{text-align:right;line-height:1.05;font-variant-numeric:tabular-nums}
@@ -60,18 +56,17 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .wert em{display:block;font-style:normal;font-size:12px;color:var(--leise)}
 .wert em::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--f);margin-right:4px}
 .achse{display:flex;justify-content:space-between;color:var(--leise);font-size:12px;padding-top:3px}
-.legende{color:var(--leise);font-size:12px;margin-top:6px}
+.keine{color:var(--leise);padding:2px 0}
+.legende{color:var(--leise);font-size:12px;line-height:17px;margin-top:3px}
+.befunde{display:flex;flex-wrap:wrap;gap:4px 20px;padding:8px 14px;border-bottom:1px solid var(--linie)}
+.befunde span{color:var(--leise);font-size:12px;line-height:1.3} .befunde b{display:block;font-weight:500;font-size:14px;color:var(--text)}
+.befunde b.w::before,.befunde b.k::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;background:var(--warn)}
+.befunde b.k::before{background:var(--krit)}
+.taten{border-top:1px solid var(--linie);padding:9px 14px 12px;color:var(--leise)}
+.taten ol{list-style:none;margin:5px 0 0;padding:0;display:grid;grid-auto-flow:column;grid-template-columns:1fr 1fr;grid-template-rows:repeat(var(--n),auto);gap:3px 16px}
+.taten li{display:flex;gap:8px;font-variant-numeric:tabular-nums;white-space:nowrap} .taten li span{width:40px}
+.taten li b{font-weight:500;color:var(--text)} .taten small{font-size:12px;float:right}
 .ohne{border:1px dashed var(--linie);color:var(--leise);padding:16px 14px;text-align:center;margin-top:10px}
-.innen .med,.med.innen{width:100%;background:none}
-.med.innen>header{background:none;padding:8px 14px 4px}
-.med.innen>header>b{display:none}
-.med.innen .kacheln{gap:2px 14px;font-size:13px}
-.med.innen .leib{grid-template-columns:1fr;gap:10px}
-.med.innen .koerper svg,.med.innen .seiten,.med.innen .legende{display:none}
-.med.innen .spur{grid-template-columns:74px minmax(0,1fr) 62px;gap:5px;font-size:13px}
-.med.innen .achse span:nth-child(even){display:none}
-.med.innen .wert b{font-size:15px}
-.spiel.breit{width:276px}
 
 /* Fenster des Spiels */
 .fenster{width:860px;max-width:100%;background:rgba(33,40,43,.97);padding:34px 42px 30px 48px;font-size:16px}
@@ -118,18 +113,16 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 <body>
 <main>
 <h1>Entwurf: Oberfläche für den Game Master</h1>
-<p>Zum Bewerten, noch nichts davon ist gebaut. Alle Zahlen und Kurven sind gerechnete Beispielwerte. Farben und Schrift sind dem Spiel nachempfunden, im Spiel kommen sie von dort.</p>
+<p><b style="color:var(--text)">Achte Runde, 01.01.2027: Variante B, die Liste der Behandlungen füllt beide Spalten gleichmäßig.</b> Bei ungerader Zahl steht links eine mehr, das Neueste oben links. Die volle Höhe gibt es erst ab 15 Einträgen. Bewusstsein, Atemweg, Lunge, Schmerz und Gehirn stehen oben, die Legende unter der Figur ist weg. Die fünf Kurven sind so hoch, dass sie mit der Figur zusammen enden. Wirkstufen und Kochsalz in der Blutkurve sind wie in der fünften Runde.</p>
+<p>Alle Zahlen und Kurven sind gerechnete Beispielwerte. Farben und Schrift sind dem Spiel nachempfunden, im Spiel kommen sie von dort.</p>
 
 <h2>1. Maus über einer Figur</h2>
 <p>Links das Panel des Spiels ohne Gesundheit, Blut, Resilienz, Gehirn und Vitaldaten. Dafür gibt es den medizinischen Überblick mit dem Verlauf der letzten 10 Minuten. Zeit in der Pause zählt nicht mit.</p>
 <div class="wahl">
   <div class="gruppe" id="zustaende" role="group" aria-label="Zustand der Figur"></div>
-  <div class="gruppe" id="anordnung" role="group" aria-label="Anordnung">
-    <button data-a="daneben" aria-pressed="true">A: daneben, breit</button><button data-a="innen" aria-pressed="false">B: im Panel, schmal</button>
-  </div>
 </div>
 <div class="szene" id="hover"></div>
-<p style="margin-top:10px">A wird empfohlen. B passt nicht ganz ins Spiel: Das vorhandene Panel darf höchstens 720 hoch werden, bei drei Wunden wären es rund 930. Für Verband und Tourniquet hat das Spiel Symbole, hier stehen dafür V und T.</p>
+
 
 <h2>2. Eigenschaften bearbeiten</h2>
 <p>Das vorhandene Fenster mit drei neuen Reitern: Verwundung, Wunden und Zustand. Das Rechtsklickmenü bleibt ganz unverändert. Wie im Spiel zeigt nur der aktive Reiter seinen Namen. Zum Ausprobieren: Vorlage wählen und in den anderen Reitern nachsehen, was sie setzt (orange Schrift).</p>
@@ -142,7 +135,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
     <div class="unten"><kbd>ESC</kbd><span>Schließen und übernehmen</span><kbd>R</kbd><button id="zurueck">Änderungen zurücksetzen</button></div>
   </div>
 </div>
-<p style="margin-top:10px">"Blut" gibt es nur einmal, im Reiter Charakter. Der Regler des Spiels zählt ab der Todesgrenze: 0 % ist tot, 69 % dort sind 75 % Füllstand in ACE. Der Überblick oben zählt genauso.</p>
+<p style="margin-top:10px">"Blut" gibt es nur einmal, im Reiter Charakter. Der Regler zeigt direkt den Füllstand, 75 sind 75 %. Der Überblick oben zählt genauso.</p>
 </main>
 
 <script>
@@ -150,14 +143,35 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 const ZONEN={Head:'Kopf',Neck:'Hals',Chest:'Brust',Abdomen:'Bauch',Hips:'Hüfte',LArm:'Oberarm links',LForearm:'Unterarm links',LHand:'Hand links',RArm:'Oberarm rechts',RForearm:'Unterarm rechts',RHand:'Hand rechts',LThigh:'Oberschenkel links',LCalf:'Unterschenkel links',LFoot:'Fuß links',RThigh:'Oberschenkel rechts',RCalf:'Unterschenkel rechts',RFoot:'Fuß rechts'};
 const MITTE={Head:'M60 5C69 5 73 12 72 20 71 29 66 35 60 35S49 29 48 20C47 12 51 5 60 5Z',Neck:'M54 36.5H66V44H54Z',Chest:'M37 47Q60 41 83 47L80 80Q60 86 40 80Z',Abdomen:'M40.500 82.500Q60 88.500 79.500 82.500L77 107H43Z',Hips:'M42.500 109.500H77.500L82.500 131 62 135H58L37.500 131Z'};
 const LINKS={Arm:'M85.500 48.500Q95 50 97 61L100 88 91 90 84 61Z',Forearm:'M91.500 92.500 100.500 90.500 106 122 98.500 124Z',Hand:'M98.500 126.500 106.500 124.500Q112 134 107 143L101 142Q97 134 98.500 126.500Z',Thigh:'M62 137.500 83 133.500 80.500 181H66.500Z',Calf:'M66.500 183.500H80.500L78 232H69Z',Foot:'M69 234.500H78L86 245Q86 248 82 248H68.500Z'};
+const REGION={Head:'Kopf',Neck:'Kopf',Chest:'Oberkörper',Abdomen:'Unterkörper',Hips:'Unterkörper'};
+for(const [k,n] of [['Arm','Arm'],['Forearm','Arm'],['Hand','Arm'],['Thigh','Bein'],['Calf','Bein'],['Foot','Bein']]){REGION['L'+k]=n==='Arm'?'Linker Arm':'Linkes Bein';REGION['R'+k]=n==='Arm'?'Rechter Arm':'Rechtes Bein'}
+const REIHE=['Kopf','Oberkörper','Unterkörper','Linker Arm','Rechter Arm','Linkes Bein','Rechtes Bein'],SCHWERE=['leicht','mittel','schwer'],BLUTET=['nicht versorgt','blutet nicht','leichte Blutung','mittelschwere Blutung','starke Blutung','abgebunden'];
+function regionen(wunden){ const hoch=(L,A)=>A[Math.max(...L.map(x=>A.indexOf(x)))];
+  return REIHE.map(r=>{const w=wunden.filter(x=>REGION[x.z]===r); return w.length?{r,n:w.length,s:hoch(w.map(x=>x.s),SCHWERE),b:hoch(w.map(x=>x.b),BLUTET)}:null}).filter(Boolean); }
 const FARBE={leicht:'var(--leicht)',mittel:'var(--mittel)',schwer:'var(--schwer)'};
-function koerper(wunden){
-  const w=z=>wunden.find(x=>x.z===z), teil=(z,d,sp)=>{const x=w(z);return `<path d="${d}" ${sp?'transform="translate(120 0) scale(-1 1)"':''} fill="${x?FARBE[x.s]:'var(--ruhig)'}"><title>${ZONEN[z]}${x?': '+x.s:''}</title></path>`};
+const SCHILD={'Kopf':[88,20],'Oberkörper':[60,64],'Unterkörper':[60,110],'Linker Arm':[117,70],'Rechter Arm':[3,70],'Linkes Bein':[101,192],'Rechtes Bein':[19,192]};
+const STREIFEN={'Linker Arm':'M83 67.500 100 65.500','Rechter Arm':'M37 67.500 20 65.500','Linkes Bein':'M60.500 146H85','Rechtes Bein':'M59.500 146H35'};
+const BLAU='#8fd3ee', RAND='stroke="#12161a" stroke-linejoin="round"';
+const beutel=(x,y)=>`<path d="M${x-3} ${y-15}h6v3h4v21l-4 4h-6l-4-4v-21h4Z" fill="${BLAU}" ${RAND} stroke-width="1.500"/><path d="M${x-4.500} ${y-3}h9v10l-3 3h-3l-3-3Z" fill="#3f86a8"/>`;
+const schlauch=p=>`<path d="${p}" fill="none" stroke="#12161a" stroke-width="4.500"/><path d="${p}" fill="none" stroke="${BLAU}" stroke-width="2"/>`;
+const KOCHSALZ=`<g transform="translate(27.500 80) rotate(7) scale(.9)">${beutel(0,0)}</g>`;
+const maske=`<path d="M49 19 52 21M71 19 68 21" stroke="${BLAU}" stroke-width="1.800"/>`+schlauch('M54 31C48 37 42 38 34 37')+`<path d="M60 14.500C64 17 68.500 22 68.500 27 68.500 31 65 33 60 33S51.500 31 51.500 27C51.500 22 56 17 60 14.500Z" fill="${BLAU}" fill-opacity=".85" ${RAND} stroke-width="1.500"/>`;
+const tubus=`<path d="M61 28 42 12.500" stroke="#12161a" stroke-width="7.500"/><path d="M60.500 27.500 43 13.300" stroke="#fff" stroke-width="4.500"/><path d="M39.500 16.200 45.800 8.500" stroke="#12161a" stroke-width="6.500"/><path d="M40.200 15.400 45.100 9.300" stroke="#3f86a8" stroke-width="4"/>`;
+const tropfen=(x,y)=>`<path d="M${x} ${y-5.5}L${x+3.300} ${y+.5}A3.700 3.700 0 1 1 ${x-3.300} ${y+.5}Z" fill="#ff5a50"/>`;
+function koerper(wunden,hilfe={}){
+  const R=regionen(wunden), w=z=>R.find(x=>x.r===REGION[z]), satz=x=>`${x.r}: ${x.s}, ${x.b}`;
+  const teil=(z,d,sp)=>{const x=w(z);return `<path d="${d}" ${sp?'transform="translate(120 0) scale(-1 1)"':''} fill="${x?FARBE[x.s]:'var(--ruhig)'}"><title>${x?satz(x):REGION[z]}</title></path>`};
   let s=''; for(const z in MITTE) s+=teil(z,MITTE[z]);
   for(const z in LINKS) s+=teil('L'+z,LINKS[z])+teil('R'+z,LINKS[z],true);
-  const tq={LThigh:[61,146,85],RThigh:[35,146,59]};
-  for(const x of wunden) if(x.tq&&tq[x.z]) s+=`<path d="M${tq[x.z][0]} ${tq[x.z][1]}H${tq[x.z][2]}" stroke="#fff" stroke-width="5"/>`;
-  return `<svg viewBox="5 0 110 252" role="img" aria-label="Verletzte Körperteile">${s}</svg>`;
+  if(hilfe.tubus) s+=tubus; if(hilfe.maske) s+=maske;
+  const salz=hilfe.kochsalz?KOCHSALZ:'';
+  for(const x of R){ const [a,b]=SCHILD[x.r], n=Math.max(0,BLUTET.indexOf(x.b)-1);
+    if(x.b==='abgebunden'){ s+=`<path d="${STREIFEN[x.r]}" stroke="#12161a" stroke-width="8.500"/><path d="${STREIFEN[x.r]}" stroke="#fff" stroke-width="5"/>`; continue }
+    if(!n) continue;
+    const breit=n*9.500+7; s+=`<rect x="${a-breit/2}" y="${b-8.500}" width="${breit}" height="17" rx="3" fill="#12161a" stroke="#3a4248"/>`;
+    for(let i=0;i<n;i++) s+=tropfen(a+(i-(n-1)/2)*9.500,b+1); }
+  s+=salz;
+  return `<svg viewBox="-22 0 164 252" role="img" aria-label="${R.map(satz).join('. ')||'Keine Wunden'}">${s}</svg>`;
 }
 
 // ---------- Beispielverlauf, Formeln wie im Rechenmodell der Mod ----------
@@ -171,92 +185,131 @@ function rechne({blut,rate,tempo=()=>1,infusion=()=>false,cpr=()=>false,schmerz=
     if(perf>1e-6){ const x=Math.pow(palv/3.6,2.7),a=x/(1+x),ven=Math.max(0,spo2/100-60/co/HEM*o2),e=a-ven; fl=clamp(e,-ven,Math.max(0,e))*perf*HEM }
     palv=clamp(palv+vent-RT/4000*fl,0,19.925); spo2=100*clamp(spo2/100+(fl-o2)/(.3*(3000+3000*h))/HEM,0,1);
     h-=Math.min(rate(t)*1.15,Math.max(20,co/60))*tempo(t)/3000; if(infusion(t)) h=Math.min(1,h+25/90/100); h=Math.max(0,h);
-    if(t%5===0||t===bis) aus.push({t,blut:Math.max(0,(h-.2)/.8*100),puls:hr,sys:map*7.5*1.286,dia:map*7.5*.857,spo2,af:rr});
+    if(t%5===0||t===bis) aus.push({t,blut:h*100,puls:hr,sys:map*7.5*1.286,dia:map*7.5*.857,spo2,af:rr});
   }
   return {reihe:aus};
 }
 const in_=(...b)=>t=>b.some(([a,e])=>t>=a&&t<e);
 const FAELLE={
   unverletzt:{titel:'Unverletzt',gesund:true,marke:['unverletzt','#5fb36a']},
-  wartet:{titel:'Wartet',marke:['pausiert, bis ein Spieler auf 5 m herankommt','#57b5e8'],jetzt:{blut:69,puls:80,sys:90,dia:60,spo2:97.1,af:14.6},
+  wartet:{titel:'Wartet',marke:['pausiert, bis ein Spieler auf 5 m herankommt','#57b5e8'],jetzt:{blut:75,puls:80,sys:90,dia:60,spo2:97.1,af:14.6},
     wunden:[{z:'LThigh',s:'schwer',b:'mittelschwere Blutung'}],kacheln:[['Bewusstsein','wach'],['Atemweg','frei'],['Lunge','frei'],['Schmerz','keiner'],['Gehirn','100 %']]},
-  langsam:{titel:'Verlangsamt',marke:['10-mal langsamer bis zur ersten Blutstillung','#e3a03a'],bis:200,geweckt:'9 min Pause',
+  langsam:{titel:'Verlangsamt',marke:['10-mal langsamer bis zur ersten Blutstillung','#e3a03a'],bis:200,
     wunden:[{z:'LCalf',s:'mittel',b:'leichte Blutung'},{z:'LForearm',s:'mittel',b:'leichte Blutung'}],
     kacheln:[['Bewusstsein','wach'],['Atemweg','frei'],['Lunge','frei'],['Schmerz','keiner'],['Gehirn','100 %']],
-    sim:{blut:.85,rate:()=>13,tempo:()=>.1,bis:200},still:[],kochsalz:[],cpr:[],medikamente:[]},
-  behandlung:{titel:'In Behandlung',marke:['läuft normal','#c9d1d8'],bis:470,geweckt:'14 min Pause',
+    sim:{blut:.85,rate:()=>13,tempo:()=>.1,bis:200},taten:[],kochsalz:[],cpr:[]},
+  behandlung:{titel:'In Behandlung',marke:['läuft normal','#c9d1d8'],bis:470,
     wunden:[{z:'LThigh',s:'schwer',b:'abgebunden',tq:1},{z:'RForearm',s:'mittel',b:'blutet nicht'},{z:'Abdomen',s:'leicht',b:'leichte Blutung'}],
     kacheln:[['Bewusstsein','wach'],['Atemweg','frei'],['Lunge','frei'],['Schmerz','leicht'],['Gehirn','100 %']],
     sim:{blut:.62,rate:t=>t<75?24.5:t<115?8.500:2,tempo:t=>t<75?.1:1,infusion:in_([165,255],[330,420]),schmerz:t=>t<210?.62:Math.max(.12,.62-(t-210)/120),bis:470},
-    still:[[75,'T'],[115,'V']],kochsalz:[[165,255],[330,420]],cpr:[],medikamente:[['Morphin',205]]},
-  stillstand:{titel:'Herzstillstand (Spieler)',marke:['Herzstillstand, wird gedrückt','#f0574f'],bis:215,geweckt:null,
+    taten:[[75,'Tourniquet','linkes Bein'],[115,'Verband','rechter Arm'],[205,'Morphin']],kochsalz:[[165,255],[330,420]],cpr:[]},
+  stillstand:{titel:'Herzstillstand (Spieler)',marke:['Herzstillstand, wird gedrückt','#f0574f'],bis:215,
     wunden:[{z:'LThigh',s:'schwer',b:'abgebunden',tq:1},{z:'Chest',s:'leicht',b:'blutet nicht'}],
-    kacheln:[['Bewusstsein','bewusstlos','k'],['Atemweg','Zunge verlegt','w'],['Lunge','Pneumothorax 22 %','w'],['Schmerz','keiner'],['Gehirn','91 %','w']],
+    kacheln:[['Bewusstsein','bewusstlos','k'],['Atemweg','Larynxtubus'],['Sauerstoff','Maske'],['Lunge','Pneumothorax 22 %','w'],['Schmerz','keiner'],['Gehirn','91 %','w']],hilfe:{kochsalz:1,tubus:1,maske:1},
     sim:{blut:.75,rate:t=>t<96?19:0,infusion:in_([128,215]),cpr:in_([108,150],[162,216]),bis:215},
-    still:[[96,'T'],[120,'V']],kochsalz:[[128,215]],cpr:[[108,150],[162,215]],medikamente:[['Epinephrin',154]]},
-  tot:{titel:'Tot',marke:['tot seit 4:10 min','#9ba3aa'],bis:900,geweckt:'31 min Pause',
-    wunden:[{z:'LThigh',s:'schwer',b:'nicht versorgt'}],kacheln:[['Gestorben nach','1:22 min ohne Hilfe']],
-    sim:{blut:.75,rate:()=>15.925,bis:900,arrestTot:true},still:[],kochsalz:[],cpr:[],medikamente:[]}
+    taten:[[96,'Tourniquet','linkes Bein'],[120,'Verband','Oberkörper'],[154,'Epinephrin']],kochsalz:[[128,215]],cpr:[[108,150],[162,215]]},
+  versorgt:{titel:'Viel behandelt',marke:['läuft normal','#c9d1d8'],bis:560,
+    wunden:[{z:'LThigh',s:'schwer',b:'abgebunden'},{z:'RForearm',s:'mittel',b:'abgebunden'},{z:'LForearm',s:'mittel',b:'blutet nicht'},{z:'Abdomen',s:'schwer',b:'leichte Blutung'},{z:'Head',s:'leicht',b:'blutet nicht'},{z:'Chest',s:'leicht',b:'blutet nicht'},{z:'RCalf',s:'mittel',b:'abgebunden'}],
+    kacheln:[['Bewusstsein','bewusstlos','k'],['Atemweg','frei'],['Lunge','frei'],['Schmerz','keiner'],['Gehirn','100 %']],hilfe:{kochsalz:1},
+    sim:{blut:.95,rate:t=>t<30?12:t<50?8:t<80?5:t<250?3:.5,infusion:in_([130,220],[300,390],[480,560]),schmerz:t=>t<180?.7:Math.max(0,.7-(t-180)/90),bis:560},
+    taten:[[20,'Tourniquet','linkes Bein'],[35,'Tourniquet','rechter Arm'],[60,'Verband','linker Arm'],[85,'Verband','Kopf'],[110,'Verband','Unterkörper'],[150,'Verband','Unterkörper'],[180,'Morphin'],[210,'Riechsalz'],[235,'Verband','Oberkörper'],[260,'Epinephrin'],[290,'Verband','Unterkörper'],[330,'Riechsalz'],[370,'Morphin'],[400,'Verband','Kopf'],[430,'Phenylephrin'],[455,'Tourniquet','rechtes Bein'],[470,'Phenylephrin'],[500,'Verband','rechter Arm'],[530,'Epinephrin'],[550,'Epinephrin']],kochsalz:[[130,220],[300,390],[480,560]],cpr:[]},
+  morphin:{titel:'Nur Schmerz, Morphin (Spieler)',marke:['keine Wunden','#5fb36a'],bis:150,wunden:[],
+    kacheln:[['Bewusstsein','wach'],['Atemweg','frei'],['Lunge','frei'],['Schmerz','leicht'],['Gehirn','100 %']],
+    sim:{blut:1,rate:()=>0,schmerz:t=>Math.max(.15,.5-t/250),bis:150},taten:[[0,'Morphin']],kochsalz:[],cpr:[]},
+  tot:{titel:'Tot: ohne Hilfe',marke:['tot seit 0:18 min','#9ba3aa'],bis:900,
+    wunden:[{z:'LArm',s:'schwer',b:'mittelschwere Blutung'}],
+    kacheln:[['Bewusstsein','tot'],['Atemweg','frei'],['Lunge','frei'],['Schmerz','keiner'],['Gehirn','100 %']],
+    sim:{blut:.85,rate:()=>12.65,bis:900,arrestTot:true},taten:[],kochsalz:[],cpr:[]},
+  tothilfe:{titel:'Tot: trotz Hilfe (Spieler)',marke:['tot seit 1:05 min','#9ba3aa'],bis:420,totBei:420,
+    wunden:[{z:'LThigh',s:'schwer',b:'abgebunden'},{z:'Chest',s:'leicht',b:'blutet nicht'}],
+    kacheln:[['Bewusstsein','tot'],['Atemweg','frei'],['Lunge','frei'],['Schmerz','keiner'],['Gehirn','0 %','k']],
+    sim:{blut:.75,rate:t=>t<96?15.925:0,cpr:in_([108,150]),bis:420},taten:[[96,'Tourniquet','linkes Bein'],[120,'Verband','Oberkörper'],[154,'Epinephrin']],kochsalz:[],cpr:[[108,150]]},
+  treffer:{titel:'Tot: ohne Verlauf',marke:['tot seit 3:40 min','#9ba3aa'],
+    wunden:[{z:'Head',s:'schwer',b:'starke Blutung'}],
+    kacheln:[['Bewusstsein','tot'],['Atemweg','frei'],['Lunge','frei'],['Schmerz','keiner'],['Gehirn','100 %']],
+    jetzt:{blut:100,puls:0,sys:0,dia:0,spo2:0,af:0},ohne:'Es gibt keinen Verlauf.'},
+  geheilt:{titel:'Ausgeheilt, noch Schmerz',gesund:true,schmerz:'leicht',marke:['keine Wunden','#5fb36a']},
+  viele:{titel:'Viele Wunden',marke:['läuft normal','#c9d1d8'],bis:60,
+    wunden:Object.keys(ZONEN).map((z,i)=>({z,s:SCHWERE[i%3],b:BLUTET[2+i%3]})),
+    kacheln:[['Bewusstsein','bewusstlos','k'],['Atemweg','Zunge verlegt','w'],['Lunge','frei'],['Schmerz','stark'],['Gehirn','100 %']],
+    sim:{blut:1,rate:()=>60,bis:25},taten:[],kochsalz:[],cpr:[]}
 };
 const SPUREN=[
-  {k:'blut',n:'Blut',e:'%',min:0,max:100,stufe:x=>x<=25?2:x<=62?1:0},
+  {k:'blut',n:'Blut',e:'%',min:0,max:100,stufe:x=>x<=40?2:x<=70?1:0},
   {k:'puls',n:'Puls',e:'/min',min:0,max:180,stufe:x=>x<30||x>200?2:x<40||x>130?1:0},
   {k:'sys',n:'Blutdruck',e:'',min:0,max:160,stufe:(x,p)=>{const m=(p.sys+2*p.dia)/3;return m<39?2:m<53?1:0}},
   {k:'spo2',n:'SpO2',e:'%',min:50,max:100,stufe:x=>x<75?2:x<85?1:0},
   {k:'af',n:'Atmung',e:'/min',min:0,max:40,stufe:x=>x<1?2:x<8||x>28?1:0}];
 const STUFE=['var(--kurve)','var(--warn)','var(--krit)'], WORT=['','niedrig','kritisch'];
-const B=280,H=40,DAUER=600;
+const B=198,H=39,DAUER=600;
 function spur(s,f,r){
   const p=r[r.length-1], x=t=>B-(f.ende-t)/DAUER*B, y=v=>H-2-(clamp(v,s.min,s.max)-s.min)/(s.max-s.min)*(H-4);
   let g=''; for(const m of [120,240,360,480]) g+=`<path d="M${B-m/DAUER*B} 0V${H}" stroke="#2a3035"/>`;
+  if(s.k==='blut') for(const [a,e] of f.kochsalz) g+=`<rect x="${x(a).toFixed(1)}" y="0" width="${(x(e)-x(a)).toFixed(1)}" height="${H}" fill="#3f86a8" opacity=".55"/><path d="M${x(a).toFixed(1)} 1H${x(e).toFixed(1)}" stroke="#8fd3ee" stroke-width="2"/>`;
   if(r.length>1){
     if(s.k==='sys') g+=`<path d="M${r.map(q=>x(q.t).toFixed(1)+' '+y(q.sys).toFixed(1)).join('L')}L${[...r].reverse().map(q=>x(q.t).toFixed(1)+' '+y(q.dia).toFixed(1)).join('L')}Z" fill="#c9d1d8" opacity=".22"/>`;
     for(const k of s.k==='sys'?['sys','dia']:[s.k]) for(let i=0,j;i<r.length-1;i=j){ const st=s.stufe(r[i+1][s.k],r[i+1]); j=i+1; while(j<r.length-1&&s.stufe(r[j+1][s.k],r[j+1])===st) j++;
       g+=`<path d="M${r.slice(i,j+1).map(q=>x(q.t).toFixed(1)+' '+y(q[k]).toFixed(1)).join('L')}" fill="none" stroke="${STUFE[st]}" stroke-width="2" stroke-linejoin="round"/>` }
     g+=weckstrich(f,H);
   }
-  return `<div class="spur"><span>${s.n}</span><svg viewBox="0 0 ${B} ${H}" role="img" aria-label="${s.n} im Verlauf">${g}</svg>${wert(s,p,f.tot)}</div>`;
+  return `<div class="spur"><span>${s.n}</span><svg viewBox="0 0 ${B} ${H}" role="img" aria-label="${s.n} im Verlauf">${g}</svg>${wert(s,p)}</div>`;
 }
 const weckstrich=(f,h)=>f.ende<DAUER?`<path d="M${(B-f.ende/DAUER*B).toFixed(1)} 0V${h}" stroke="#57b5e8" stroke-width="1.500" stroke-dasharray="3 2"/>`:'';
-function wert(s,p,tot){
-  if(tot) return `<div class="wert"><small>${s.k==='blut'?Math.round(p.blut)+' %':'–'}</small></div>`;
+function wert(s,p){
   const st=s.stufe(p[s.k],p), z=s.k==='sys'?`${Math.round(p.sys)}/${Math.round(p.dia)}`:Math.round(p[s.k]);
   return `<div class="wert"><b>${z}</b> <small>${s.e}</small>${st?`<em style="--f:${STUFE[st]}">${s.k==='puls'&&p.puls>130?'hoch':WORT[st]}</em>`:''}</div>`;
 }
-function bahn(n,inhalt,rechts,f,h=17){return `<div class="spur"><span>${n}</span><svg viewBox="0 0 ${B} ${h}" role="img" aria-label="${n} im Verlauf">${inhalt}${weckstrich(f,h)}</svg><div class="wert"><small>${rechts}</small></div></div>`}
+function bahn(n,inhalt,rechts,f,h=17){return `<div class="spur bahn"><span>${n}</span><svg viewBox="0 0 ${B} ${h}" role="img" aria-label="${n} im Verlauf">${inhalt}${weckstrich(f,h)}</svg><div class="wert"><small>${rechts}</small></div></div>`}
+// Raten aus ACE (Settings.conf): Anflutung und Abbau je Sekunde
+const STOFFE={Epinephrin:[.05193617,.03441518],Metoprolol:[.03872958,.03872936],Morphin:[.03090123,.0009],Naloxon:[.02911635,.0022],Phenylephrin:[.03007057,.0386053]};
+const EINTRAEGE=16, uhr=s=>`-${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+function wirkung(was,alter){
+  const s=STOFFE[was]; if(!s) return null;
+  const [a,b]=s, c=q=>(Math.exp(-b*q)-Math.exp(-a*q))/(a-b), gipfel=Math.log(a/b)/(a-b), w=c(alter)/c(gipfel);
+  return {w,text:w>=.9?'Höhepunkt':alter<gipfel?'steigt an':w>=.25?'lässt nach':w>=.1?'klingt aus':'wirkt nicht mehr'};
+}
+// Was zuerst wegfällt: Riechsalz, Verbände, Medikamente ohne Wirkung, dann das Älteste
+function kuerze(taten,ende){
+  const L=[...taten], weg=[x=>x[1]==='Riechsalz',x=>x[1]==='Verband',x=>{const s=wirkung(x[1],ende-x[0]);return s&&s.w<.1},()=>true];
+  while(L.length>EINTRAEGE) for(const regel of weg){ const i=L.findIndex(regel); if(i>=0){ L.splice(i,1); break } }
+  return L.reverse();
+}
+function liste(f){
+  const L=kuerze(f.taten,f.ende), mehr=f.taten.length-L.length;
+  const li=L.map(([t,was,wo])=>{const s=f.tot===undefined?wirkung(was,f.ende-t):null, dazu=wo||(s?s.w<.1?s.text:`${s.text}, ${Math.round(s.w*100)} %`:'');
+    return `<li><span>${uhr(f.ende-t)}</span><b>${was}</b>${dazu}</li>`}).join('');
+  return `<div class="taten">Behandlung${mehr>0?`<small>${mehr} weitere nicht gezeigt</small>`:''}<ol style="--n:${Math.max(1,Math.ceil(L.length/2))}">${li||'<li>keine</li>'}</ol></div>`;
+}
 function verlauf(f){
-  const lauf=rechne(f.sim); f.tot=lauf.tot; f.ende=lauf.tot!==undefined?lauf.tot:f.bis;
+  const lauf=rechne(f.sim); f.tot=lauf.tot??f.totBei; f.ende=lauf.tot!==undefined?lauf.tot:f.bis;
+  if(f.tot!==undefined) lauf.reihe.push({...lauf.reihe.at(-1),t:f.ende,puls:0,sys:0,dia:0,spo2:0,af:0});
   const x=t=>B-(f.ende-t)/DAUER*B, balken=L=>L.map(([a,e])=>`<rect x="${x(a)}" y="3" width="${x(e)-x(a)}" height="11" fill="#7fa6c0"/>`).join('');
   let s=SPUREN.map(q=>spur(q,f,lauf.reihe)).join('');
-  s+=bahn('Blutstillung',f.still.map(([t,b])=>`<rect x="${x(t)-7}" y="1" width="14" height="15" fill="#dfe4e8"/><text x="${x(t)}" y="13" font-size="12" text-anchor="middle" fill="#15181b">${b}</text>`).join(''),f.still.length?f.still.length+'-mal':'keine',f);
-  s+=bahn('Kochsalz',balken(f.kochsalz),f.kochsalz.length?(f.kochsalz.some(k=>k[1]>=f.ende)?'läuft':f.kochsalz.length+' Beutel'):'keins',f);
-  s+=bahn('CPR',balken(f.cpr),f.cpr.length?'läuft':'keine',f);
-  s+=bahn('Medikamente',f.medikamente.map(([n,t])=>{const e=x(t),w=q=>16-13*(q<30?q/30:Math.max(0,1-(q-30)/510)),P=[];for(let q=0;t+q<=f.ende;q+=5)P.push(x(t+q).toFixed(1)+' '+w(q).toFixed(1));return `<path d="M${e} 16L${P.join('L')}L${B} 16Z" fill="#7fa6c0"/>`}).join(''),f.medikamente.map(m=>m[0]).join(', ')||'keine',f);
+  s+=bahn('CPR',balken(f.cpr),f.cpr.length?(f.tot===undefined?'läuft':f.cpr.length+'-mal'):'keine',f);
   const stand=f.tot!==undefined?'Tod':'jetzt';
   return `<div>${s}<div class="spur"><span></span><div class="achse"><span>-10 min</span><span>-8</span><span>-6</span><span>-4</span><span>-2</span><span>${stand}</span></div><span></span></div>
-  <div class="legende">T Tourniquet, V Verband. Blau gestrichelt: ${f.geweckt?'geweckt nach '+f.geweckt:'verwundet'}. Davor gibt es keinen Verlauf.</div></div>`;
+  <div class="legende">Blau gestrichelt: Beginn des Verlaufs.${f.kochsalz.length?' Blaue Fläche: Kochsalz läuft.':''}</div></div>`;
 }
-function medizin(f,innen){
+function medizin(f){
   const kopf=`<header><b>Medizinischer Überblick</b><span class="marke" style="--f:${f.marke[1]}">${f.marke[0]}</span></header>`;
-  if(f.gesund) return `<section class="med ${innen?'innen':''}" style="${innen?'':'width:330px'}">${kopf}<div class="kacheln"><span>Blut<b>100 %</b></span><span>Puls<b>80</b></span><span>Blutdruck<b>120/80</b></span><span>SpO2<b>97 %</b></span><span>Atmung<b>15</b></span><span>Gehirn<b>100 %</b></span></div></section>`;
-  const k=`<div class="kacheln">${f.kacheln.map(([n,w,c])=>`<span>${n}<b class="${c||''}">${w}</b></span>`).join('')}</div>`;
-  const w=`<div class="koerper">${koerper(f.wunden)}<div class="seiten"><span>rechts</span><span>links</span></div><ul class="wunden">${f.wunden.map(x=>`<li><i style="--f:${FARBE[x.s]}"></i>${ZONEN[x.z]}<small>${x.s}, ${x.b}</small></li>`).join('')}</ul></div>`;
-  const v=f.sim?verlauf(f):`<div>${SPUREN.map(s=>`<div class="spur"><span>${s.n}</span><span style="border-top:1px solid #2a3035"></span>${wert(s,f.jetzt)}</div>`).join('')}<div class="ohne">Der Verlauf beginnt mit dem Wecken.</div></div>`;
-  return `<section class="med ${innen?'innen':''}">${kopf}${k}<div class="leib">${w}${v}</div></section>`;
+  if(f.gesund) return `<section class="med" style="width:330px">${kopf}<div class="kacheln"><span>Blut<b>100 %</b></span><span>Puls<b>80</b></span><span>Blutdruck<b>120/80</b></span><span>SpO2<b>97 %</b></span><span>Atmung<b>15</b></span><span>Gehirn<b>100 %</b></span>${f.schmerz?`<span>Schmerz<b>${f.schmerz}</b></span>`:''}</div></section>`;
+  const k=`<div class="befunde">${f.kacheln.map(([n,w,c])=>`<span>${n}<b class="${c||''}">${w}</b></span>`).join('')}</div>`;
+  const w=`<div class="koerper">${koerper(f.wunden,f.hilfe)}<div class="seiten"><span>rechts</span><span>links</span></div></div>`;
+  const v=f.sim?`<div>${verlauf(f)}</div>`:`<div class="leer">${SPUREN.map(s=>`<div class="spur"><span>${s.n}</span><span style="border-top:1px solid #2a3035"></span>${wert(s,f.jetzt)}</div>`).join('')}<div class="ohne">${f.ohne||'Der Verlauf beginnt mit dem Wecken.'}</div></div>`;
+  return `<section class="med">${kopf}${k}<div class="leib">${w}${v}</div>${f.sim?liste(f):''}</section>`;
 }
-let zustand='behandlung',anordnung='daneben';
+let zustand='versorgt';
 function zeigeHover(){
-  const f=FAELLE[zustand],innen=anordnung==='innen',z=(a,b,m)=>`<div class="zeile ${m?'matt':''}"><span>${a}</span><span>${b}</span></div>`;
-  const spieler=zustand==='stillstand';
-  const spiel=`<section class="spiel ${innen?'breit':''}"><header><i></i><div><b>${spieler?'Sanitäter':'Schütze'}</b><small>${spieler?'Spieler':'Atlas Red 4'}</small></div></header><div class="bild">Bild der Figur</div>${innen?medizin(f,true)+'<div class="trenner"></div>':''}
-    ${z('Fraktion','US Army')}${z('Waffen','M16A2')}${z('KI-Status',spieler?'Spieler':zustand==='unverletzt'?'Untätig':'Aus')}<div class="trenner"></div>${z('Name','Michael Jones',1)}${z('Blutgruppe','0-',1)}${z('Geboren','15 April 1968 (Alter: 21)<br>New Jersey',1)}${z('Biographie','Ist Vater von zwei wunderbaren Kindern.',1)}</section>`;
-  document.getElementById('hover').innerHTML=spiel+(innen?'':medizin(f,false)); passeAn();
+  const f=FAELLE[zustand],z=(a,b,m)=>`<div class="zeile ${m?'matt':''}"><span>${a}</span><span>${b}</span></div>`;
+  const spieler=['stillstand','tothilfe','geheilt','morphin'].includes(zustand), tot=FAELLE[zustand].marke[0].startsWith('tot');
+  const spiel=`<section class="spiel"><header><i></i><div><b>${spieler?'Sanitäter':'Schütze'}</b><small>${spieler?'Spieler':'Atlas Red 4'}</small></div></header><div class="bild">Bild der Figur</div>
+    ${tot?z('Zustand','tot'):z('Fraktion','US Army')+z('Waffen','M16A2')+z('KI-Status',spieler?'Spieler':zustand==='unverletzt'?'Untätig':'Aus')}<div class="trenner"></div>${z('Name','Michael Jones',1)}${z('Blutgruppe','0-',1)}${z('Geboren','15 April 1968 (Alter: 21)<br>New Jersey',1)}${z('Biographie','Ist Vater von zwei wunderbaren Kindern.',1)}</section>`;
+  document.getElementById('hover').innerHTML=spiel+medizin(f); passeAn();
 }
 function passeAn(){ const h=document.getElementById('hover'); h.style.zoom=1; const breite=h.clientWidth; if(breite>560) h.style.zoom=Math.min(1,breite/892) }
 addEventListener('resize',passeAn);
 document.getElementById('zustaende').innerHTML=Object.entries(FAELLE).map(([k,f])=>`<button data-z="${k}" aria-pressed="${k===zustand}">${f.titel}</button>`).join('');
 document.getElementById('zustaende').onclick=e=>{const b=e.target.closest('button');if(!b)return;zustand=b.dataset.z;for(const x of b.parentNode.children)x.setAttribute('aria-pressed',x===b);zeigeHover()};
-document.getElementById('anordnung').onclick=e=>{const b=e.target.closest('button');if(!b)return;anordnung=b.dataset.a;for(const x of b.parentNode.children)x.setAttribute('aria-pressed',x===b);zeigeHover()};
 zeigeHover();
 
 // ---------- Fenster ----------

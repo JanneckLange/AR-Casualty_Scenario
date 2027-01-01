@@ -7,11 +7,6 @@ modded class SCR_CharacterDamageManagerComponent
 	//! Der Aufprall in dieser Zeit ist kein zugefügter Schaden
 	protected static const float EV_EINRECHNEN_MINDESTENS_S = 5;
 	
-	//! Kein Verwundeter soll früher sterben. Es wird nur gewarnt, an der Figur ändert sich nichts
-	protected static const float EV_MINDESTZEIT_S = 45;
-	protected static const float EV_BLUT_TOD = 0.27;          //!< Hier versagt das Herz
-	protected static const float EV_BLUT_TOD_SPANNUNG = 0.4;  //!< Ein Spannungspneumothorax drückt den Blutdruck zusätzlich
-	
 	[RplProp()]
 	protected float m_EV_fZeitfaktor = 1;
 	
@@ -30,6 +25,7 @@ modded class SCR_CharacterDamageManagerComponent
 	protected bool m_EV_bZungeVerlegt = false;
 	protected bool m_EV_bErbrochenes = false;
 	protected bool m_EV_bLageGeprueft = false;
+	protected ref EV_Verlauf m_EV_Verlauf;     //!< null, solange nichts aufzuzeichnen ist
 	protected ref array<SCR_PersistentDamageEffect> m_EV_aAngehalten = {};
 	
 	//------------------------------------------------------------------------------------------------
@@ -66,6 +62,192 @@ modded class SCR_CharacterDamageManagerComponent
 	bool EV_WartetAufSpieler()
 	{
 		return m_EV_bDanachPause && m_EV_fWeckRadiusM > 0;
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! Pausiert oder wird es, sobald der Fall fertig eingerechnet ist
+	bool EV_BleibtPausiert()
+	{
+		return m_EV_bDanachPause;
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! Auch ein NPC, den ein Game Master gerade übernommen hat
+	bool EV_IstVonSpielerGesteuert()
+	{
+		return GetGame().GetPlayerManager().GetPlayerIdFromControlledEntity(GetOwner()) > 0;
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	bool EV_IstBewusstlos()
+	{
+		CharacterControllerComponent steuerung = EV_GetSteuerung();
+		return steuerung && steuerung.GetLifeState() == ECharacterLifeState.INCAPACITATED;
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! Füllstand 0 bis 1
+	float EV_GetBlut()
+	{
+		if (!m_pBloodHitZone)
+			return 1;
+		
+		return m_pBloodHitZone.GetHealthScaled();
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! \return 1 = unverletzt, auch wenn es die Zone nicht gibt
+	float EV_GetZonenzustand(string name)
+	{
+		HitZone zone = GetHitZoneByName(name);
+		if (!zone)
+			return 1;
+		
+		return zone.GetHealthScaled();
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! \return Blutpunkte je Sekunde, wenn die Zone ganz zerstört wäre. Auf Clients ohne den Faktor der Mission
+	float EV_GetHoechsteBlutung(string name)
+	{
+		SCR_CharacterHitZone zone = SCR_CharacterHitZone.Cast(GetHitZoneByName(name));
+		if (!zone)
+			return 0;
+		
+		return zone.GetMaxBleedingRate();
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! \return Blutpunkte je Sekunde, die diese Zone gerade verliert. In der Pause, was sie danach wieder verliert
+	float EV_GetBlutung(string name)
+	{
+		SCR_CharacterHitZone zone = SCR_CharacterHitZone.Cast(GetHitZoneByName(name));
+		if (!zone || EV_IstAbgebunden(name))
+			return 0;
+		
+		array<ref SCR_PersistentDamageEffect> blutungen = {};
+		FindAllDamageEffectsOfTypeOnHitZone(SCR_BleedingDamageEffect, zone, blutungen);
+		if (blutungen.IsEmpty())
+			return 0;
+		
+		return zone.ACE_Medical_CalculateBleedingRate();
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	bool EV_IstAbgebunden(string name)
+	{
+		SCR_CharacterHitZone zone = SCR_CharacterHitZone.Cast(GetHitZoneByName(name));
+		return zone && GetGroupTourniquetted(zone.GetHitZoneGroup());
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! \return Region, für die es einen Verband gibt. 0, wenn es die Zone nicht gibt
+	ECharacterHitZoneGroup EV_GetRegion(string name)
+	{
+		SCR_CharacterHitZone zone = SCR_CharacterHitZone.Cast(GetHitZoneByName(name));
+		if (!zone)
+			return 0;
+		
+		return zone.GetHitZoneGroup();
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! \return 0 bis 1
+	float EV_GetGehirn()
+	{
+		HitZone gehirn = ACE_Medical_GetBrainHitZone();
+		if (!gehirn)
+			return 1;
+		
+		return gehirn.GetHealthScaled();
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! \return Stärke 0 bis 1
+	float EV_GetSchmerz()
+	{
+		HitZone schmerz = ACE_Medical_GetPainHitZone();
+		if (!schmerz)
+			return 0;
+		
+		return 1 - schmerz.GetHealthScaled();
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! \return 0 bis 1
+	float EV_GetPneumothorax()
+	{
+		if (!m_ACE_Medical_Vitals)
+			return 0;
+		
+		return m_ACE_Medical_Vitals.GetPneumothoraxScale();
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	bool EV_HatSpannungspneumothorax()
+	{
+		return m_ACE_Medical_Vitals && m_ACE_Medical_Vitals.HasTensionPneumothorax();
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! Auch während der Wiederbelebung
+	bool EV_HatStillstand()
+	{
+		if (!m_ACE_Medical_Vitals)
+			return false;
+		
+		ACE_Medical_EVitalStateID zustand = m_ACE_Medical_Vitals.GetVitalStateID();
+		return zustand == ACE_Medical_EVitalStateID.CARDIAC_ARREST || zustand == ACE_Medical_EVitalStateID.RESUSCITATION;
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! Das Spiel hat dafür nur einen Platz, am rechten Oberarm
+	bool EV_HatKochsalz()
+	{
+		return GetGroupSalineBagged(ECharacterHitZoneGroup.RIGHTARM);
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	ACE_Medical_VitalsComponent EV_GetVitalwerte()
+	{
+		return m_ACE_Medical_Vitals;
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! \return null auf Clients und solange die Figur weder geweckt noch behandelt wurde und nicht geblutet hat
+	EV_Verlauf EV_GetVerlauf()
+	{
+		return m_EV_Verlauf;
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! Für die Liste der Behandlungen. Auch bei einem Gesunden beginnt damit der Verlauf
+	//! \param[in] art EV_EMassnahme
+	//! \param[in] region ECharacterHitZoneGroup, -1 ohne
+	void EV_Merke(int art, int region = -1)
+	{
+		EV_BeginneVerlauf();
+		if (m_EV_Verlauf)
+			m_EV_Verlauf.Merke(art, EV_Lage.REGIONEN.Find(region));
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! Beim Einrechnen ist der Atemweg noch frei, dann gilt der gemerkte Wunsch
+	bool EV_IstZungeVerlegt()
+	{
+		if (EV_IstBeimEinrechnen())
+			return m_EV_bZungeVerlegt;
+		
+		return m_ACE_Medical_Vitals && m_ACE_Medical_Vitals.IsAirwayObstructed();
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	bool EV_HatErbrochen()
+	{
+		if (EV_IstBeimEinrechnen())
+			return m_EV_bErbrochenes;
+		
+		return m_ACE_Medical_Vitals && m_ACE_Medical_Vitals.IsAirwayOccluded();
 	}
 	
 	//------------------------------------------------------------------------------------------------
@@ -113,6 +295,35 @@ modded class SCR_CharacterDamageManagerComponent
 		
 		if (m_EV_fZeitfaktor > 0)
 			EV_WendeZeitfaktorAn(faktor);
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	float EV_GetZeitfaktorWach()
+	{
+		return m_EV_fZeitfaktorWach;
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! Pausiert die Figur noch, gilt das ab dem Wecken
+	void EV_BeendeVerlangsamung()
+	{
+		if (m_EV_fZeitfaktorWach != 1)
+			EV_SetzeZeitfaktorWach(1);
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! Die erste Blutstillung beendet die Verlangsamung, auch wenn das Tourniquet über das Inventar angelegt wird
+	override void SetTourniquettedGroup(ECharacterHitZoneGroup hitZoneGroup, bool setTourniquetted)
+	{
+		bool neu = setTourniquetted && !GetGroupTourniquetted(hitZoneGroup);
+		super.SetTourniquettedGroup(hitZoneGroup, setTourniquetted);
+		
+		if (!setTourniquetted || !Replication.IsServer())
+			return;
+		
+		EV_BeendeVerlangsamung();
+		if (neu)
+			EV_Merke(EV_EMassnahme.TOURNIQUET, hitZoneGroup);
 	}
 	
 	//------------------------------------------------------------------------------------------------
@@ -198,8 +409,14 @@ modded class SCR_CharacterDamageManagerComponent
 		
 		Kill(GetInstigator());
 		
-		// Eine Mission kann Spieler unsterblich machen
-		return GetState() == EDamageState.DESTROYED;
+		if (GetState() == EDamageState.DESTROYED)
+			return true;
+		
+		// Eine Mission kann Spieler unsterblich machen. Dann soll das Spiel die Figur später auch aufräumen
+		if (aufraeumen)
+			aufraeumen.UpdateBlacklist(GetOwner(), false);
+		
+		return false;
 	}
 	
 	//------------------------------------------------------------------------------------------------
@@ -251,9 +468,10 @@ modded class SCR_CharacterDamageManagerComponent
 	
 	//------------------------------------------------------------------------------------------------
 	//! Nur NPC: hinlegen und liegen lassen
-	void EV_LegeHin()
+	//! \param[in] erzwungen gleich nach dem Freigeben durch den Game Master, das Spiel nennt ihn da noch als Spieler
+	void EV_LegeHin(bool erzwungen = false)
 	{
-		if (EV_IstVonSpielerGesteuert())
+		if (!erzwungen && EV_IstVonSpielerGesteuert())
 			return;
 		
 		CharacterControllerComponent steuerung = EV_GetSteuerung();
@@ -279,13 +497,6 @@ modded class SCR_CharacterDamageManagerComponent
 	}
 	
 	//------------------------------------------------------------------------------------------------
-	//! Auch ein NPC, den ein Game Master gerade übernommen hat
-	protected bool EV_IstVonSpielerGesteuert()
-	{
-		return GetGame().GetPlayerManager().GetPlayerIdFromControlledEntity(GetOwner()) > 0;
-	}
-	
-	//------------------------------------------------------------------------------------------------
 	protected void EV_SetzeWeckRadius(float radiusM)
 	{
 		m_EV_fWeckRadiusM = Math.Max(radiusM, 0);
@@ -296,7 +507,7 @@ modded class SCR_CharacterDamageManagerComponent
 		if (system)
 			system.MeldeAn(this);
 		else
-			Print("EV: EV_VerwundeteSystem fehlt in dieser Welt, Spieler in der Nähe wecken nicht", LogLevel.ERROR);
+			EV_Log.MeldeFehler("EV_VerwundeteSystem fehlt in dieser Welt, Spieler in der Nähe wecken nicht");
 	}
 	
 	//------------------------------------------------------------------------------------------------
@@ -336,15 +547,15 @@ modded class SCR_CharacterDamageManagerComponent
 		m_EV_bLageGeprueft = true;
 		if (!m_EV_bZungeVerlegt)
 			return;
-
+		
 		SCR_CharacterControllerComponent steuerung = SCR_CharacterControllerComponent.Cast(EV_GetSteuerung());
 		if (!steuerung || steuerung.GetLifeState() != ECharacterLifeState.INCAPACITATED)
 			return;
-
+		
 		if (steuerung.ACE_Medical_GetUnconsciousPose() != ACE_Medical_EUnconsciousPose.BACK)
 			steuerung.ACE_Medical_Reposition(ACE_Medical_EUnconsciousPose.BACK);
 	}
-
+	
 	//------------------------------------------------------------------------------------------------
 	protected void EV_BeendeEinrechnen()
 	{
@@ -369,20 +580,19 @@ modded class SCR_CharacterDamageManagerComponent
 	}
 	
 	//------------------------------------------------------------------------------------------------
-	//! Grob und eher zu früh: ACE lässt die Blutung mit sinkendem Blutdruck nachlassen
+	//! Es wird nur gewarnt, an der Figur ändert sich nichts
 	protected void EV_WarneVorFruehemTod()
 	{
-		float blutungJeS = m_pBloodHitZone.GetTotalBleedingAmount();
-		if (blutungJeS <= 0)
+		if (!m_pBloodHitZone || !m_ACE_Medical_Vitals)
 			return;
 		
-		float grenze = EV_BLUT_TOD;
-		if (m_ACE_Medical_Vitals.HasTensionPneumothorax())
-			grenze = EV_BLUT_TOD_SPANNUNG;
+		float dauerS = EV_Abschaetzung.SekundenBisTod(m_pBloodHitZone.GetHealthScaled(), m_pBloodHitZone.GetMaxHealth(), m_pBloodHitZone.GetTotalBleedingAmount(), m_ACE_Medical_Vitals.HasTensionPneumothorax(), m_EV_fZeitfaktorWach);
+		if (!EV_Abschaetzung.IstZuFrueh(dauerS))
+			return;
 		
-		float dauerS = (m_pBloodHitZone.GetHealth() - grenze * m_pBloodHitZone.GetMaxHealth()) / blutungJeS / m_EV_fZeitfaktorWach;
-		if (dauerS < EV_MINDESTZEIT_S)
-			Print(string.Format("EV: Dieser Verwundete stirbt ohne Behandlung schon nach rund %1 s, vorgesehen sind mindestens %2 s", Math.Round(Math.Max(dauerS, 0)), EV_MINDESTZEIT_S), LogLevel.WARNING);
+		// In Stufen von 5 s, damit viele ähnliche Fälle das Log nicht füllen
+		float hoechstensS = Math.Floor(dauerS / 5) * 5 + 5;
+		EV_Log.Warne(string.Format("Ein Verwundeter stirbt ohne Behandlung schon in weniger als %1 s, vorgesehen sind mindestens %2 s", hoechstensS, EV_Abschaetzung.MINDESTZEIT_S));
 	}
 	
 	//------------------------------------------------------------------------------------------------
@@ -391,7 +601,7 @@ modded class SCR_CharacterDamageManagerComponent
 		SCR_CharacterHitZone zone = SCR_CharacterHitZone.Cast(GetHitZoneByName(name));
 		if (!zone)
 		{
-			Print(string.Format("EV: Trefferzone '%1' gibt es an dieser Figur nicht", name), LogLevel.WARNING);
+			EV_Log.Warne(string.Format("Trefferzone '%1' gibt es an dieser Figur nicht", name));
 			return;
 		}
 		
@@ -428,11 +638,29 @@ modded class SCR_CharacterDamageManagerComponent
 		if (faktor != 0)
 		{
 			EV_StarteEffekte();
+			
+			if (m_EV_bEintrag)
+				EV_BeginneVerlauf();
+			
 			return;
 		}
 		
 		m_EV_iPauseSeitMS = System.GetTickCount();
 		EV_HalteEffekteAn();
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	protected void EV_BeginneVerlauf()
+	{
+		if (m_EV_Verlauf || GetState() == EDamageState.DESTROYED)
+			return;
+		
+		EV_VerwundeteSystem system = EV_VerwundeteSystem.GetInstance();
+		if (!system)
+			return;
+		
+		m_EV_Verlauf = new EV_Verlauf();
+		system.ZeichneAuf(this);
 	}
 	
 	//------------------------------------------------------------------------------------------------
@@ -513,8 +741,16 @@ modded class SCR_CharacterDamageManagerComponent
 	{
 		super.OnDamageEffectAdded(dmgEffect);
 		
-		if (m_EV_fZeitfaktor != 0 || !Replication.IsServer())
+		if (!Replication.IsServer())
 			return;
+		
+		if (m_EV_fZeitfaktor != 0)
+		{
+			if (SCR_BleedingDamageEffect.Cast(dmgEffect))
+				EV_BeginneVerlauf();
+			
+			return;
+		}
 		
 		SCR_PersistentDamageEffect effekt = SCR_PersistentDamageEffect.Cast(dmgEffect);
 		if (!effekt)
@@ -594,11 +830,16 @@ modded class SCR_CharacterDamageManagerComponent
 			EV_LoescheEintrag();
 		
 		super.FullHeal(ignoreHealingDOT);
+		m_EV_Verlauf = null;
 	}
 	
 	//------------------------------------------------------------------------------------------------
 	override void ACE_Medical_OnKilled()
 	{
+		// Davor, denn ACE setzt Puls, Druck, Sättigung und Atmung hier auf 0
+		if (m_EV_Verlauf)
+			m_EV_Verlauf.Beende(this);
+		
 		super.ACE_Medical_OnKilled();
 		
 		if (!m_EV_bEintrag)

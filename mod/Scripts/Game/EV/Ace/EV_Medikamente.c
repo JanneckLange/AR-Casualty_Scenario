@@ -26,3 +26,14 @@ modded class ACE_Medical_Dose
 		m_iAdministrationTimeMS += dauerMS;
 	}
 }
+
+//------------------------------------------------------------------------------------------------
+modded class ACE_Medical_MedicationComponent
+{
+	//------------------------------------------------------------------------------------------------
+	override void AddMedication(ACE_Medical_Dose dose)
+	{
+		super.AddMedication(dose);
+		EV_Verwundete.Merke(GetOwner(), EV_EMassnahme.MEDIKAMENT + dose.GetDrugType());
+	}
+}

@@ -81,7 +81,7 @@ class EV_VorlagenListe
 			s_Liste = SCR_ConfigHelperT<EV_VorlagenListe>.GetConfigObject(DATEI);
 		
 		if (!s_Liste)
-			Print("EV: Vorlagen nicht lesbar: " + DATEI, LogLevel.ERROR);
+			EV_Log.MeldeFehler("Vorlagen nicht lesbar: " + DATEI);
 		
 		return s_Liste;
 	}

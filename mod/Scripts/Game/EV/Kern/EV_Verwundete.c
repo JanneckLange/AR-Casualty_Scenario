@@ -40,6 +40,7 @@ class EV_Verwundete
 	}
 	
 	//------------------------------------------------------------------------------------------------
+	//! Gilt bis zum ersten Verband oder Tourniquet, danach läuft die Zeit wieder normal.
 	//! \param[in] faktor 1 = normal, 0.1 = zehnmal langsamer. Weckt eine pausierte Figur nicht
 	static bool SetzeZeitfaktor(IEntity figur, float faktor)
 	{
@@ -99,6 +100,34 @@ class EV_Verwundete
 		SCR_CharacterDamageManagerComponent verwaltung = GetVerwaltung(figur);
 		if (verwaltung && verwaltung.EV_GetZeitfaktor() == 0)
 			verwaltung.EV_Wecke(helfer);
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! Von den Behandlungen gerufen, nach dem Wecken: für den Verlauf im medizinischen Überblick
+	//! \param[in] art EV_EMassnahme
+	static void Merke(IEntity figur, int art)
+	{
+		SCR_CharacterDamageManagerComponent verwaltung = GetVerwaltung(figur);
+		if (verwaltung)
+			verwaltung.EV_Merke(art);
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! Wo er hinkommt, entscheidet das Spiel auf demselben Weg
+	static void MerkeVerband(IEntity figur, ItemUseParameters angaben)
+	{
+		SCR_CharacterDamageManagerComponent verwaltung = GetVerwaltung(figur);
+		if (verwaltung && angaben)
+			verwaltung.EV_Merke(EV_EMassnahme.VERBAND, verwaltung.FindAssociatedHitZoneGroup(angaben.GetIntParam()));
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! Beim ersten Verband. Das Tourniquet meldet sich in der Schadensverwaltung selbst
+	static void BeendeVerlangsamung(IEntity figur)
+	{
+		SCR_CharacterDamageManagerComponent verwaltung = GetVerwaltung(figur);
+		if (verwaltung)
+			verwaltung.EV_BeendeVerlangsamung();
 	}
 	
 	//------------------------------------------------------------------------------------------------
