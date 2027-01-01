@@ -314,7 +314,7 @@ Von Hand (rund 5 min, läuft neben der Messung her, 60 m entfernt): auf einen Pa
 
 ### Beobachtung aus der Handprobe
 
-`Retten2` wachte 4:09 min nach dem Wecken auf und hatte von da an einen verlegten Atemweg (Atemfrequenz 0, SpO2 sinkt). Vermutung: ACE würfelt den Atemweg bei jedem Wechsel der Lage neu (30 %, `ACE_Medical_OnUnconsciousPoseChanged`), auch beim Aufwachen. **Gemessen: Das Aufwachen selbst ändert die Lage nicht** (0 von 32, `messung.md`), der Auslöser ist offen.
+`Retten2` wachte 4:09 min nach dem Wecken auf und hatte von da an einen verlegten Atemweg (Atemfrequenz 0, SpO2 sinkt). Vermutung: ACE würfelt den Atemweg bei jedem Wechsel der Lage neu (30 %, `ACE_Medical_OnUnconsciousPoseChanged`), auch beim Aufwachen. **Gemessen: Das Aufwachen selbst ändert die Lage nicht** (0 von 32, `messung.md`). **Geklärt:** Der Nutzer hatte die Figur kurz davor gedreht, dabei würfelt ACE.
 In den Missionen stirbt daran niemand, weil dort die SpO2-Schwellen fehlen, mit den Schwellen von ACE schon. Liegt es an uns, wird es behoben.
 
 ### Testwelt

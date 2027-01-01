@@ -22,6 +22,7 @@ Nächster Schritt: Freigabe Stopp 2 durch den Nutzer, danach Phase 4
 - In der Pause laufen auch die Sperrzeit nach dem Erbrechen und das Abklingen von Medikamenten weiter (gelesen, nicht gemessen).
 
 - Doku in Phase 4: `docs/skript.md` (Abschnitt "Pause": Treffer und Behandlung wecken, `GetOnGeweckt` nennt auch den Verursacher) und `docs/grenzen.md` (Zeile zu echten Treffern).
+- Doku in Phase 4, Hinweis für Sanitäter: Wer einen Bewusstlosen auf den Rücken dreht, kann damit seinen Atemweg verlegen (ACE, 30 %), und das bleibt auch nach dem Aufwachen so. Danach den Kopf überstrecken.
 - Schmerz ist entschieden: Die Vorlagen setzen keinen (Nutzer, 01.01.2027: "Schmerz nur bei spielern relevant im ui").
 
 ## Verlauf
@@ -37,4 +38,4 @@ Nächster Schritt: Freigabe Stopp 2 durch den Nutzer, danach Phase 4
 - 01.01.2027: Messlauf gelaufen (`messung.md`). Alle Vorlagen im Rahmen, niemand stirbt vor 45 s. Bei H2 war die Erwartung noch einmal unvollständig (zwei Würfe für die Lunge), dadurch auch die Aussage zur Rettung von T4 im Mod-Plan. Beides berichtigt, die Mod blieb unverändert.
 - 01.01.2027: Handprobe gelaufen (`handprobe.md`, `messung.md`). Behandeln, Retten und Heilen gehen. Neue Vorgabe: Jeder Schaden beendet die Pause. Offen: Koffer, Schießen auf Pausierte. Am Ende Abbruch im Rollenmenü des Spiels, weil der Testwelt eine Karte fehlt (V09).
 - 01.01.2027: Nachtrag freigegeben (Nutzer: "Freigegeben / Ich baue alles nach Abschnitt 11 und bereite den kurzen Lauf vor"), gebaut, gegengelesen, ohne Fehlerzeile übersetzt. Im Spiel noch nicht gelaufen. Beim Gegenlesen gefunden und behoben: Treffer in die Weste hätten nicht geweckt. Gegenüber der freigegebenen Fassung weckt auch Gift, der Aufprall zählt auch in den ersten 5 s nach `Pausiere` nicht, und die Messliste ist länger.
-- 01.01.2027: Lauf zum Nachtrag und zweite Handprobe gelaufen (`messung.md`). Alle Zeilen wie erwartet, auch echte Schüsse und eine Granate wecken. Offen bleibt, was bei `Retten2` den Atemweg verlegte; durch das Aufwachen kam es nicht.
+- 01.01.2027: Lauf zum Nachtrag und zweite Handprobe gelaufen (`messung.md`). Alle Zeilen wie erwartet, auch echte Schüsse und eine Granate wecken. Der verlegte Atemweg bei `Retten2` ist geklärt: Der Nutzer hatte die Figur kurz davor gedreht, dabei würfelt ACE ihn neu.

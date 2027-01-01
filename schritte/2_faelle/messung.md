@@ -177,7 +177,7 @@ Die linke T4-Figur war in der Pause mit Radius 0, ihre Zeit begann mit dem erste
 
 **Abbruch am Ende:** `NULL pointer` in `SCR_RoleSelectionMenu.InitMapPlain`, einer Klasse des Spiels. Der Testwelt fehlt eine Karte. Unsere Klassen kommen in der Aufrufkette nicht vor.
 
-**Offen:** Die rechte T4-Figur hatte nach dem Aufwachen einen verlegten Atemweg (`plan.md`, Abschnitt 11).
+Die rechte T4-Figur hatte nach dem Aufwachen einen verlegten Atemweg. Die Ursache steht unten im Nachtrag: Sie wurde kurz davor gedreht.
 
 ## Nachtrag: Schaden beendet die Pause
 
@@ -216,6 +216,6 @@ S4c, S5 und S6 zeigen nur, dass nichts falsch weckt. Dass die Regel beim Aufpral
 
 **Nicht geprüft:** ob der Koffer als erster Handgriff weckt. Das Spiel lässt ihn nur zu, wenn nichts blutet, bei unseren Vorlagen mit Wunden kommt das nicht vor.
 
-**Atemweg nach dem Aufwachen:** 16-mal mit und 16-mal ohne unsere Klassen aufgeweckt, auf dem Rücken liegend: kein einziges Mal danach verlegt, und das Aufwachen selbst ändert die Lage nicht. Die Vermutung aus der Handprobe stimmt so also nicht. Aus dem Skript: Verlegen kann ACE den Atemweg nur beim Umlagern (`ACE_Medical_Reposition`), unsere Klassen tun es nur beim Setzen eines Falls. Was bei `Retten2` die Umlagerung auslöste, ist offen.
+**Atemweg nach dem Aufwachen:** 16-mal mit und 16-mal ohne unsere Klassen aufgeweckt, auf dem Rücken liegend: kein einziges Mal danach verlegt, und das Aufwachen selbst ändert die Lage nicht. Die Vermutung aus der Handprobe stimmt so also nicht. Aus dem Skript: Verlegen kann ACE den Atemweg nur beim Umlagern (`ACE_Medical_Reposition`), unsere Klassen tun es nur beim Setzen eines Falls. **Geklärt:** Der Nutzer hatte `Retten2` kurz vor dem Aufwachen gedreht (Antwort vom 01.01.2027). ACE würfelt dabei den Atemweg neu und räumt ihn beim Aufwachen nicht wieder frei. Im Lauf zum Nachtrag verlegte das Drehen auf den Rücken den Atemweg mit unseren Klassen 8-mal von 16, ohne sie 6-mal von 16. Es liegt also an ACE, an der Mod ist nichts zu ändern.
 
 **Drei Fehlerzeilen vor Beginn** (`SCR_MapMarkerManagerComponent`, Klasse des Spiels): In der Testwelt stand die Karte hinter dem Spielmodus. Reihenfolge getauscht, noch nicht wieder gelaufen.
