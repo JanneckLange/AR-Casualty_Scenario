@@ -2,7 +2,9 @@
 
 ## Womit gemessen wurde
 
-Alle Zeiten in diesem Handbuch stammen aus Tests am 31.12.2026 und 01.01.2027: Arma Reforger 1.9.0.42, ACE Medical Dev 1.5.44, NPC im Spielmodus der Workbench. Zeiten an Spielerfiguren sind eigens genannt. Behandeln, Schießen, eine Granate, das Heilen als Game Master, die drei Reiter und der medizinische Überblick wurden zusätzlich von Hand ausprobiert.
+Alle Zeiten in diesem Handbuch stammen aus Tests am 31.12.2026 und 01.01.2027: Arma Reforger 1.9.0.42, ACE Medical Dev 1.5.44, NPC im Spielmodus der Workbench. Zeiten an Spielerfiguren sind eigens genannt. Behandeln, Schießen, eine Granate, das Heilen als Game Master, die drei Reiter, "Gemischt", die Marker und der medizinische Überblick wurden zusätzlich von Hand ausprobiert.
+
+Die Platzsuche der Massenlage ist auf Arland gemessen, an einem Hang, in einem Dorf und am Ufer: je 25 Figuren und 1000 gesuchte Plätze, keiner im Wasser, auf oder in einem Haus oder steiler als 30 Grad. Während die Figuren entstanden, dauerte das längste Bild meist bis 112 Millisekunden, in einem von sechs Läufen einmal 220.
 
 Mit anderen ACE-Einstellungen ergeben sich andere Zeiten. Diese Werte haben den größten Einfluss:
 
@@ -23,11 +25,14 @@ Mit anderen ACE-Einstellungen ergeben sich andere Zeiten. Diese Werte haben den 
 - der Betrieb ohne ACE Medical Hitzones: Die Mod verlangt es nicht, in allen Tests war es aber geladen
 - verlangsamte Zeiten bis zum Tod bei `T1_Atemweg`, `T2_Pneumothorax`, `T3_Unterarm` und `T3_Hand`
 - Pausen über 21 Minuten
-- Speichern und Laden
+- Speichern und Laden. In einem geladenen Spielstand legen die Marker keine neuen Verwundeten an, das ist nur im Skript gelesen
+- eine einzelne Massenlage mit mehr als 25 Figuren und mehr als 75 Verwundete zugleich
+- Massenlagen auf anderen Karten als Arland und der flachen Testkarte, auch auf Brücken und Schiffen
 - Verträglichkeit mit anderen Mods, die in die Verletzungen eingreifen
 - eine eigene oder überschriebene Liste der Vorlagen
 - Nadel, Brustpflaster, Riechsalz, Tubus, Maske, Koffer, Heilstation oder Umlagern als erster Handgriff an einem Pausierten. Gemessen sind Verband, Tourniquet, Infusion, Morphin, Wiederbelebung, Kopf überstrecken und Erbrochenes entfernen
-- die Aufrufe `IstPausiert` und `IstVerwundeter`
+- die Aufrufe `IstPausiert`, `IstVerwundeter` und `IstGeweckt`
+- ein Layer oder eine Liste als Ziel einer Szenario-Aktion. Gemessen sind Slot mit Figur, Slot mit Gruppe, einzelne Mitglieder und Marker
 - `Wecke` oder eine Behandlung in der ersten Minute nach `Setze`. Gemessen sind dort Schaden und Heilen
 - ein zweiter Fall ohne `m_bPause`, der eine Pause aufhebt
 - der Überblick mit einem Controller
@@ -45,6 +50,11 @@ Mit anderen ACE-Einstellungen ergeben sich andere Zeiten. Diese Werte haben den 
 - **Wird ein Spieler pausiert**, laufen Herzschlag und Blutungseffekt auf seinem Bildschirm weiter (im Skript gelesen, nicht gemessen). Vorlagen pausieren keine Spieler.
 - **Schaltet eine Mission den Schaden an einer Figur ab**, tut der Blutregler nichts, Wunden werden trotzdem gesetzt.
 
+**An Markern und Massenlagen**
+
+- **Der einzelne Marker sucht keinen Platz.** Die Figur entsteht genau dort, auch wenn etwas im Weg ist.
+- **Feindliche NPC schießen auf wache Verwundete in Uniform**, auf Zivilisten nicht (im Skript gelesen, nicht gemessen). Deshalb entstehen ohne Angabe Zivilisten.
+
 **Am Fenster des Game Masters**
 
 - **Blutungstempo am Regler des Spiels:** Er ersetzt an dieser Figur die Einstellung der Mission. Die Zeiten in diesem Handbuch gelten dann nicht mehr. Dasselbe gilt für "eigene Medizinwerte" und den Regler für die Erholung.
@@ -57,6 +67,12 @@ Mit anderen ACE-Einstellungen ergeben sich andere Zeiten. Diese Werte haben den 
 
 - **Ist die Liste der Behandlungen voll**, kann ein neues Riechsalz oder ein neuer Verband sofort wieder herausfallen. Mitgezählt wird er trotzdem.
 - **Mods, die ohne Gegenstand behandeln**, zum Beispiel an einem Krankenbett, fehlen mit ihren Verbänden in der Liste.
+
+**Am Scenario Framework**
+
+- **Beim Verlassen eines Auslösers steht eine Fehlerzeile im Log**, auch mit den Aktionen des Spiels. Folgen hatte sie im Test keine.
+- **Gesunde Figuren aus einem `SlotAI` können weglaufen**, auch ohne Aktion dieser Mod. Warum, ist nicht geklärt. Was helfen kann, steht unter [Missionen bauen](mission.md#eigenheiten-des-spiels).
+- **Patrouillen des Spiels** löschen weit entfernte Mitglieder samt ihrem Zustand (im Skript gelesen, nicht gemessen).
 
 **An ACE**
 

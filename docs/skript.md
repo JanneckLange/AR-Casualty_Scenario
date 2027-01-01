@@ -2,6 +2,8 @@
 
 Mit diesen Aufrufen bekommt eine Figur Verletzungen, bleibt in ihrem Zustand stehen und läuft weiter, sobald jemand kommt, sie behandelt oder verletzt. Gerechnet wird alles von ACE.
 
+Ganz ohne Skript geht es mit den Markern unter [Missionen bauen](mission.md).
+
 Alle Aufrufe wirken **nur auf dem Server** und nur auf lebende Figuren. Sie gehören also in ein Skript, das dort läuft, zum Beispiel in eine eigene Komponente am Spielmodus oder in einen Auslöser.
 
 ## Beispiel: fertiger Fall
@@ -40,12 +42,54 @@ EV_Verwundete.Wecke(figur);
 
 Im Test blieb ein NPC mit dieser Verletzung 15 Minuten lang unverändert. Nach dem Wecken starb er ohne Hilfe nach 1:22 Minuten, genauso schnell wie ohne Pause. Die Zeit gilt für die Einstellungen unter [Grenzen](grenzen.md#womit-gemessen-wurde).
 
+## Beispiel: neue Figuren
+
+Ein einzelner Verwundeter und eine Massenlage mit 25 Figuren im Umkreis von 20 m:
+
+```
+EV_Verwundung fall = EV_Verwundung.AusVorlage("T3_Unterarm");
+IEntity figur = EV_Verwundete.Spawne(string.Empty, "100 1 135", fall);
+
+EV_Massenlage lage = EV_Verwundete.SpawneMassenlage("150 1 135", 20, 25);
+```
+
+Ohne Prefab entstehen zufällige Zivilisten. `Spawne` stellt die Figur sofort und genau an diesen Ort, ihr Fall kommt eine Sekunde später. Eine Massenlage sucht freie Plätze, und ihre Figuren entstehen nacheinander, eine je Sekunde. Das gilt über alle Massenlagen und Marker zusammen.
+
+Mit eigener Verteilung, eigenem Ablauf und eigenen Figuren:
+
+```
+EV_Verteilung verteilung = EV_Verteilung.Standard();
+verteilung.m_iTote = 0;
+
+EV_Ablauf ablauf = EV_Ablauf.Standard();
+ablauf.m_ePause = EV_EPausenwahl.TREATMENT;
+
+array<ResourceName> soldaten = {"{26A9756790131354}Prefabs/Characters/Factions/BLUFOR/US_Army/Character_US_Rifleman.et"};
+EV_Massenlage lage = EV_Verwundete.SpawneMassenlage("150 1 135", 20, 10, verteilung, ablauf, soldaten);
+```
+
+**Immer mit `Standard()` beginnen, nicht mit `new`.** Ein mit `new` angelegtes Objekt hat keine Voreinstellungen, alle Anteile wären 0. Was die Felder bedeuten, steht unter [Verteilung](mission.md#verteilung) und [Ablauf](mission.md#ablauf).
+
+## Marker ansprechen
+
+Ein Marker lässt sich über seinen Namen in der Welt wecken, hier einer mit dem Namen `Massenlage`:
+
+```
+EV_Marker marker = EV_Marker.Cast(GetGame().GetWorld().FindEntityByName("Massenlage"));
+if (marker)
+	marker.Wecke();
+```
+
+`marker.GetLage()` liefert seine `EV_Massenlage`, auch bei einem einzelnen Verwundeten. Solange das Spiel nicht läuft und auf Clients ist sie `null`.
+
 ## Aufrufe
 
 | Aufruf | Wirkung |
 |---|---|
 | `EV_Verwundung.AusVorlage(kennung)` | liefert einen fertigen Fall, `null` bei unbekannter Kennung |
 | `EV_Verwundete.Setze(figur, fall)` | setzt einen Fall. Danach pausiert die Figur oder läuft los, je nach `m_bPause` |
+| `EV_Verwundete.Spawne(prefab, ort, fall)` | stellt eine neue Figur hin und gibt sie zurück. `null`, wenn das Prefab keine Figur ist oder der Aufruf nicht vom Server kommt |
+| `EV_Verwundete.SpawneMassenlage(mitte, radius, anzahl, verteilung, ablauf, prefabs)` | erzeugt eine Massenlage. Die letzten drei Angaben dürfen fehlen. `null`, wenn der Aufruf nicht vom Server kommt |
 | `EV_Verwundete.Pausiere(figur, radius)` | hält die Figur an. `radius` in Metern darf fehlen und ist dann 0: Kein Spieler weckt sie durch Näherkommen. Stellt ACE sich gerade noch auf einen neuen Fall ein, läuft das erst zu Ende |
 | `EV_Verwundete.Wecke(figur)` | lässt sie weiterlaufen, normal oder verlangsamt |
 | `EV_Verwundete.SetzeZeitfaktor(figur, faktor)` | 1 = normal, 0.1 = zehnmal langsamer. Weckt eine pausierte Figur nicht |
@@ -53,6 +97,15 @@ Im Test blieb ein NPC mit dieser Verletzung 15 Minuten lang unverändert. Nach d
 | `EV_Verwundete.IstVerwundeter(figur)` | `true`, sobald ein Fall gesetzt oder die Figur pausiert wurde, bis sie geheilt wird oder stirbt |
 
 `Setze`, `Pausiere`, `Wecke` und `SetzeZeitfaktor` geben `false` zurück, wenn der Aufruf abgelehnt wurde: Die Figur ist tot, es ist keine Figur, oder er kam nicht vom Server. `Setze` lehnt auch Figuren ohne ACE Medical ab und meldet `false`, wenn eine Figur mit `m_bTot` nicht stirbt, weil die Mission sie unsterblich macht. `SetzeZeitfaktor` lehnt jeden Wert ab, der nicht über 0 und höchstens 1 ist.
+
+### Massenlage: `EV_Massenlage`
+
+| Aufruf | Wirkung |
+|---|---|
+| `GetFiguren(liste)` | füllt die Liste mit allen Figuren, die schon da sind |
+| `IstVollstaendig()` | `true`, sobald alle entstanden sind |
+| `Wecke()` | beendet die Pause bei allen, auch bei denen, die erst noch entstehen |
+| `IstGeweckt()` | `true` nach `Wecke()`. Wer einzeln aufwacht, zählt hier nicht |
 
 ## Der Fall: `EV_Verwundung`
 

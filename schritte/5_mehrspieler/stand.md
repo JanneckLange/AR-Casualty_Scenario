@@ -1,7 +1,7 @@
 # Schritt 5: Mehrspieler
 
 Phase: 1 Planen
-Nächster Schritt: wartet auf Schritt 4
+Nächster Schritt: Skill `planen`
 
 - Stopp 1 Plan des Schritts: offen
 - Stopp 2 Test: offen
@@ -12,6 +12,7 @@ Nächster Schritt: wartet auf Schritt 4
 ## Hinweise
 
 - Zusammenspiel mit NIRE Advanced GM, Advanced Medical Interface und der Defibrillator-Mod.
+- Aus Schritt 4: Was geschieht mit Markern und ihren Figuren, wenn ein Spielstand geladen wird? Sind die Wunden noch da?
 
 ## Verlauf
 

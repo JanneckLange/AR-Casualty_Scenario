@@ -56,7 +56,7 @@ Drei Reiter neben "Charakter": Verwundung (Vorlage, tot, Pause, Verlangsamung), 
 - Nach der Wahl einer Vorlage gilt genau das, was im Fenster steht, auch wenn danach noch Felder geändert werden.
 - Eine Vorlage heilt zuerst alles und setzt dann ihren Fall. Sie schaltet die Pause auf 5 m ein, die Verlangsamung bleibt aus.
 - Bei Spielerfiguren schaltet eine Vorlage keine Pause ein.
-- **"Gemischt"** im Feld Vorlage verteilt die Fälle und Toten nach der Voreinstellung (Abschnitt 8) auf die ausgewählten NPC. Neue Figuren entstehen dabei nicht. Entscheidung des Nutzers vom 01.01.2027 auf die Frage, ob auch der Game Master in der laufenden Mission eine Massenlage setzen kann: "Auf Auswahl verteilen". Ein eigenes Objekt zum Platzieren gibt es nicht. Kommt mit Schritt 4.
+- **"Gemischt"** im Feld Vorlage verteilt die Fälle und Toten nach der Voreinstellung (Abschnitt 8) auf die ausgewählten NPC. Neue Figuren entstehen dabei nicht. Entscheidung des Nutzers vom 01.01.2027 auf die Frage, ob auch der Game Master in der laufenden Mission eine Massenlage setzen kann: "Auf Auswahl verteilen". Ein eigenes Objekt zum Platzieren gibt es nicht. Gemessen in Schritt 4. Es braucht mindestens zwei NPC, Spieler in der Auswahl bleiben unverändert.
 - Heilen bleibt der Eintrag im Rechtsklick. Geweckt wird mit Pause "nein".
 
 ### 3.2 Was sich an den vorhandenen Anzeigen ändert
@@ -164,10 +164,11 @@ Alles läuft auf dem Server und mit denselben Einstellungen wie im Menü.
 
 1. **Marker in der Workbench, ohne Skript.**
    - "Verwundeter": Figur, Vorlage oder eigene Werte, Pause, Verlangsamung. Er kann auch eine schon platzierte Figur nehmen.
-   - "Massenlage": Fläche, Gesamtzahl und **Verteilung**. Einstellbar ist je Eintrag ein Anteil: für jeden einzelnen Fall der Vorlagendatei, für eine ganze Klasse oder für Tote.
+   - "Massenlage": Fläche, Gesamtzahl und **Verteilung**. Einstellbar ist je Eintrag ein Anteil: für jeden einzelnen Fall der Vorlagendatei, für eine ganze Klasse oder für Tote. Die Plätze sind trocken, frei und höchstens rund 30 Grad steil, auch einen Meter ringsum (gemessen auf Arland).
      Voreinstellung bei 25 Figuren: 4x T1, 6x T2, 10x T3, 2x T4, 3 Tote. Sie steht in `Vorlagen.conf` und gilt auch für "Gemischt" beim Game Master (Abschnitt 3.1). Die Anteile werden genau eingehalten, gewürfelt wird nur, wer wo liegt. Per Skript geht dasselbe. Die Figuren erscheinen nacheinander, nicht alle auf einmal.
+   - Die Pause heißt in den Feldern `NONE`, `DISTANCE`, `TREATMENT` (Nutzer, 01.01.2027: "Dann bieten sich NONE, DISTANCE, TREATMENT an"). Die Workbench speichert diese Namen in den Missionen, sie werden nie umbenannt.
 2. **Scenario Framework:** zwei eigene Aktionen "Verwundung setzen" und "Wecken", etwa nach einem Auslöser. Ziel ist eine Figur, eine Gruppe oder ein Marker.
-3. **Skript**, beschrieben in `docs/skript.md`. `Spawne` kommt mit Schritt 4, alles andere spätestens mit Schritt 2:
+3. **Skript**, beschrieben in `docs/skript.md`. Alles davon ist gebaut:
 
 ```
 EV_Verwundung v = EV_Verwundung.AusVorlage("T1_Oberschenkel");
@@ -301,6 +302,7 @@ Damit sind Mehrfachauswahl, Gamepad und Netzwerk des Fensters schon vorhanden. `
 - Spawnen: Figur stehend setzen, in eine eigene Gruppe aufnehmen, nach 1 s den Fall setzen. Hingelegt wird sie vom Fall selbst, ein Umwerfen vorher gibt es nicht (berichtigt 01.01.2027: `EV_Setze` setzt Wunden und legt hin in einem Aufruf). Nächste Figur nach 1 s. Liegend gespawnte Figuren hängen lange (Erfahrung aus MASCAS Trainer Plus).
 - In einem geladenen Spielstand legen die Marker nichts nach: Das Spiel speichert erzeugte Figuren selbst.
 - Szenario-Aktionen: abgeleitet von `SCR_ScenarioFrameworkActionBase` (berichtigt 01.01.2027: Die Sanitätsaktion des Spiels nimmt nur genau eine Figur und meldet bei Gruppen einen Fehler). Einzelheiten: `schritte/4_mission/plan.md`.
+- An einem Auslöser gehören die Aktionen in "Trigger Actions" und brauchen ein Ziel. "Activation Actions" laufen schon beim Laden (gemessen 01.01.2027).
 - KI: Bei Bewusstlosen schaltet das Spiel die KI selbst ab. Bei wachen Verwundeten `DeactivateAI()` und liegen lassen. Wacht jemand auf, schaltet das Spiel sie wieder ein (`SCR_ChimeraAIAgent.OnLifeStateChanged`): danach erneut abschalten.
 - Kameraden: Eine neue Blutung ruft in der Gruppe von selbst einen Sanitäter (`SCR_AIInfoReaction_Wounded`). Für unsere Verwundeten wird das unterbunden, sonst weckt ein NPC sie.
 - Feinde: Bewusstlose gelten dem Spiel als entwaffnet, wache Verwundete nicht. Feindliche NPC schießen also auf sie, wie auf jeden Verwundeten im Spiel.
@@ -312,7 +314,7 @@ Damit sind Mehrfachauswahl, Gamepad und Netzwerk des Fensters schon vorhanden. `
 | 1 Kern messen (fertig) | Setzen, Pause, Verlangsamung nur per Skript, ohne Menü | drei NPC mit Oberschenkel schwer und Blut 75 %: normal tot nach rund 1:20 min, x10 nach rund 13 min, pausiert nach 15 min unverändert und danach wie normal |
 | 2 Fälle (fertig) | alle Vorlagen, Tote, KI und Haltung, Wecken durch Abstand und Behandlung, Pause vollständig (Medikamente, Erbrechen, Kleidung), Felder zum Herzstillstand wieder ausbauen | jede Zeile aus Abschnitt 7 einmal gemessen, Tabelle berichtigt |
 | 3 Oberfläche (fertig) | Entwurf, Reiter in den Eigenschaften, medizinischer Überblick mit Verlauf, Ende der Verlangsamung | jede Einstellung aus 3.1 wirkt an NPC und Spieler, die fünf alten Werte sind aus dem Panel weg |
-| 4 Mission | Marker, Szenario-Aktionen, Beispielwelt mit 25 Verletzten | Welt läuft ohne Game Master, Eingriff geht |
+| 4 Mission (fertig) | Marker, Szenario-Aktionen, "Gemischt", Beispielwelt mit 25 Verletzten (nur in `mod-test/`) | Welt läuft ohne Game Master, Eingriff geht |
 | 5 Mehrspieler | zwei Spieler, später Beitretende, Dedicated Server, eure ganze Mod-Liste | braucht den Nutzer |
 
 Stimmt die Messung in Schritt 1 nicht mit der Rechnung überein, zuerst diesen Plan ändern.
@@ -326,7 +328,10 @@ Hochgeladen wird nur mit dem Ja des Nutzers.
 - Fenster, Panel und Übernahme auf einem echten Client: In der Workbench sind Server und Client dieselbe Instanz (Schritt 5, dort auch das Peer Tool erproben).
 - x10-Zeiten von Atemweg, Pneumothorax, Unterarm und Hand: nur gerechnet. Der Langlauf von rund 3 h ist freiwillig.
 - Nadel, Brustpflaster, Umlagern und Koffer als erster Handgriff an einem Pausierten: nach dem Skript wecken sie. Gemessen sind Verband, Tourniquet, Infusion, Morphin, Wiederbelebung, Kopf überstrecken und Erbrochenes entfernen.
-- Die Aufrufe `IstPausiert` und `IstVerwundeter`.
+- Die Aufrufe `IstPausiert`, `IstVerwundeter` und `IstGeweckt`.
+- Marker in einem geladenen Spielstand: Sie sollen nichts nachlegen, und ob die Wunden erzeugter Figuren mitgespeichert werden, ist offen (Schritt 5).
+- Warum gesunde Figuren aus einem Slot des Scenario Framework weglaufen (Fehlerkatalog V32). Unsere Mod ist nicht beteiligt.
+- Massenlagen mit mehr als 25 Figuren, mehr als 75 Verwundete zugleich, andere Karten als Arland.
 - Eigene Liste der Vorlagen in einem anderen Addon ("Override in ...").
 - Betrieb ohne ACE Medical Hitzones: In allen Tests war es geladen.
 - SpO2-Schwellen der Missionen (Abschnitt 6): Der Nutzer hat außer `ace_einstellungen.txt` keine weiteren Einstellungen (31.12.2026). Es ist also davon auszugehen, dass sie fehlen. Dann gelten sie als 0: Eine Figur mit verlegtem Atemweg blieb auch unter 65 % "stabil" (gemessen).

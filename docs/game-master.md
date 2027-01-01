@@ -12,7 +12,7 @@ Im Rechtsklickmenü ändert sich nichts, und Spieler sehen von all dem nichts. D
 
 Der NPC legt sich hin. ACE stellt eine Minute lang Puls, Blutdruck und Sättigung ein, danach steht sein Zustand still, bis ein Spieler auf 5 m herankommt. Was die Helfer vorfinden und wie lange jeder Fall ohne Hilfe lebt, steht unter [Vorlagen](vorlagen.md).
 
-Mehrere Figuren gleichzeitig gehen genauso: erst alle auswählen, dann die Eigenschaften öffnen.
+Mehrere Figuren gleichzeitig gehen genauso: erst alle auswählen, dann die Eigenschaften öffnen. Sollen sie verschiedene Fälle bekommen, nimm ["Gemischt"](#gemischt-viele-auf-einmal).
 
 ## Die drei Reiter
 
@@ -66,6 +66,23 @@ Den Atemweg verlegt die Mod frühestens 5 Sekunden nach dem Schließen, denn so 
 ## Mehrere Figuren auf einmal
 
 Haben die ausgewählten Figuren in einem Feld verschiedene Werte, ist es grau und hat einen Haken. Geändert wird es nur, wenn du den Haken setzt, und dann bei allen. Eine Vorlage setzt die Haken selbst.
+
+## "Gemischt": viele auf einmal
+
+Hast du mindestens zwei NPC ausgewählt, steht am Ende der Liste "Vorlage" der Eintrag **Gemischt auf die Auswahl verteilen** (englisch: Mixed across the selection). Damit verteilst du eine Mischung aus schweren und leichten Fällen und Toten auf die NPC. Neue Figuren entstehen nicht.
+
+- **Was herauskommt**, steht gleich darunter. Bei zwölf NPC sind es 2× SK I, 3× SK II, 5× SK III, 1× SK IV und 1 Toter. Gewürfelt wird nur, wer welchen Fall bekommt. Wie die Anteile zustande kommen, steht unter [Verteilung](mission.md#verteilung).
+- **Grau** sind Tot, Blut, Wunden und Zustand, denn die bestimmt jeder Fall selbst. Pause, Abstand, Verlangsamung und Faktor stellst du für alle gemeinsam ein.
+- **Spieler in der Auswahl** bleiben ganz unverändert.
+- Wählst du wieder "keine" oder eine andere Vorlage, ist alles wie vorher bedienbar.
+
+Gesetzt wird erst beim Schließen des Fensters.
+
+## Verwundete aus der Mission
+
+Hat der Missionsbauer [Marker](mission.md) gesetzt, liegen beim Start schon Verwundete da. Du behandelst sie wie selbst gesetzte: ändern, wecken, wieder pausieren, heilen.
+
+Steht ihre Pause auf "bis von Hand geweckt", weckt sie kein Spieler durch Näherkommen, eine Behandlung aber schon.
 
 ## Pause und Wecken
 
