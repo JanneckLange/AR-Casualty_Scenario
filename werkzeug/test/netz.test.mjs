@@ -1,0 +1,47 @@
+// Gegenproben zu ev netz: nichts Fremdes beenden, nicht ungefragt starten, Abweichungen zwischen Server und Client finden
+import test from 'node:test'; import assert from 'node:assert/strict';
+import { parameter, ausProzessen, netzGrund, messzeilen, vergleiche, profil, urteil } from '../netz.mjs';
+
+const zeile = r => `"x.exe" -client 127.0.0.1 -profile ${profil(r)} -evLauf probe`, P = L => JSON.stringify(L);
+test('eigen nur mit passender Nummer und passendem Profilordner', () => {
+  const L = [{ Name: 'ArmaReforgerSteamDiag.exe', ProcessId: 7, CommandLine: zeile('server') }, { Name: 'ArmaReforgerSteamDiag.exe', ProcessId: 8, CommandLine: zeile('client1') }, { Name: 'ArmaReforgerSteam.exe', ProcessId: 9, CommandLine: 'ArmaReforgerSteam.exe' }];
+  assert.deepEqual(ausProzessen(P(L), { server: 7, client1: 5, client2: 9 }).map(p => p.rolle), ['server', null, null]);
+});
+test('einzelnes Programm, keines und unlesbare Ausgabe', () => {
+  assert.equal(ausProzessen(P({ Name: 'a', ProcessId: 7, CommandLine: zeile('server').replaceAll('\\', '/') }), { server: 7 })[0].rolle, 'server');
+  assert.deepEqual(ausProzessen('', {}), []); assert.equal(ausProzessen('kaputt', {}), null);
+  assert.equal(ausProzessen(P({ Name: 'a', ProcessId: 7, CommandLine: null }), { server: 7 })[0].rolle, null);
+});
+
+const frei = { lauf: 'probe', laufende: [], ruhig: true };
+test('Start: freie Bahn', () => assert.equal(netzGrund(frei), null));
+for (const [name, neu, muster] of [['unbekannter Lauf', { lauf: 'x' }, /Welcher Lauf/], ['ohne Lauf', { lauf: undefined }, /Welcher Lauf/], ['unbekannter Kopf', { kopf: 'x' }, /Missionskopf/], ['ohne Welt', { welt: false }, /Netzwelt fehlt/],
+  ['Programme nicht lesbar', { laufende: null }, /nicht lesbar/], ['Nutzer spielt', { laufende: [{ pid: 1, rolle: null }], daneben: true }, /fragen/], ['eigener läuft noch', { laufende: [{ pid: 1, rolle: 'server' }] }, /ev netz stop/],
+  ['PC nicht freigegeben', { ruhig: false }, /ruhigen PC/], ['neben einer Workbench', { wb: 1 }, /Workbench/]]) test('kein Start: ' + name, () => assert.match(netzGrund({ ...frei, ...neu }), muster));
+test('neben einer Workbench mit dem Ja des Nutzers', () => assert.equal(netzGrund({ ...frei, wb: 1, daneben: true }), null));
+
+test('Parameter: Server nur auf diesem PC, jedes Programm mit eigenem Profil', () => {
+  const s = parameter({ rolle: 'server', lauf: 'netz', kopf: 'herz', laden: true, clients: 2 }), c = parameter({ rolle: 'client2', lauf: 'netz', laden: true }), nach = (p, n) => p[p.indexOf(n) + 1];
+  assert.equal(nach(s, '-bindIP'), '127.0.0.1'); assert.match(nach(s, '-MissionHeader'), /Herz/); assert.ok(s.includes('-loadSessionSave')); assert.equal(nach(s, '-evLauf'), 'netz'); assert.equal(nach(s, '-evClients'), '2');
+  assert.equal(nach(c, '-client'), '127.0.0.1'); assert.ok(!c.includes('-server') && !c.includes('-loadSessionSave')); assert.notEqual(nach(s, '-profile'), nach(c, '-profile'));
+});
+
+const M = (uhr, text) => `${uhr}   SCRIPT       : [Casualty Scenario Test] EV_MESS ${text}`;
+test('Messzeilen: Uhr, Felder, über Mitternacht', () => {
+  const L = messzeilen([M('23:59:59.500', 'NETZ id=4 blut=0.75'), 'Text ohne Messung', M('00:00:00.500', 'NETZ_ENDE')].join('\r\n')); assert.equal(L.length, 2);
+  assert.deepEqual(L[0].felder, { id: '4', blut: '0.75' }); assert.equal(L[1].art, 'NETZ_ENDE'); assert.ok(Math.abs(L[1].t - L[0].t - 1) < 1e-6);
+});
+const reihe = (werte, versatz = 0, id = '4') => werte.map((f, i) => ({ t: 100 + i + versatz, art: 'NETZ', felder: { id, ...f } })), art = (s, c, feld) => vergleiche(s, c).find(z => z.feld === feld)?.art;
+test('Vergleich: gleich, auch mit Versatz und erlaubter Abweichung', () => { assert.equal(art(reihe([{ faktor: '0' }, { faktor: '0' }]), reihe([{ faktor: '0' }, { faktor: '0.0' }], 0.4), 'faktor'), 'gleich'); assert.equal(art(reihe([{ blut: '0.75' }]), reihe([{ blut: '0.765' }]), 'blut'), 'gleich'); });
+test('Vergleich: kurzer Unterschied ist kein Fehler, langer schon', () => {
+  const s = Array(8).fill({ faktor: '1' }), kurz = s.map((f, i) => i === 2 ? { faktor: '0' } : f), lang = s.map((f, i) => i > 2 ? { faktor: '0' } : f);
+  assert.equal(art(reihe(s), reihe(kurz), 'faktor'), 'kurz verschieden'); assert.equal(art(reihe(s), reihe(lang), 'faktor'), 'ABWEICHUNG'); assert.equal(art(reihe([{ blut: '0.75' }]), reihe([{ blut: '0.9' }]), 'blut'), 'ABWEICHUNG');
+});
+test('Vergleich: fehlendes Feld und fehlende Figur fallen auf', () => {
+  assert.equal(art(reihe([{ faktor: '1' }]), reihe([{}]), 'faktor'), 'ABWEICHUNG'); assert.equal(vergleiche(reihe([{ a: '1' }]), reihe([{ a: '1' }], 0, '5'))[0].art, 'nie beim Client');
+  const lang = reihe(Array(9).fill({ a: '1' }), 0, '5'); assert.ok(vergleiche(reihe([{ a: '1' }]), lang).some(z => z.art === 'nur beim Client')); assert.ok(!vergleiche(reihe([{ a: '1' }]), lang.slice(1)).some(z => z.art === 'nur beim Client')); assert.equal(vergleiche(reihe([{ a: '1' }]), reihe([{ a: '1' }], 60))[0].art, 'nie zur selben Zeit');
+});
+test('Urteil: Ende allein ist kein Erfolg', () => {
+  const B = M('10:00:00.000', 'NETZ_BEREIT lauf=probe'), E = M('10:01:00.000', 'NETZ_ENDE'), F = M('10:00:59.000', 'FEHLER NAH nicht geweckt'); assert.equal(urteil([B, E].join('\n')), null);
+  assert.match(urteil([B, F, E].join('\n')), /meldet: FEHLER NAH nicht geweckt$/); assert.match(urteil([B, F, E].join('\n')), /FEHLER/); assert.match(urteil(B), /nicht bis zum Ende/); assert.match(urteil(''), /nie bereit/);
+});

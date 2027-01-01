@@ -68,12 +68,13 @@ Diag und normale Ausgabe verbinden sich nicht. Mitspieler können also nie Teil 
 | `mod/Scripts/Game/EV/Ace/EV_Schadensverwaltung.c` | K1 |
 | `mod/Scripts/Game/EV/Editor/EV_Fenster.c` | nur der Kommentar |
 | `mod-test/Scripts/Game/EV_Test/EV_Netzlauf.c` | Server baut die Fälle auf und schreibt ihre Werte. Jeder Client schreibt im selben Takt, was er von denselben Figuren sieht |
+| `mod-test/Scripts/Game/EV_Test/EV_TestEinstellungen.c` | Den Ersatzkopf bekommt ACE nur noch in der Workbench. Auf einem Server hätte er den Kopf aus `-MissionHeader` verdrängt und E6 verfälscht |
 | `.../EV_Handgriffe.c` | Reihe pausierter Figuren mit Abstand 0 und Schild. Schreibt, wer wann wodurch geweckt wurde |
 | `.../EV_Spielstandlauf.c` | baut auf, speichert per `SaveGameManager.RequestSavePoint(ESaveGameType type, string displayName, ESaveGameRequestFlags flags, SaveGameOperationCallback callback)` (`SaveGameManager.c`:42), vergleicht nach dem Laden |
 | `.../EV_Leistungslauf.c` | Bildzeiten je Abschnitt, Kosten einzelner Aufrufe |
 | `.../EV_Nachholliste.c` | die Einzelfälle aus 6.6 |
 | `mod-test/Worlds/EV/EV_Netzwelt.ent`, `mod-test/Missions/EV_Netzwelt.conf`, `EV_Netzwelt_Herz.conf` | eine Welt für alle Läufe, welcher läuft, sagt ein eigener Startparameter (`System.GetCLIParam(string param, out string val)`, `System.c`:33). Der zweite Kopf hat `m_bCardiacArrestForAIEnabled 1` |
-| `werkzeug/netz.mjs`, `ev netz start / stop / log / vergleich`, Gegenprobe in `werkzeug/test/` | eigenen Server und Clients starten und nur diese beenden, Logs je Programm lesen, Server und Client nebeneinanderstellen |
+| `werkzeug/netz.mjs`, `ev netz start / stop / log / vergleich`, Gegenprobe in `werkzeug/test/` | eigenen Server und Clients starten und nur diese beenden, Logs je Programm lesen, Server und Client nebeneinanderstellen. Der Server lauscht nur auf diesem PC (`-bindIP 127.0.0.1`), die Profile liegen in `.wz/netz/`. Ohne `--ruhig` (Ja des Nutzers) startet nichts, neben einer Workbench nur mit `--daneben` |
 
 Neue Eingriffe in fremde Klassen: **keine**. K1 ändert einen vorhandenen:
 
@@ -191,6 +192,7 @@ Alles, was in `docs/grenzen.md` unter "Nicht geprüft" steht und kein Netz brauc
 | E7 | Server nur mit `mod/`, ohne ACE Medical Hitzones, Fall von Hand gesetzt | keine Fehlerzeile. Die Zeit ist nicht gerechnet, sie muss über 45 s liegen | - | 5 min, Nutzer |
 | E8 | kleine Mod in `.wz/`, die `Vorlagen.conf` überschreibt | Liste im Fenster und am Marker ist die neue | keine | 3 min |
 | E9 | Server startet zusätzlich mit GameMasterEnhanced, NIRE Advanced GM und Advanced Medical Interface, ein Fall wird gesetzt und geweckt | keine Fehlerzeile mit `EV_`, Werte wie ohne diese Mods (Abschnitt 2, "Andere Mods") | wie N3 | 3 min |
+| E10 | Figur mit Tourniquet bekommt einen neuen Fall, der alles heilt | vermutlich bleibt das Tourniquet dran und die Region blutet nicht: volles Heilen nimmt es im Skript nicht ab (`SCR_CharacterDamageManagerComponent.c`:684-702). War schon vor Schritt 5 so | - | 1 min |
 
 **Freiwillig, Nachtlauf, rund 2:50 h ohne den Nutzer:** die x10-Zeiten von `T1_Atemweg` (rund 66 min), `T2_Pneumothorax` (20 bis 43 min), `T3_Unterarm` (rund 99 min) und `T3_Hand` (rund 165 min).
 
@@ -241,9 +243,9 @@ Das Unsicherste zuerst.
 |---|---|
 | Läuft die Diag-Ausgabe als eigener Server, mit Mods von der Platte? | "Arma Reforger Server" über Steam, oder Workbench mit "Peer Tool" |
 | Zwei Clients mit einem Steam-Konto | N2, N7, G5, G6 mit dem ersten Client nacheinander (beitreten, trennen, beitreten), was so nicht geht, bleibt offen |
-| Speichern und Laden auf einem Server von der Platte | einmal von Hand über das Menü der Diag-Ausgabe |
+| Speichern und Laden auf einem Server von der Platte | einmal von Hand über das Menü der Diag-Ausgabe. Erlaubt ist Speichern nur mit Missionskopf: Die Arten stehen dort in `m_eSaveTypes`, Voreinstellung alle (`SCR_MissionHeader.c`:33). Die Netzwelt hat einen |
 | Bekommt der Client auf dem eigenen Server Game-Master-Rechte? | Anmelden als Admin am eigenen Testserver, das Passwort tippt der Nutzer |
-| Kommt ein Client ohne Klick in eine Figur (Lauf 1 und 4)? | der Nutzer steigt je Lauf einmal ein, rund 1 min |
+| Kommt ein Client ohne Klick in eine Figur (Lauf 1 und 4)? | Die Netzwelt lässt ihn von selbst einsteigen (`SCR_AutoSpawnLogic` mit Fraktion US, `SCR_AutoSpawnLogic.c`:15-87), gelesen, nicht erprobt. Sonst steigt der Nutzer je Lauf einmal ein, rund 1 min |
 | Läuft die Zeit auf einem Server ohne Spieler? Die Spielmodus-Zeit steht dann, unsere Mod nutzt die Weltzeit (`VS`:168) | steht sie auch, beginnen Marker erst mit dem ersten Spieler. Das wäre kein Fehler und kommt in die Doku |
 | Messgenauigkeit: Server und Client teilen sich einen PC | Grundlast am Anfang und am Ende, zweimal messen. Ist die Streuung größer als die Grenze, gilt der Fall als nicht entschieden |
 | Nach dem Laden sterben Pausierte, bevor jemand kommt (S1) | bis zur Entscheidung über K6 als Warnung in die Doku |
@@ -251,8 +253,8 @@ Das Unsicherste zuerst.
 
 ## 9. Reihenfolge
 
-1. `ev netz` und die Netzwelt, dann die Probe.
-2. K1, gegenlesen, übersetzen. Dafür muss die Workbench frei sein.
-3. Messhelfer, dann Lauf 1, 3, 4 und 5 ohne den Nutzer.
+1. `ev netz`, Netzwelt, Messhelfer der Probe und K1 schreiben, gegenlesen.
+2. In der Workbench übersetzen, dafür muss sie frei sein. Sie nimmt dabei auch die neue Welt in `mod-test/resourceDatabase.rdb` auf, ohne den Eintrag findet der Server sie vermutlich nicht. Dann die Probe: `ev netz start probe --ruhig`, danach `--laden` für den Spielstand.
+3. Die übrigen Messhelfer, dann Lauf 1, 3, 4 und 5 ohne den Nutzer.
 4. Lauf 2 mit dem Nutzer. Was sich als nötig zeigt (K2 bis K5), bauen und nur die betroffenen Fälle wiederholen.
 5. `messung.md`, Stopp 2, dort auch die Entscheidung zu K6.

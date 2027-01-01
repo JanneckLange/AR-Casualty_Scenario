@@ -63,6 +63,7 @@ Reihenfolge der Mittel: **Gegenprobe oder Sperre im Werkzeug** (am besten) > **C
 | V33 | `SCR_WorldTools.TraceCilinderUtil` übersieht Hindernisse | es ist kein Zylinder, sondern vier schräge Strahlen (`SCR_WorldTools.c`:5) | für einen vollen Raum `TraceBox` mit `TracePosition`, kleiner als 0 heißt belegt |
 | V34 | Ein Strahl mit `TraceFlags.OCEAN` meldet am Ufer trockenen Boden | er endet an der Wasseroberfläche, dort sagt `TryGetWaterSurfaceSimple` noch nein | ohne `OCEAN` bis auf den Grund, dann Wasser prüfen |
 | V35 | `Virtual Machine Exception`, `Index out of bounds` in `SCR_CopyClassAndMethodPlugin.c`, aufgerufen von `SCR_AutotestPlugin.c` | nicht von uns: ein Zusatz des Script Editors der Workbench, läuft außerhalb des Spielmodus. Vermutlich ein Tastenkürzel, nicht geprüft | ignorieren |
+| V36 | Ein Startparameter steht im Wiki, `wiki_search` zeigt ihn aber nur abgeschnitten; die Suche nach dem Auszug über das ganze Benutzerverzeichnis dauert Minuten | die Datei liegt fest im npm-Zwischenspeicher | nur dort suchen: `%LOCALAPPDATA%/npm-cache/_npx/*/node_modules/enfusion-mcp/data/wiki/pages.json`, auslesen mit `.wz/wiki_such.mjs` |
 | F12 | Zustand gilt nur auf einem Rechner | `RplComponent` oder `RplProp` fehlt | Server setzt, Clients lesen; Agent `skript-pruefer` |
 
 ## C. Veröffentlichen

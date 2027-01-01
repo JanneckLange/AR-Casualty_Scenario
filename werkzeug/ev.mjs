@@ -16,6 +16,7 @@ const HILFE = `node werkzeug/ev.mjs <Befehl>
   wb start [--mod] [--neu] [--nutzer]   eigene Workbench (Hintergrundaufgabe); --nutzer = für den Nutzer offen lassen
   wb stop [--ja]                 nur die eigene beenden; --ja nach dem Ja des Nutzers, wenn sie für ihn offen ist
   log [--max=15] [--suche=<Regex>] [--datei=<console.log>]   Fehlerzeilen der letzten Workbench-Sitzung, zusammengefasst
+  netz start <Lauf> --ruhig | stop | log | vergleich      eigener Server und Clients zum Messen (Hintergrundaufgabe); --ruhig erst nach dem Ja des Nutzers
   packen                         Mod packen und Inhalt prüfen
   lies <Pfad oder Name>[:von-bis] ... [--von=] [--zeilen=]     Spieldateien zeigen, mehrere auf einmal
   ordner [Pfad oder Wort]        Spielordner, findet auch Namensteile
@@ -28,7 +29,7 @@ const HILFE = `node werkzeug/ev.mjs <Befehl>
 export function zerlegeAufruf(roh) { const opt = {}, arg = []; for (const a of roh) { const m = /^--([a-z-]+)(?:=([\s\S]*))?$/.exec(a); if (m) opt[m[1]] = m[2] ?? true; else arg.push(a); } return { befehl: arg.shift(), arg, opt }; }
 if (process.argv[1] && path.resolve(process.argv[1]) === path.join(WURZEL, 'werkzeug', 'ev.mjs')) {
   const { befehl, arg, opt } = zerlegeAufruf(process.argv.slice(2)); fs.mkdirSync(WZ, { recursive: true }); process.removeAllListeners('warning');
-  const B = { stand, wb: async () => (await import('./workbench.mjs')).wb(arg, opt), log: async () => (await import('./workbench.mjs')).log(arg, opt), packen: async () => (await import('./workbench.mjs')).packen(),
+  const B = { stand, wb: async () => (await import('./workbench.mjs')).wb(arg, opt), log: async () => (await import('./workbench.mjs')).log(arg, opt), packen: async () => (await import('./workbench.mjs')).packen(), netz: async () => (await import('./netz.mjs')).netz(arg, opt),
     lies: async () => (await import('./lesen.mjs')).lies(arg, opt), ordner: async () => (await import('./lesen.mjs')).ordner(arg, opt), suche: async () => (await import('./lesen.mjs')).suche(arg, opt), mods: async () => (await import('./lesen.mjs')).modLesen(arg, opt),
     verlauf: async () => { (await import('./modell/vorlagen.mjs')).zeige(); return 0; }, release: async () => (await import('./release.mjs')).release(arg, opt),
     test: () => spawnSync(process.execPath, ['--test', path.join(WURZEL, 'werkzeug/test')], { stdio: 'inherit' }).status };
