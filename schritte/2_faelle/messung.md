@@ -1,6 +1,6 @@
 # Messung Schritt 2: Fälle
 
-Gelaufen sind beide Proben und der Messlauf. Die Handprobe steht noch aus. Maßgeblich ist der Messlauf am Ende dieser Datei.
+Gelaufen sind beide Proben, der Messlauf und die Handprobe. Maßgeblich sind Messlauf und Handprobe am Ende dieser Datei. Der Lauf zum Nachtrag (Schaden beendet die Pause) steht noch aus.
 
 ## Probe 1
 
@@ -155,5 +155,26 @@ H2 zeigt weiter, was sie zeigen soll: Bei Beginn nach 40 s stirbt T4. Den Ausgan
 ### Nicht geprüft
 
 - x10-Zeiten von Atemweg, Pneumothorax, Unterarm und Hand (freiwilliger Langlauf)
-- Dauer der Handgriffe, Aussehen, Heilen als Game Master, echte Schüsse, Sichten am Befund (Handprobe)
+- Koffer (Medical Kit) an einem Pausierten, echte Schüsse auf einen Pausierten
 - Mehrspieler mit getrenntem Server
+
+## Handprobe
+
+01.01.2027, 1:15 bis 1:26 Uhr, Commit `43f5aa0`, durch den Nutzer. Seine Antworten stehen in `handprobe.md`, die Zeiten aus `.wz/roh_logs_2027-01-01_01-11-46.txt` (`.wz/handprobe_auswerten.mjs`).
+
+| Frage | Ergebnis | Urteil |
+|---|---|---|
+| Weckt jeder Handgriff? | Verband, Kochsalz, Kopf überstrecken, Erbrochenes entfernen: geweckt, Wirkung tritt ein | gut |
+| Medical Kit | nicht benutzbar: Der Koffer heilt in den Missionen nur bis 50 %, die Wunden der Figur standen bei 60 % | **nicht geprüft**, falsche Figur gewählt |
+| T4 retten | beide gerettet und wach geworden, tiefstes Blut 66,8 und 50,7 % | gut |
+| Dauer der Handgriffe | im Mittel 9,6 und 8,5 s (angenommen waren 8 s) | Annahme passt |
+| Sichten | alle fünf Befunde richtig erkannt. Die Nummern T1 bis T4 waren nicht bekannt, gezählt wurde nach Schwere | gut |
+| Heilen als Game Master | steht auf, KI an, Werte normal | gut |
+| Aussehen | liegt glaubhaft, Blut auf der Kleidung, auch beim Toten | gut |
+| Auf Pausierte schießen | nicht getestet | **nicht geprüft** |
+
+Die linke T4-Figur war in der Pause mit Radius 0, ihre Zeit begann mit dem ersten Verband. Die rechte wachte durch Näherkommen auf und zeigt den Fall im Einsatz.
+
+**Abbruch am Ende:** `NULL pointer` in `SCR_RoleSelectionMenu.InitMapPlain`, einer Klasse des Spiels. Der Testwelt fehlt eine Karte. Unsere Klassen kommen in der Aufrufkette nicht vor.
+
+**Offen:** Die rechte T4-Figur hatte nach dem Aufwachen einen verlegten Atemweg (`plan.md`, Abschnitt 11).

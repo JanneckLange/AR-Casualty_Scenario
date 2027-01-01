@@ -15,11 +15,11 @@ Alle Verwundeten sind pausiert und wachen durch Näherkommen **nicht** auf, nur 
 
 | Figur | Handgriff | Lief er normal? | Anmerkung |
 |---|---|---|---|
-| 1 | Verband am linken Oberschenkel | | |
-| 2 | Kochsalz | | |
-| 3 | Medical Kit (Rucksack ablegen, daran behandeln) | | |
-| 4 | Kopf überstrecken | | |
-| 5 | Erbrochenes entfernen | | |
+| 1 | Verband am linken Oberschenkel | ja | im Log: geweckt, Blutung aus |
+| 2 | Kochsalz | ja | im Log: geweckt, Blut lief nach. Ohne Verband nach 2:30 min verblutet, das ist richtig so |
+| 3 | Medical Kit | nein, falsche Figur | Der Koffer heilt in den Missionen nur bis 50 % (`m_fMedicalKitMaxHealScaled`), die Wunden hier stehen bei 60 %. Mit zwei Verbänden geweckt, Blutung aus. Der Koffer ist **noch nicht geprüft**, nachholen an einer schweren Wunde |
+| 4 | Kopf überstrecken | ja | im Log: geweckt, Atemweg frei |
+| 5 | Erbrochenes entfernen | ja | im Log: geweckt, Atemweg frei |
 
 ## 2. Zweite Reihe: zwei Schwerstverletzte retten
 
@@ -30,8 +30,8 @@ Der rechte liegt 16 m weiter und wacht auf, sobald du näher als 5 m bist, wie i
 
 | Figur | Überlebt? | Kam es dir zu leicht, richtig oder unmöglich vor? |
 |---|---|---|
-| links | | |
-| rechts | | |
+| links | ja, wurde wach | im Log: Verbände zuerst, Nadel nach 50 s, Pflaster nach 58 s, tiefstes Blut 66,8 %, wach nach 3:07 |
+| rechts | ja, wurde wach | im Log: erster Verband 13 s nach dem Wecken, Nadel nach 30 s, Pflaster nach 37 s, tiefstes Blut 50,7 %, wach nach 4:09 |
 
 ## 3. Dritte Reihe: sichten, nur anschauen und untersuchen
 
@@ -39,21 +39,25 @@ Nicht behandeln. Welche Klasse würdest du geben? Die Auflösung nennt Claude da
 
 | Figur von links | T1, T2, T3, T4 oder tot | Woran erkannt? |
 |---|---|---|
-| 1 | | |
-| 2 | | |
-| 3 | | |
-| 4 | | |
-| 5 | | |
+| 1 | "t1 nur leicht" | |
+| 2 | "t4" | "heavy bleeding und spannungspneumo" |
+| 3 | "tot" | |
+| 4 | "t3 oder 2" | "heavy bleeding" |
+| 5 | "t3" | "pneumo offen" |
+
+Auflösung: T3 Unterarm, T4, tot, T1 Hüfte, T2 Pneumothorax. Der Nutzer hat nach Schwere gezählt (T1 leicht bis T4 schwerst), er kannte die Reihenfolge nicht. So gelesen hat er jeden Befund richtig erkannt: leicht, schwerst, tot, schwere Blutung, offener Pneumothorax.
 
 ## 4. Letzte Reihe: als Game Master heilen
 
 Sanitäter verlassen, die Figur anklicken und heilen. Steht sie auf und verhält sich wie ein gesunder Soldat?
 
+Antwort: ja.
+
 ## 5. Ansehen
 
-- Liegen die wachen Verwundeten glaubhaft?
-- Ist Blut auf der Kleidung? Auch beim Toten?
-- Auf eine pausierte Figur schießen: Wirkt der Treffer, und bleibt sie danach in der Pause?
-- Unsere Verwundeten haben in ACE keinen Schmerz, weil die Vorlagen keinen setzen. Fehlt dir das beim Untersuchen, oder ist es dir recht?
+- Liegen die wachen Verwundeten glaubhaft? **Ja.**
+- Ist Blut auf der Kleidung? Auch beim Toten? **Ja.**
+- Auf eine pausierte Figur schießen: Wirkt der Treffer, und bleibt sie danach in der Pause? **Nicht getestet** (Abbruch). Neue Vorgabe: Jeder Schaden soll die Pause beenden.
+- Unsere Verwundeten haben in ACE keinen Schmerz, weil die Vorlagen keinen setzen. Fehlt dir das beim Untersuchen, oder ist es dir recht? **Recht**, Schmerz ist nur bei Spielern in der Anzeige wichtig.
 
 Mit Esc beenden und kurz schreiben, was auffiel.

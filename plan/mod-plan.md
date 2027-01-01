@@ -31,6 +31,7 @@ dass sie nur überleben, wenn sich sofort jemand ausschließlich um sie kümmert
 7. **Mindestens 45 Sekunden.** Nutzer, 31.12.2026: "Sobald der freeze aufhört, darf ein verwundeter nach frühestens 45 sekunden ohne behandlung sterben." Das gilt für jede Vorlage und wird über Wunden und Blutverlust erreicht, nie über einen Schutz an der Figur.
 8. **Tote sind erlaubt, die Verteilung ist einstellbar.** Nutzer, 31.12.2026: "Die Mod darf auch tote spawnen. Es soll einstellbar sein wie die verteilung der unterschiedlichen verwundungen und tot ist."
 9. **Sichten muss möglich sein.** Die Klasse (T1 bis T4) steht nur an der Vorlage, als Auswahlhilfe. Die Figur trägt sie nicht: Wer sichtet, erkennt sie am Befund.
+   Reihenfolge: T1 sofort, T2 dringend, T3 leicht, T4 kaum zu retten (bestätigt vom Nutzer, 01.01.2027: "nur intern relevant", "bleiben wie bisher"). Wo die Klassen zur Auswahl stehen, steht die Bedeutung dabei (Schritt 3 und 4).
 
 ## 3. Game Master
 
@@ -83,7 +84,8 @@ Es zeigt nur an. Zum Bearbeiten Rechtsklick. Das vorhandene Panel mit den ACE-Ze
 - Kommt zum ersten Mal ein Spieler in den Radius, der lebt und wach ist, läuft ACE ab dort weiter: normal, oder verlangsamt, wenn das an ist. Ein Spieler, der selbst ein unversorgter Verwundeter ist, zählt nicht mit.
 - Nicht geweckt wird durch die Kamera des Game Masters, den Verwundeten selbst und andere NPC. Eine Behandlung weckt immer.
 - Der Abstand zählt räumlich, auch durch Wände und aus Fahrzeugen.
-- Schüsse und Explosionen wirken auch in der Pause.
+- **Jeder zugefügte Schaden beendet die Pause**, auch wenn kein Spieler in der Nähe ist. Nutzer, 01.01.2027: "jeder zugefügter schaden sollte freeze beenden auch wenn kein spieler nah genug". Das gilt für Schuss, Splitter, Explosion, Schlag, Feuer, Sturz und Fahrzeug, gleich von wem.
+  Nicht gemeint sind die eigene Blutung, der Aufprall beim Umfallen gleich nach dem Setzen und das bloße Bewusstlosmachen per Skript. Gebaut wird das als Nachtrag in Schritt 2 (`schritte/2_faelle/plan.md`, Abschnitt 11), bis dahin wirken Treffer in der Pause, ohne zu wecken.
 - Vor der Pause rechnet ACE Puls, Blutdruck und Sättigung kurz auf die Verletzung ein, das Blut steht dabei schon. So passen die Werte beim Auffinden.
 
 ## 5. Verlangsamung
@@ -136,9 +138,11 @@ Liste in einer Konfigurationsdatei, frei änderbar, auch die Namen der Klassen. 
   Gerechnet mit angenommenen 8 s je Handgriff (berichtigt 01.01.2027, vorher fehlte der Minutenwurf von ACE für die Lunge):
   Kommt das Brustpflaster gleich nach der Nadel, überlebt er fast immer (98 bis 100 %), wenn die Hilfe spätestens 25 s nach dem Wecken beginnt. Ab 30 s stirbt er am Blutverlust.
   Kommt das Pflaster zuletzt, überlebt er bei Beginn nach 10 s zu 92 %, nach 20 s zu 81 %, nach 35 s zu 60 %: Zwei Würfe vor dem Pflaster können die Lunge auf den Höchstwert bringen, das ist in ACE sofort Herzstillstand.
+  In der Handprobe (01.01.2027) brauchte ein geübter Spieler 8,5 bis 9,6 s je Handgriff und rettete beide T4, obwohl er mit Verbänden begann.
   Ohne Verbände stirbt er. Bewusst gibt es keine Frist und keinen Schalter.
 - **Keine offene Leistenschlagader.** Sie blutet in ACE erst unter 60 % der Zone und tötet dann selbst bei vollem Blut nach rund 0:31 min, also immer vor den 45 s. Dasselbe gilt für den Hals ab "mittel" (0:41 min), am Hals geht nur "leicht" (1:19 min).
 - **Eigene Zusammenstellungen** können unter 45 s fallen. Die Mod ändert daran nichts, sie warnt: per Skript im Log, im Fenster des Game Masters mit einem Hinweis (Schritt 3).
+- **Kein Schmerz in den Vorlagen.** Nutzer, 01.01.2027: "Schmerz nur bei spielern relevant im ui". Das Feld bleibt für eigene Fälle.
 - **Tote** werden als Tote gesetzt. Das Spiel räumt Leichen nach 10 Minuten weg, diese sind davon ausgenommen. Wer erst später stirbt, wird wie üblich weggeräumt.
 - Pneumothorax: ACE würfelt je Minute, der erste Wurf kommt 0 bis 60 s nach dem Wecken. Mit Spannung verschlechtert jeder Wurf, ohne 73 %. Beim Fall mit Spannung stirbt er vorher am Blutverlust, die Zeit ist deshalb fest.
 - Beim verlegten Atemweg fehlen in den Missionen die SpO2-Schwellen (Abschnitt 6): Er stirbt an der Kopfwunde, ohne Wunde gar nicht. Mit den Schwellen von ACE wären es 5:30 min, verlangsamt 55 min.
