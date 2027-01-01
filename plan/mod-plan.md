@@ -22,7 +22,7 @@ dass sie nur überleben, wenn sich sofort jemand ausschließlich um sie kümmert
 3. **Server-Einstellungen dürfen überschrieben werden, aber nur an der einzelnen Figur** und nur das Tempo der Verschlechterung (Abschnitt 5). Die Einstellungen der Mission und alle anderen
    Figuren bleiben unberührt.
 4. **Alles geht auch per Skript.** Eine vorbereitete Mission läuft ohne Game Master, er kann aber jederzeit eingreifen.
-5. Kein medizinischer Verlauf: keine Tourniquets und keine Medikamente aus der Vergangenheit.
+5. **Kein Vorleben:** Ein gesetzter Verwundeter bringt keine Tourniquets und keine Medikamente aus der Vergangenheit mit. Was ab dann geschieht, darf angezeigt werden. Nutzer, 01.01.2027: "gemeint ist, dass die generierten patienten keinen verlauf haben. Der verlauf darf trotzdem angezeigt werden".
 6. **Nur Verletzungen und die Pause.** Nutzer, 31.12.2026: "Die Mod soll keinen NPC zum sterben verurteilen. sie soll ihm nur die wunden geben die sehr wahrscheinlich zum tode führen." und
    "Die Mod soll also wirklich nur Wunden und verletzungen festlegen. Keine weiteren Medizinischen attribute."
    Prüffrage für jedes Feld: Setzt ACE diesen Wert nach einem echten Treffer selbst, und entscheidet danach allein ACE, wie es weitergeht? Nur dann gehört es in die Mod.
@@ -31,50 +31,50 @@ dass sie nur überleben, wenn sich sofort jemand ausschließlich um sie kümmert
 7. **Mindestens 45 Sekunden.** Nutzer, 31.12.2026: "Sobald der freeze aufhört, darf ein verwundeter nach frühestens 45 sekunden ohne behandlung sterben." Das gilt für jede Vorlage und wird über Wunden und Blutverlust erreicht, nie über einen Schutz an der Figur.
 8. **Tote sind erlaubt, die Verteilung ist einstellbar.** Nutzer, 31.12.2026: "Die Mod darf auch tote spawnen. Es soll einstellbar sein wie die verteilung der unterschiedlichen verwundungen und tot ist."
 9. **Sichten muss möglich sein.** Die Klasse (T1 bis T4) steht nur an der Vorlage, als Auswahlhilfe. Die Figur trägt sie nicht: Wer sichtet, erkennt sie am Befund.
-   Reihenfolge: T1 sofort, T2 dringend, T3 leicht, T4 kaum zu retten (bestätigt vom Nutzer, 01.01.2027: "nur intern relevant", "bleiben wie bisher"). Wo die Klassen zur Auswahl stehen, steht die Bedeutung dabei (Schritt 3 und 4).
+   Reihenfolge: T1 sofort, T2 dringend, T3 leicht, T4 kaum zu retten (bestätigt vom Nutzer, 01.01.2027: "nur intern relevant", "bleiben wie bisher"). In der Auswahl stehen die deutschen Sichtungskategorien mit Farbe, nicht T1 bis T4: "SK I: Oberschenkel, starke Blutung" mit rotem Punkt, SK II gelb, SK III grün, SK IV blau, Tote schwarz mit "Tot:" (Nutzer, 01.01.2027: "können wir mit Deutschen texten und farbe arbeiten", "[farbpunkt] SK I: (Verletzung)"). Die Bedeutung steht im Beschreibungstext darunter.
 
 ## 3. Game Master
 
-### 3.1 Rechtsklick -> "Verwundung ..."
+### 3.1 Weitere Reiter in "Eigenschaften bearbeiten"
 
-Bei jedem NPC und jedem Spieler, auch bei mehreren zugleich.
+Kein eigener Menüpunkt und kein eigenes Fenster. Nutzer, 01.01.2027: "unser menü kann weitere tabs im vorhandenen werden. dann brauchen wir keinen Verwuendungen menüpunkt und nemen eigenschaften bearbiten".
+Drei Reiter neben "Charakter": Verwundung (Vorlage, tot, Pause, Verlangsamung), Wunden, Zustand (Atmung, bewusstlos, Schmerz). Bei jedem NPC und jedem Spieler, auch bei mehreren zugleich.
 
 | Bereich | Einstellbar | Standard |
 |---|---|---|
 | Vorlage | fertige Fälle aus Abschnitt 7 | keine |
 | Wunden | 17 Körperteile, je keine / leicht / mittel / schwer | wie vorgefunden |
-| Blutverlust | Füllstand in % | wie vorgefunden |
+| Blutverlust | der vorhandene Regler "Blut" im Reiter Charakter. Er zählt ab der Todesgrenze: 0 % ist tot, 69 % dort sind 75 % Füllstand | wie vorgefunden |
 | Atmung | Pneumothorax in %, Spannungspneumothorax, Zunge verlegt, Erbrochenes | wie vorgefunden |
-| Zustand | bewusstlos (ACE lässt ihn später selbst aufwachen), Schmerz; tot | nach ACE |
+| Zustand | bewusstlos (nur setzen, aufwachen lässt ihn ACE), Schmerz; tot | nach ACE |
 | Pause | nein / bis ein Spieler näher kommt / bis von Hand oder per Skript geweckt; Radius | nein; Radius 5 m |
-| **Verlangsamung** | **aus / an**, dazu Faktor 2 bis 50 | **aus; Faktor 10, sobald sie an ist** |
-| Weitere | vollständig heilen, jetzt wecken | - |
+| **Verlangsamung** | **aus / an**, dazu Faktor 2 bis 50. Endet mit der ersten Blutstillung (Abschnitt 5) | **aus; Faktor 10, sobald sie an ist** |
 
 - Nur geänderte Felder werden geschrieben. Eine laufende Behandlung bleibt also erhalten.
+- Ändert sich nur der Ablauf (Pause, Radius, Verlangsamung, Wecken), wird kein neuer Fall gesetzt, und ACE rechnet nichts neu ein.
+- Ohne Pause wirkt ein neuer Fall nach 5 s, denn so lange fällt die Figur um. Mit Pause rechnet ACE vorher 60 s ein, damit die Werte beim Auffinden passen.
+- Nach der Wahl einer Vorlage gilt genau das, was im Fenster steht, auch wenn danach noch Felder geändert werden.
 - Eine Vorlage heilt zuerst alles und setzt dann ihren Fall. Sie schaltet die Pause auf 5 m ein, die Verlangsamung bleibt aus.
 - Bei Spielerfiguren schaltet eine Vorlage keine Pause ein.
+- Heilen bleibt der Eintrag im Rechtsklick. Geweckt wird mit Pause "nein".
 
-### 3.2 Was aus den normalen Optionen verschwindet (Namen sinngemäß)
+### 3.2 Was sich an den vorhandenen Anzeigen ändert
 
-- Rechtsklick: Heilen (nur bei Figuren, bei Fahrzeugen bleibt es), Bluten lassen, Blutung stoppen.
-- Eigenschaften: Blut. Gesundheit blendet das Spiel schon selbst aus.
-- Offen, beim Planen von Schritt 3 fragen: eigene Medizinwerte, Bewusstlosigkeit, Blutungstempo und Erholung. Die Mod ersetzt diese Regler nicht mehr (Grundsatz 6). Blendet sie sie aus, fehlen sie dem Game Master ganz.
-- Es bleiben Neutralisieren, "Schaden zulassen" und die weltweiten Einstellungen.
+- **Das Rechtsklickmenü bleibt ganz, wie es ist**, auch Heilen, Bluten lassen und Blutung stoppen. In den Eigenschaften kommen nur unsere Reiter dazu.
+- **Aus dem Panel beim Überfahren einer Figur verschwinden fünf Zeilen:** Gesundheit, Blut, Resilienz, Gehirn, Vitaldaten (Nutzer, 01.01.2027, rot markiert im Bild). Ihren Platz nimmt der medizinische Überblick ein (3.3). Bei Fahrzeugen bleibt alles.
+- Die vier Regler "eigene Medizinwerte", Bewusstlosigkeit, Blutungstempo und Erholung bleiben überall sichtbar (Nutzer, 01.01.2027: "Überall sichtbar lassen").
+  Folge, gehört in die Grenzen: Blutungstempo ersetzt an der Figur die 1,15 des Servers, dann gelten unsere Zeiten und die 45 s nicht. "Bewusstlosigkeit aus" tötet einen schon Bewusstlosen sofort (`SCR_CharUnconsciousnessEditorAttribute.c`:58).
+- An einem Pausierten gelten die alten Einträge so: Heilen macht ihn gesund und beendet die Pause. Blut und "Blutung stoppen" wirken, die Pause bleibt. Eine neue Blutung durch "Bluten lassen" läuft erst nach dem Wecken. Im Skript gelesen, nicht gemessen.
 
-### 3.3 Zweites Info-Panel beim Überfahren
+### 3.3 Medizinischer Überblick beim Überfahren
 
-Neben dem vorhandenen Panel, nur für den Game Master und nur bei Verwundeten:
+Entwurf zum Ansehen: `schritte/3_oberflaeche/entwurf.html`. Der Nutzer hat ihn am 01.01.2027 angenommen ("Passt so"), gebaut wird nach Anordnung A, neben dem vorhandenen Panel.
 
-```
-VERWUNDUNG              pausiert bis 5 m
-Oberschenkel links   schwer    blutet stark
-Unterarm rechts      leicht    verbunden
-Kein Pneumothorax, Atemweg frei
-Blut 75 %   HF 80   70 mmHg   SpO2 97 %
-Wach        Verlangsamung x10
-```
-
-Es zeigt nur an. Zum Bearbeiten Rechtsklick. Das vorhandene Panel mit den ACE-Zeilen bleibt unverändert.
+- Bei jeder Figur, NPC und Spieler, nur für den Game Master. Unverletzte bekommen eine kurze Fassung.
+- **Zustand:** pausiert, verlangsamt, normal oder tot; Bewusstsein, Atemweg, Lunge, Schmerz, Gehirn; Körperbild mit den Wunden und ihrer Blutung.
+- **Verlauf der letzten 10 Minuten ohne die Zeit in der Pause** (Nutzer, 01.01.2027): Kurven für Blut, Puls, Blutdruck, SpO2 und Atmung, darunter Blutstillung, Kochsalz, CPR und Medikamente.
+- Der Verlauf beginnt mit dem Wecken, bei anderen Figuren mit der ersten Verletzung. Mit dem Tod bleibt er stehen, mit dem Heilen ist er gelöscht.
+- Die Stärke der Blutung heißt so wie bei den Sanitätern (Schwellen des Spiels). Resilienz und Gesundheit stehen nicht mehr als Zahl da: "Bewusstsein" und die Wunden sagen dasselbe.
 
 ## 4. Pause
 
@@ -83,7 +83,8 @@ Es zeigt nur an. Zum Bearbeiten Rechtsklick. Das vorhandene Panel mit den ACE-Ze
 - Hat eine Figur beim Pausieren schon Medikamente, steht auch deren Wirkung still und läuft nach dem Wecken an derselben Stelle weiter. Nutzer, 01.01.2027: "Hat ein NPC medikamente und wird dann eingefrohren, dann soll auch die wirklung still stehen".
 - Kommt zum ersten Mal ein Spieler in den Radius, der lebt und wach ist, läuft ACE ab dort weiter: normal, oder verlangsamt, wenn das an ist. Ein Spieler, der selbst ein unversorgter Verwundeter ist, zählt nicht mit.
 - Nicht geweckt wird durch die Kamera des Game Masters, den Verwundeten selbst und andere NPC. Eine Behandlung weckt immer.
-- Der Abstand zählt räumlich, auch durch Wände und aus Fahrzeugen.
+- Die eigene Figur des Game Masters weckt wie jeder Spieler, auch solange er die Game-Master-Ansicht offen hat (Nutzer, 01.01.2027: "Ja, wie jeder Spieler"). Ein übernommener NPC auch.
+- Der Abstand zählt räumlich, auch durch Wände und aus Fahrzeugen. Eine eigene Grenze für die Höhe gibt es nicht (Nutzer, 01.01.2027: "wir bleiben bei 5 in alle richtungen").
 - **Jeder zugefügte Schaden beendet die Pause**, auch wenn kein Spieler in der Nähe ist. Nutzer, 01.01.2027: "jeder zugefügter schaden sollte freeze beenden auch wenn kein spieler nah genug". Das gilt für Schuss, Splitter, Explosion, Schlag, Feuer, Sturz und Fahrzeug, gleich von wem.
   Nicht gemeint sind die eigene Blutung, der Aufprall beim Umfallen gleich nach dem Setzen und das bloße Bewusstlosmachen per Skript. Auch ein Treffer, den die Weste abfängt, weckt. Brennt jemand schon, wenn seine Pause beginnt, steht das Feuer mit still. Gebaut und gemessen in Schritt 2 (`schritte/2_faelle/messung.md`, Nachtrag).
 - Der Koffer (Medical Kit) geht im Spiel erst, wenn nichts mehr blutet, und heilt in den Missionen nur bis 50 %. Geweckt hat dann schon der Verband.
@@ -96,6 +97,8 @@ nach 13:19 min.
 
 - Sie wirkt auf alle Ursachen der Verschlechterung: Blutverlust, Pneumothorax, Erbrechen, sinkende Sättigung bei verlegtem Atemweg, Gehirnschaden.
 - Sie wirkt nie auf die Behandlung: Verbände, Infusion, Medikamente, Wiederbelebung und Erholung laufen normal schnell. Ist der Atemweg frei, steigt die Sättigung normal.
+- **Sie endet mit der ersten Blutstillung** und kommt von selbst nicht wieder. Nutzer, 01.01.2027: "verlangsamung wird deaktiviert, wenn erster verband oder TQ angelegt wird. also erste blutungsstillende maßnahmen eingeleitet werden". Geplant für Schritt 3, noch nicht gebaut.
+  Es zählen Verband und Tourniquet, gleich ob Spieler oder NPC ihn anlegt. Danach läuft alles an dieser Figur normal, auch eine zweite Wunde oder ein Pneumothorax. Andere Handgriffe beenden sie nicht, auch nicht "Blutung stoppen" des Game Masters.
 - Die Anzeige für Sanitäter bleibt richtig: Eine schwere Blutung heißt weiter "schwer", das Blut sinkt nur langsamer.
 
 Verworfen: der vorhandene Regler "Blutungstempo". Er wirkt nur auf Blut, ersetzt an der Figur die 1,15 des Servers, und eine schwere Wunde erscheint den Sanitätern als "leichte Blutung".
@@ -165,7 +168,7 @@ EV_Verwundung v = EV_Verwundung.AusVorlage("T1_Oberschenkel");
 v.SetzeWunde("LThigh", EV_Verwundung.WUNDE_SCHWER);
 v.m_bPause = true;
 v.m_fWeckRadiusM = 5;                          // 0 = nur von Hand oder durch Behandlung
-v.m_fZeitfaktor = 0.1;                         // zehnmal langsamer
+v.m_fZeitfaktor = 0.1;                         // zehnmal langsamer, bis zum ersten Verband oder Tourniquet
 
 EV_Verwundete.Setze(figur, v);                 // NPC oder Spieler
 EV_Verwundete.Spawne(prefab, position, v);
@@ -201,11 +204,11 @@ Das sind die Ausgaben mit "Dev" im Namen. Entscheidung des Nutzers vom 31.12.202
 ```
 Scripts/Game/EV/Kern/        EV_Verwundung (Daten), EV_Verwundete (Aufrufe), EV_VerwundeteSystem (Abstand)
 Scripts/Game/EV/Ace/         die modded classes aus Abschnitt 11
-Scripts/Game/EV/Editor/      Kontextaktion, Attribute, Ausblenden, Panel
+Scripts/Game/EV/Editor/      Attribute, Anwenden, medizinischer Überblick
 Scripts/Game/EV/Mission/     Marker, Szenario-Aktionen
 Configs/EV/Vorlagen.conf     Fälle
-Configs/Editor/...           Ergänzung von AttributeLists/Edit.conf und ActionLists/Context/TempEdit.conf
-UI/layouts/EV/               zweites Panel
+Configs/Editor/...           Ergänzung von AttributeLists/Edit.conf, drei Reiter
+UI/layouts/EV/               medizinischer Überblick
 Prefabs/EV/                  Marker "Verwundeter" und "Massenlage"
 ```
 
@@ -265,17 +268,24 @@ Ohne Eintrag ist `f` = 1, und der ACE-Code läuft unverändert.
 
 ## 12. Game-Master-Oberfläche
 
+Alles in den Skripten belegt (01.01.2027), im Spiel noch nicht erprobt. Signaturen und Fundstellen: `schritte/3_oberflaeche/plan.md`.
+
 | Teil | Weg |
 |---|---|
-| Eintrag "Verwundung ..." | neue Kontextaktion in `TempEdit.conf`, abgeleitet von `SCR_SelectedEntitiesContextAction`; nur bei `EEditableEntityType.CHARACTER`. In der Spielerliste liefert `SCR_EditablePlayerDelegateComponent` die Figur. |
-| Fenster | vorhandenes Eigenschaftenfenster ein zweites Mal: `SCR_AttributesManagerEditorComponent` bekommt einen Modus. Aktion meldet den Modus an den Server, dann `StartEditing(items)`. `GetVariables` filtert nach `super`: im Modus nur unsere Attribute, sonst nie. |
-| Felder | eigene Attribute mit `ReadVariable`, `WriteVariable`. Wunden über **eine** Klasse mit Zonenname, abgeleitet von `SCR_BaseDuplicatableEditorAttribute`. Vorlage und Schalter wirken über `UpdateInterlinkedVariables` auf die anderen Felder. |
-| Ausblenden | `SCR_BloodEditorAttribute`: `ReadVariable` gibt `null`. Je nach Antwort aus 3.2 ebenso `SCR_OverrideCharacterMedicalEditorAttribute`, `SCR_CharUnconsciousnessEditorAttribute`, `SCR_CharBleedingEditorAttribute`, `SCR_CharRegenEditorAttribute`. `SCR_BleedCharacterContextAction`, `SCR_RemoveBleedCharacterContextAction`: `CanBeShown` gibt `false`. `SCR_HealEntitiesContextAction` nur bei Figuren. |
-| Zweites Panel | `SCR_TooltipManagerEditorUIComponent`: nach `SetInfo` ein zweites Widget neben dem ersten, weg in `ResetInfo`, aktualisieren in `OnMenuUpdate`. Zwei Einträge gleicher Art in der Konfiguration gehen nicht, das Spiel räumt nur einen weg. |
-| Daten fürs Panel | Am Client vorhanden: Atemweg, Pneumothorax, ACE-Zustand. Puls und Blutdruck fragt ACE schon über `ACE_Medical_NetworkComponent` ab. Übriges (SpO2, Pause, genauer Blutstand) einmal je Sekunde vom Server, nur solange die Maus darüber steht. |
-| Rechte | Der Server prüft bei jeder Anfrage, ob der Spieler wirklich Game Master ist (Editor nicht eingeschränkt, Bearbeitungsmodus). |
+| Reiter | drei eigene Kategorien (`SCR_EditorAttributeCategory`) und unsere Attribute in `AttributeLists/Edit.conf`. Ab zwei Reitern zeigt das Spiel nur beim aktiven den Namen, sonst das Symbol (`AttributesDialog.layout`:8). Geöffnet wird mit "Eigenschaften bearbeiten", ohne Eingriff. Aus der Spielerliste kommt dabei nicht die Figur, sondern ein Stellvertreter (`SCR_EditablePlayerDelegateComponent`): Unsere Attribute holen sich die Figur aus `GetControlledEntity()`, der Reiter Charakter fehlt dort. |
+| Blut | `SCR_BloodEditorAttribute` bleibt der einzige Regler. Die Vorlage stellt ihn mit Umrechnung (ACE: tot bei 20 % Füllstand). Ein Eingriff ist nicht nötig: Das Spiel schreibt den Regler, bevor wir unseren Fall anwenden, und wir lesen das Blut vor dem Heilen aus der Figur. |
+| Felder | eigene Attribute mit `ReadVariable`, `WriteVariable`. Jede Wunde ist eine eigene kleine Klasse: Das Spiel rät bei Figuren von mehrfach benutzten Klassen ab (`SCR_BaseEditorAttribute.c`:102), und `SetAttributeVariable` trifft je Klasse nur die erste. Die Vorlage füllt die anderen Felder über `UpdateInterlinkedVariables`. |
+| Setzen | Der Server bekommt nur geänderte Felder, und zwar Feld für Feld, nicht Figur für Figur. `WriteVariable` sammelt daher nur, gesetzt wird einmal je Figur nach dem letzten Feld (`GetOnAttributesConfirm`). Was nicht geändert wurde, kommt aus dem Zustand der Figur. |
+| Hinweis unter 45 s | eigene `SCR_BaseAttributeDynamicDescription` an Vorlage, Wunden, Blut, Pneumothorax, Spannung und Verlangsamung. Die Blutungsrate je Zone schickt der Server mit: ACE setzt die 1,15 nur dort. |
+| Werte aus dem Panel | `SCR_EntityTooltipDetailType.CreateDetailType`: bei `CHARACTER` die fünf Einträge vor `super` aus `m_aDetails` nehmen, dazu den Trennstrich, der dann lose am Ende steht. Nur die Zeile abzulehnen reicht nicht, das Spiel aktualisiert auch abgelehnte und liefe bei den Vitaldaten auf `null`. |
+| Überblick | `SCR_TooltipManagerEditorUIComponent`: ein zweites Widget neben dem ersten, weg in `ResetInfo`, aktualisieren in `OnMenuUpdate`. Gezeigt wird die Figur unter der Maus, denn das vorhandene Panel gehört bei Figuren in Gruppen der Gruppe. In das vorhandene Panel passt er nicht: Es ist 276 breit und darf höchstens 720 hoch werden. Kurven und Körperbild zeichnet ein `CanvasWidget` (Vorbilder im Spiel: `SCR_InputHelper.c`, `SCR_WaypointLinesEditorUIComponent.c`), eine fertige Silhouette gibt es nicht. |
+| Daten dafür | alles vom Server, nur solange die Maus darüber steht: beim Überfahren einmal der ganze Verlauf, danach jede Sekunde der neue Stand. So bekommt kein anderer Spieler etwas davon, und es gibt nur eine Quelle. Aufgezeichnet wird am Server alle 5 s, höchstens 121 Werte je Figur, in der Pause nicht. |
+| Rechte | Der Server prüft bei jeder Anfrage `GetManager().IsLimited()`. Das Spiel selbst prüft an diesen Stellen nicht. |
+| Übernahme | Gibt ein Game Master einen übernommenen Verwundeten frei, schaltet `SCR_PlayerController.SetPossessedEntity` dessen KI ein. Danach legt die Mod ihn wieder hin und schaltet sie ab. |
+| Spielerfiguren | Für ACE ist ein übernommener NPC weiter ein NPC (`ACE_EntityUtils.IsPlayer`). Ein echter Spieler stirbt beim Herzstillstand nicht sofort, er wird bewusstlos und blutet weiter. |
+| Texte | Sprachtabelle `Language/EV_localization`, angemeldet in der `addon.gproj`, deutsch und englisch. Die übrigen 11 Sprachen zeigen auf die englische. |
 
-Damit sind Mehrfachauswahl, Gamepad und Netzwerk des Fensters schon vorhanden. `GameMasterEnhanced` überschreibt nur `ConfirmEditing` und verträgt sich damit.
+Damit sind Mehrfachauswahl, Gamepad und Netzwerk des Fensters schon vorhanden. `GameMasterEnhanced` ersetzt `ConfirmEditing` ohne `super`: Dort hängen wir uns deshalb nicht ein.
 
 ## 13. Marker und Szenario-Aktionen
 
@@ -292,7 +302,7 @@ Damit sind Mehrfachauswahl, Gamepad und Netzwerk des Fensters schon vorhanden. `
 |---|---|---|
 | 1 Kern messen (fertig) | Setzen, Pause, Verlangsamung nur per Skript, ohne Menü | drei NPC mit Oberschenkel schwer und Blut 75 %: normal tot nach rund 1:20 min, x10 nach rund 13 min, pausiert nach 15 min unverändert und danach wie normal |
 | 2 Fälle (fertig) | alle Vorlagen, Tote, KI und Haltung, Wecken durch Abstand und Behandlung, Pause vollständig (Medikamente, Erbrechen, Kleidung), Felder zum Herzstillstand wieder ausbauen | jede Zeile aus Abschnitt 7 einmal gemessen, Tabelle berichtigt |
-| 3 Oberfläche | Fenster, Ausblenden, Panel | jede Einstellung aus 3.1 wirkt an NPC und Spieler, alte Einträge weg |
+| 3 Oberfläche | Entwurf, Reiter in den Eigenschaften, medizinischer Überblick mit Verlauf, Ende der Verlangsamung | jede Einstellung aus 3.1 wirkt an NPC und Spieler, die fünf alten Werte sind aus dem Panel weg |
 | 4 Mission | Marker, Szenario-Aktionen, Beispielwelt mit 25 Verletzten | Welt läuft ohne Game Master, Eingriff geht |
 | 5 Mehrspieler | zwei Spieler, später Beitretende, Dedicated Server, eure ganze Mod-Liste | braucht den Nutzer |
 
@@ -304,6 +314,7 @@ Hochgeladen wird nur mit dem Ja des Nutzers.
 - Ob die Effekte auch auf Clients rechnen. In der Workbench wirken Pause und Verlangsamung wie gelesen (`schritte/1_kern/messung.md`).
 - Was später Beitretende sehen, auch beim Blut auf der Kleidung (Schritt 5).
 - Fälle an Spielerfiguren (Schritt 3 und 5).
+- Fenster, Panel und Übernahme auf einem echten Client: In der Workbench sind Server und Client dieselbe Instanz (Schritt 5, dort auch das Peer Tool erproben).
 - x10-Zeiten von Atemweg, Pneumothorax, Unterarm und Hand: nur gerechnet. Der Langlauf von rund 3 h ist freiwillig.
 - Nadel, Brustpflaster, Umlagern und Koffer als erster Handgriff an einem Pausierten: nach dem Skript wecken sie. Gemessen sind Verband, Tourniquet, Infusion, Morphin, Wiederbelebung, Kopf überstrecken und Erbrochenes entfernen.
 - Die Aufrufe `IstPausiert` und `IstVerwundeter`.
@@ -327,6 +338,7 @@ Geklärt, aber nach einem ACE-Update neu anzusehen:
 - **NIRE Advanced GM:** Rechtsklick öffnet ein eigenes Fenster für NPC und Spieler.
 - **BCM Casualty Simulator** (6A15B0C0D1E2F301): Wunden nach Körperteil und Schwere. Benutzt Zonennamen, die es nicht gibt, Arme und Beine bluten dort vermutlich nicht.
 - Pause bis zur Annäherung, Verlangsamung je Figur und ein Menü am einzelnen NPC habe ich in keiner gefunden.
+- MikesUI (`B3F91C6A4E275D08`, Oberflächen nur per Code): angesehen 01.01.2027 auf der Workshop-Seite, nicht genommen. Gebaut für 1.8.0.13, ohne Doku, und unser Fenster ist ohnehin das des Spiels.
 
 Hilfsdateien: ausgelesene Skripte in `.wz/ace/` und `.wz/spiel/` (nur auf diesem Rechner, nicht im Git, 31.12.2026 bytegleich mit den installierten Paketen).
 Rechenmodell `werkzeug/modell/verlauf.mjs`, Zeiten der Vorlagen `node werkzeug/ev.mjs verlauf`.

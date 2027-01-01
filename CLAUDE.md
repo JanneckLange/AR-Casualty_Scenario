@@ -33,7 +33,8 @@ Fünf Schritte (Mod-Plan, Abschnitt 14), einer nach dem anderen. Jeder läuft du
 - Für Spieler ändert sich nichts: keine Anzeige, keine Behandlung, keine Bedienung.
 - Einstellungen der Mission bleiben unberührt. An der einzelnen Figur ändert die Mod nur das Tempo (Pause, Verlangsamung).
 - Alles geht auch per Skript, eine vorbereitete Mission läuft ohne Game Master.
-- Verlangsamung: Standard aus; ist sie an, gilt Faktor 10.
+- Verlangsamung: Standard aus; ist sie an, gilt Faktor 10, bis zum ersten Verband oder Tourniquet.
+- Oberflächen zuerst als Entwurf zeigen (`schritte/<nr>_<name>/entwurf.html`). Gebaut wird erst, wenn der Nutzer ihn bewertet hat (01.01.2027).
 - Fremde Mods sind nur Vorbild, ihr Code wird nicht übernommen.
 - Nur Geprüftes als geprüft melden. Ungeprüftes steht als "nicht geprüft" da.
 
@@ -79,5 +80,5 @@ Spiel und Tools: `D:\SteamLibrary\steamapps\common\`. Installierte Mods: `Docume
 
 ## Stand (01.01.2027)
 
-- **Schritt 1 (`1_kern`) und Schritt 2 (`2_faelle`) sind fertig:** gebaut, gemessen (`messung.md`), Stopp 2 freigegeben, dokumentiert (`docs/skript.md`, `docs/vorlagen.md`, `docs/grenzen.md`). Als Nächstes Schritt 3 (`3_oberflaeche`), noch nicht geplant.
+- **Schritt 1 (`1_kern`) und Schritt 2 (`2_faelle`) sind fertig:** gebaut, gemessen (`messung.md`), Stopp 2 freigegeben, dokumentiert (`docs/skript.md`, `docs/vorlagen.md`, `docs/grenzen.md`). Schritt 3 (`3_oberflaeche`) ist geplant, Entwurf und Stopp 1 sind freigegeben, als Nächstes wird gebaut.
 - `ev wb start` ist erprobt und lädt ACE Dev, `mod/` und `mod-test/`. Nicht geprüft: `ev packen` und `ev release hochladen` gegen die echte Workbench.
