@@ -51,12 +51,12 @@ Dazu der Kommentar `FE`:38: Er nennt nur "ohne Server", es gilt auch für den Ga
 
 ## 4. Was allein geht und was nicht
 
-**Vorschlag, noch nicht erprobt:** Die Diag-Ausgabe des Spiels liegt schon auf der Platte und kann laut Wiki auch Server sein (`-server`), ein zweites Fenster tritt mit `-client 127.0.0.1` bei. Beide laden `mod/`, `mod-test/` und ACE direkt von der Platte, ohne Workshop und ohne Workbench. Ein Server braucht keinen Klick auf "Spielen": **Die meisten Läufe laufen damit ohne den Nutzer.**
+**Erprobt am 01.01.2027:** Die Diag-Ausgabe des Spiels startet mit `-server {GUID}Missions/...conf`, aber nur als **Gastgeber mit eigener Figur** (`RplMode.Listen`). Ein Client mit demselben Steam-Konto fliegt beim Beitreten hinaus ("Another connected player with the same identity found"). Für Server und Client auf einem PC braucht es deshalb das kostenlose "Arma Reforger Server" (Steam, 1874900): Darin liegt laut Wiki ("Development Executables") `ArmaReforgerServerDiag.exe`, ein reiner Server ohne Figur. Ob er mit Mods von der Platte läuft und der Client dann bleibt, ist nicht geprüft. `-MissionHeader` und `-bindIP` wirken bei der Diag-Ausgabe nicht, der Server ist während eines Laufs im eigenen Netz erreichbar. Ein zweites Fenster tritt mit `-client 127.0.0.1` bei. Beide laden `mod/`, `mod-test/` und ACE direkt von der Platte, ohne Workshop und ohne Workbench. Ein Server braucht keinen Klick auf "Spielen": **Die meisten Läufe laufen damit ohne den Nutzer.**
 
 | Aufbau | Spricht dafür | Unsicher | Ausweg |
 |---|---|---|---|
-| A: Server und ein Client auf diesem PC | Parameter belegt (Wiki "Startup Parameters", DS:85-153) | ob die Diag-Ausgabe als eigener Server läuft | kostenloses "Arma Reforger Server" über Steam, installiert der Nutzer. Oder Aufbau C |
-| B: dazu ein zweiter Client | dieselben Parameter | ob zwei Fenster mit demselben Steam-Konto zusammen beitreten. Dazu steht nirgends etwas | die Fälle mit zwei Clients nacheinander mit einem, was dann noch fehlt, bleibt offen (6.7) |
+| A: Server und ein Client auf diesem PC | Parameter belegt (Wiki "Startup Parameters", DS:85-153) | mit der Diag-Ausgabe allein geht es nicht (erprobt) | kostenloses "Arma Reforger Server" über Steam, installiert der Nutzer. Oder Aufbau C |
+| B: dazu ein zweiter Client | dieselben Parameter | zwei Fenster mit demselben Steam-Konto: Der Server weist das zweite vermutlich genauso ab | die Fälle mit zwei Clients nacheinander mit einem, was dann noch fehlt, bleibt offen (6.7) |
 | C: Workbench als Gastgeber, ein Client über das "Peer Tool" | dafür gemacht, lädt dieselben Mods (PT:18-61, 76-111) | dasselbe Konto wie oben | entfällt, G7 bleibt dann als "nicht geprüft" in der Doku |
 
 Diag und normale Ausgabe verbinden sich nicht. Mitspieler können also nie Teil von A bis C sein.
@@ -74,7 +74,7 @@ Diag und normale Ausgabe verbinden sich nicht. Mitspieler können also nie Teil 
 | `.../EV_Leistungslauf.c` | Bildzeiten je Abschnitt, Kosten einzelner Aufrufe |
 | `.../EV_Nachholliste.c` | die Einzelfälle aus 6.6 |
 | `mod-test/Worlds/EV/EV_Netzwelt.ent`, `mod-test/Missions/EV_Netzwelt.conf`, `EV_Netzwelt_Herz.conf` | eine Welt für alle Läufe, welcher läuft, sagt ein eigener Startparameter (`System.GetCLIParam(string param, out string val)`, `System.c`:33). Der zweite Kopf hat `m_bCardiacArrestForAIEnabled 1` |
-| `werkzeug/netz.mjs`, `ev netz start / stop / log / vergleich`, Gegenprobe in `werkzeug/test/` | eigenen Server und Clients starten und nur diese beenden, Logs je Programm lesen, Server und Client nebeneinanderstellen. Der Server lauscht nur auf diesem PC (`-bindIP 127.0.0.1`), die Profile liegen in `.wz/netz/`. Ohne `--ruhig` (Ja des Nutzers) startet nichts, neben einer Workbench nur mit `--daneben` |
+| `werkzeug/netz.mjs`, `ev netz start / stop / log / vergleich`, Gegenprobe in `werkzeug/test/` | eigenen Server und Clients starten und nur diese beenden, Logs je Programm lesen, Server und Client nebeneinanderstellen. Der Server ist im eigenen Netz erreichbar (`-bindIP` wirkt nicht), `--clients=0` lässt den Gastgeber selbst spielen, die Profile liegen in `.wz/netz/`. Ohne `--ruhig` (Ja des Nutzers) startet nichts, neben einer Workbench nur mit `--daneben` |
 
 Neue Eingriffe in fremde Klassen: **keine**. K1 ändert einen vorhandenen:
 
@@ -131,11 +131,11 @@ H16: Heilstation (Sanitätsfahrzeug). H17, Kontrolle: danebenstehen und nur die 
 
 ### 6.4 Speichern und Laden (Lauf 3, allein, kein Mitspieler)
 
-Aufbau 2 min, speichern, Server beenden, mit dem Spielstand neu starten, 12 min messen. Ob `-loadSessionSave` (Wiki) mit einem Server von der Platte geht, ist offen. Ausweg: Der Nutzer speichert und lädt einmal über das Menü.
+Aufbau 2 min, speichern, Server beenden, mit dem Spielstand neu starten, 12 min messen. `-loadSessionSave` geht mit dem Gastgeber von der Platte (gemessen 01.01.2027, `messung.md`), der Lauf braucht also weder Client noch Nutzer.
 
 | Fall | Figur beim Speichern | erwartet nach dem Laden, Herkunft | Messgröße | erlaubt |
 |---|---|---|---|---|
-| S1 | `T1_Oberschenkel` pausiert | **Pause weg, Faktor 1, KI an** (Abschnitt 2). Blutung und Haltung offen. Blutet er weiter, ist er nach rund 1:22 tot, ohne dass jemand kommt | Faktor, Blut, Blutung, KI, Haltung, Tod | nur festhalten |
+| S1 | `T1_Oberschenkel` pausiert | **Pause weg, Faktor 1, KI an** (Abschnitt 2). **Die Blutung ist weg, das Blut bleibt stehen**, auch bei K (Probe, zweimal gemessen). Haltung offen | Faktor, Blut, Blutung, KI, Haltung, Tod | nur festhalten |
 | S2 | `T3_Unterarm` wach, verlangsamt | Faktor 1, Blut wie beim Speichern | dieselben | nur festhalten |
 | S3 | Toter | liegt noch da. Ob er nach 10 min aufgeräumt wird, ist offen | vorhanden nach 11 min | nur festhalten |
 | S4 | `K` | zeigt, was Spiel und ACE ohne uns zurückbringen | dieselben | Maßstab für S1, S2, S7 |
@@ -241,14 +241,14 @@ Das Unsicherste zuerst.
 
 | Unsicher | Ausweg |
 |---|---|
-| Läuft die Diag-Ausgabe als eigener Server, mit Mods von der Platte? | "Arma Reforger Server" über Steam, oder Workbench mit "Peer Tool" |
+| Läuft `ArmaReforgerServerDiag.exe` mit Mods von der Platte, und bleibt ein Client desselben Kontos? | Workbench mit "Peer Tool" |
 | Zwei Clients mit einem Steam-Konto | N2, N7, G5, G6 mit dem ersten Client nacheinander (beitreten, trennen, beitreten), was so nicht geht, bleibt offen |
-| Speichern und Laden auf einem Server von der Platte | einmal von Hand über das Menü der Diag-Ausgabe. Erlaubt ist Speichern nur mit Missionskopf: Die Arten stehen dort in `m_eSaveTypes`, Voreinstellung alle (`SCR_MissionHeader.c`:33). Die Netzwelt hat einen |
+| Speichern und Laden auf einem Server von der Platte | einmal von Hand über das Menü der Diag-Ausgabe. Erlaubt ist Speichern nur mit Missionskopf: Die Arten stehen dort in `m_eSaveTypes`, Voreinstellung alle (`SCR_MissionHeader.c`:33). **Dazu muss der Kopf eine Systemliste mit Speichersystem nennen** (`SystemsConfig`, zum Beispiel `GameMasterSystems.conf`), sonst bleibt Speichern verboten (gemessen). Die Netzwelt hat beides |
 | Bekommt der Client auf dem eigenen Server Game-Master-Rechte? | Anmelden als Admin am eigenen Testserver, das Passwort tippt der Nutzer |
 | Kommt ein Client ohne Klick in eine Figur (Lauf 1 und 4)? | Die Netzwelt lässt ihn von selbst einsteigen (`SCR_AutoSpawnLogic` mit Fraktion US, `SCR_AutoSpawnLogic.c`:15-87), gelesen, nicht erprobt. Sonst steigt der Nutzer je Lauf einmal ein, rund 1 min |
 | Läuft die Zeit auf einem Server ohne Spieler? Die Spielmodus-Zeit steht dann, unsere Mod nutzt die Weltzeit (`VS`:168) | steht sie auch, beginnen Marker erst mit dem ersten Spieler. Das wäre kein Fehler und kommt in die Doku |
 | Messgenauigkeit: Server und Client teilen sich einen PC | Grundlast am Anfang und am Ende, zweimal messen. Ist die Streuung größer als die Grenze, gilt der Fall als nicht entschieden |
-| Nach dem Laden sterben Pausierte, bevor jemand kommt (S1) | bis zur Entscheidung über K6 als Warnung in die Doku |
+| Nach dem Laden ist die Pause weg und **niemand blutet mehr**, auch ohne unsere Mod (Probe) | Hinweis in die Doku. Für K6 heißt das: Nur die Pause zu speichern reicht nicht, die Blutung müsste neu gesetzt werden |
 | Ruckler beim ersten Zivilisten trifft auch das Spiel selbst | dann bleibt es so und steht in der Doku, sofern L5 das bestätigt |
 
 ## 9. Reihenfolge

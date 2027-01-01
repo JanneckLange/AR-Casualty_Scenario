@@ -20,9 +20,9 @@ for (const [name, neu, muster] of [['unbekannter Lauf', { lauf: 'x' }, /Welcher 
   ['PC nicht freigegeben', { ruhig: false }, /ruhigen PC/], ['neben einer Workbench', { wb: 1 }, /Workbench/]]) test('kein Start: ' + name, () => assert.match(netzGrund({ ...frei, ...neu }), muster));
 test('neben einer Workbench mit dem Ja des Nutzers', () => assert.equal(netzGrund({ ...frei, wb: 1, daneben: true }), null));
 
-test('Parameter: Server nur auf diesem PC, jedes Programm mit eigenem Profil', () => {
+test('Parameter: Kopf mit GUID hinter -server, jedes Programm mit eigenem Profil', () => {
   const s = parameter({ rolle: 'server', lauf: 'netz', kopf: 'herz', laden: true, clients: 2 }), c = parameter({ rolle: 'client2', lauf: 'netz', laden: true }), nach = (p, n) => p[p.indexOf(n) + 1];
-  assert.equal(nach(s, '-bindIP'), '127.0.0.1'); assert.match(nach(s, '-MissionHeader'), /Herz/); assert.ok(s.includes('-loadSessionSave')); assert.equal(nach(s, '-evLauf'), 'netz'); assert.equal(nach(s, '-evClients'), '2');
+  assert.match(nach(s, '-server'), /^\{[0-9A-F]{16}\}Missions\/.*Herz\.conf$/); assert.ok(s.includes('-window')); assert.ok(s.includes('-loadSessionSave')); assert.equal(nach(s, '-evLauf'), 'netz'); assert.equal(nach(s, '-evClients'), '2');
   assert.equal(nach(c, '-client'), '127.0.0.1'); assert.ok(!c.includes('-server') && !c.includes('-loadSessionSave')); assert.notEqual(nach(s, '-profile'), nach(c, '-profile'));
 });
 

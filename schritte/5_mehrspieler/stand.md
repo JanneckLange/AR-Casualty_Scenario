@@ -1,7 +1,7 @@
 # Schritt 5: Mehrspieler
 
 Phase: 2 Bauen
-Nächster Schritt: wartet auf den ruhigen Rechner, dann in der Workbench übersetzen und die Probe (`plan.md`, Abschnitt 9, Punkt 2)
+Nächster Schritt: Der Nutzer installiert "Arma Reforger Server" über Steam, dann die Probe mit reinem Server und einem Client. Ohne ihn gehen schon: Messhelfer und Lauf für Spielstand (S1 bis S7)
 
 - Stopp 1 Plan des Schritts: **freigegeben** 01.01.2027 (Nutzer: "Freigegeben, test aber noch nicht startem der rechner ist noch nicht ruhig")
 - Stopp 2 Test: offen
@@ -23,5 +23,6 @@ Nächster Schritt: wartet auf den ruhigen Rechner, dann in der Workbench überse
 - 01.01.2027: `plan.md` und `abend.md` liegen zu Stopp 1 vor. Nur gelesen, nichts gebaut oder gemessen. Gefunden: Tourniquet abnehmen weckt nicht (K1), nach dem Laden eines Spielstands ist die Pause weg.
 - 01.01.2027: Abend mit Mitspielern und ganzer Mod-Liste auf Wunsch des Nutzers herausgenommen. Stopp 1 weiter offen.
 - 01.01.2027: Stopp 1 freigegeben. Server, Spiel und Messungen erst starten, wenn der Nutzer sagt, dass der Rechner ruhig ist.
-- 01.01.2027: Erster Bauabschnitt geschrieben: `ev netz`, Netzwelt, Messhelfer der Probe (`EV_Netzlauf.c`), K1. Zweimal gegengelesen, die Befunde sind behoben, die letzten Änderungen am Messhelfer hat danach niemand mehr gelesen. **Nicht übersetzt, im Spiel nicht geprüft.** Erprobt sind nur die Gegenproben von `ev netz`. Die Skripte und die Netzwelt sind deshalb noch nicht eingecheckt, sie liegen in `mod/` und `mod-test/`.
+- 01.01.2027: Erster Bauabschnitt geschrieben: `ev netz`, Netzwelt, Messhelfer der Probe (`EV_Netzlauf.c`), K1. Zweimal gegengelesen, die Befunde sind behoben, die letzten Änderungen am Messhelfer hat danach niemand mehr gelesen.
+- 01.01.2027: PC vom Nutzer freigegeben ("Ja, leg los"). In der Workbench ohne Fehlerzeile übersetzt. Probe mit dem Gastgeber: wecken, speichern und laden gehen (`messung.md`). Ein Client auf demselben PC wird abgewiesen, weil beide dasselbe Steam-Konto haben: Es braucht den reinen Server. K1 ist übersetzt, im Spiel noch nicht geprüft.
 - Für Phase 4 vormerken: `docs/skript.md` nennt bei `wecker` und bei "Jemand behandelt die Figur" das Abnehmen eines Tourniquets noch nicht (K1).

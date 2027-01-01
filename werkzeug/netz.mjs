@@ -4,16 +4,17 @@ import fs from 'fs'; import path from 'path'; import os from 'os'; import { spaw
 import { WURZEL, WZ, MODTEST, SPIEL, ADDONDIRS } from './pfade.mjs'; import { lies, werteAus, workbenches } from './workbench.mjs';
 
 const EXE = path.join(SPIEL, 'ArmaReforgerSteamDiag.exe'), MERK = path.join(os.tmpdir(), 'ev_casualty/netz.json'), PROFILE = path.join(WZ, 'netz');
-const TEST_GUID = '48D416197568017A', WELT = 'Worlds/EV/EV_Netzwelt.ent', KOPF = { normal: 'Missions/EV_Netzwelt.conf', herz: 'Missions/EV_Netzwelt_Herz.conf' };
+const TEST_GUID = '48D416197568017A', WELT = 'Worlds/EV/EV_Netzwelt.ent', KOPF = { normal: '{F81242593FC0A3B6}Missions/EV_Netzwelt.conf', herz: '{B92BCCB75A295A40}Missions/EV_Netzwelt_Herz.conf' };
 export const LAEUFE = ['probe', 'netz', 'hand', 'spielstand', 'leistung', 'nachhol'], ROLLEN = ['server', 'client1', 'client2'];
 const BEREIT = /EV_MESS NETZ_BEREIT/, ENDE = /EV_MESS NETZ_ENDE/, FEHLER = /EV_MESS FEHLER .*/g, KURZ = 8; // so viele Zeilen (2 s) darf eine Spielerfigur beim Client noch als fremd gelten
 export const profil = rolle => path.join(PROFILE, rolle);
 const warte = ms => new Promise(r => setTimeout(r, ms)), merke = () => { try { return JSON.parse(fs.readFileSync(MERK, 'utf8')); } catch { return {}; } };
 
-/** Startparameter. Der Server lauscht nur auf diesem PC. -evLauf liest der Messhelfer in mod-test/ */
+/** Startparameter. Erprobt 01.01.2027: Der Kopf muss mit GUID hinter -server stehen, -MissionHeader und -bindIP wirken bei der Diag-Ausgabe nicht. Sie ist Gastgeber mit eigener Figur
+ *  und im eigenen Netz erreichbar, kein reiner Server. -evLauf liest der Messhelfer in mod-test/ */
 export function parameter({ rolle, lauf, kopf = 'normal', laden = false, clients = 1 }) {
   const server = rolle === 'server', p = ['-gproj', path.join(MODTEST, 'addon.gproj')];
-  p.push(...(server ? ['-server', WELT, '-MissionHeader', KOPF[kopf], '-bindIP', '127.0.0.1', '-logStats', '10000'] : ['-client', '127.0.0.1', '-window', '-noFocus', '-forceUpdate']));
+  p.push(...(server ? ['-server', KOPF[kopf], '-logStats', '10000'] : ['-client', '127.0.0.1']), '-window', '-noFocus', '-forceUpdate');
   if (server && laden) p.push('-loadSessionSave');
   return [...p, ...ADDONDIRS, '-addons', TEST_GUID, '-profile', profil(rolle), '-maxFPS', server ? '30' : '60', '-evLauf', lauf, '-evClients', String(clients)];
 }

@@ -47,7 +47,9 @@ class EV_Netzlauf : GenericEntity
 	protected bool m_bFertig = false;
 	protected bool m_bGeladen = false;   //!< aus einem Spielstand gestartet (ev netz start probe --laden)
 	protected bool m_bSpeichert = false;
+	protected ref array<IEntity> m_aFremde = {}; //!< nach dem Laden gefunden, aber nicht von uns
 	protected int m_iClients = 1;        //!< auf so viele Spieler mit Figur wird gewartet
+	protected bool m_bGastgeberSpielt = false; //!< ohne Clients ist der Gastgeber selbst der Spieler
 	protected int m_iBeginnMs = 0;
 	protected int m_iTaktMs = 0;
 	protected int m_iUhrMs = 0;
@@ -159,7 +161,10 @@ class EV_Netzlauf : GenericEntity
 		
 		string clients;
 		if (System.GetCLIParam("evClients", clients))
+		{
+			m_bGastgeberSpielt = clients == "0";
 			m_iClients = Math.Max(1, clients.ToInt());
+		}
 		
 		EV_VerwundeteSystem system = EV_VerwundeteSystem.GetInstance();
 		if (!system)
@@ -213,7 +218,7 @@ class EV_Netzlauf : GenericEntity
 			}
 		}
 		
-		EV_Mess.Schreibe(string.Format("NETZ_BEREIT lauf=%1 geladen=%2 speichern_erlaubt=%3", m_sLauf, m_bGeladen, GetGame().GetSaveGameManager().IsSavingAllowed()));
+		EV_Mess.Schreibe(string.Format("NETZ_BEREIT lauf=%1 geladen=%2 speichern_erlaubt=%3 modus=%4", m_sLauf, m_bGeladen, GetGame().GetSaveGameManager().IsSavingAllowed(), typename.EnumToString(RplMode, RplSession.Mode())));
 	}
 	
 	//------------------------------------------------------------------------------------------------
@@ -388,6 +393,18 @@ class EV_Netzlauf : GenericEntity
 		if (!figur || GetName(figur) != "unbekannt" || GetGame().GetPlayerManager().GetPlayerIdFromControlledEntity(figur) > 0)
 			return true;
 		
+		// Unsere stehen alle auf einer Linie. Abseits davon liegt der Körper, den ein Spieler beim Speichern hatte
+		if (Math.AbsFloat(figur.GetOrigin()[2] - MITTE[2]) > 2)
+		{
+			if (!m_aFremde.Contains(figur))
+			{
+				m_aFremde.Insert(figur);
+				EV_Mess.Schreibe(string.Format("NETZ_FREMDE_FIGUR x=%1 z=%2", figur.GetOrigin()[0], figur.GetOrigin()[2]));
+			}
+			
+			return true;
+		}
+		
 		SCR_CharacterDamageManagerComponent verwaltung = SCR_CharacterDamageManagerComponent.Cast(figur.GetDamageManager());
 		if (verwaltung)
 			m_aFiguren.Insert(new EV_Netzfigur("GELADEN_x" + Math.Round(figur.GetOrigin()[0]).ToString(), verwaltung));
@@ -460,8 +477,12 @@ class EV_Netzlauf : GenericEntity
 	}
 	
 	//------------------------------------------------------------------------------------------------
+	//! Die Figur eines Gastgebers zählt nicht: Gemessen wird, was ein Spieler an einem anderen Rechner sieht
 	protected bool LebtFigurVon(int nummer)
 	{
+		if (!m_bGastgeberSpielt && nummer == SCR_PlayerController.GetLocalPlayerId())
+			return false;
+		
 		SCR_ChimeraCharacter figur = SCR_ChimeraCharacter.Cast(GetGame().GetPlayerManager().GetPlayerControlledEntity(nummer));
 		return figur && figur.GetCharacterController() && figur.GetCharacterController().GetLifeState() == ECharacterLifeState.ALIVE;
 	}
@@ -579,6 +600,20 @@ class EV_Netzlauf : GenericEntity
 		int lage = figur.GetCharacterController().GetLifeState();
 		vector ort = figur.GetOrigin();
 		string text = string.Format("NETZ rolle=%1 figur=%2 id=%3 faktor=%4 eingefroren=%5 lage=%6 blut=%7", rolle, name, kennung, verwaltung.EV_GetZeitfaktor(), verwaltung.EV_IstEingefroren(), lage, verwaltung.EV_GetBlut());
-		EV_Mess.Schreibe(text + string.Format(" x=%1 y=%2 z=%3", ort[0], ort[1], ort[2]));
+		int blutend = 0;
+		array<HitZone> blutende = verwaltung.GetBleedingHitZones();
+		if (blutende)
+			blutend = blutende.Count();
+		
+		int verletzt = 0;
+		array<HitZone> zonen = {};
+		verwaltung.GetPhysicalHitZones(zonen);
+		foreach (HitZone zone : zonen)
+		{
+			if (zone && zone.GetHealthScaled() < 1)
+				verletzt++;
+		}
+		
+		EV_Mess.Schreibe(text + string.Format(" x=%1 y=%2 z=%3 blutend=%4 verletzt=%5", ort[0], ort[1], ort[2], blutend, verletzt));
 	}
 }
