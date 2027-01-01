@@ -20,6 +20,7 @@ SCR_GameModeEditor GameMode_GameMaster : "{DA3986AF1B5032B7}Prefabs/MP/Modes/Edi
   SCR_RespawnSystemComponent "{56B2B4793051E7C9}" {
    m_SpawnLogic SCR_AutoSpawnLogic "{71B1CE78AB1B7EEB}" {
     m_sForcedFaction "US"
+    m_sForcedLoadout "#AR-Loadout_Editor_NewArsenalLoadout_Name"
    }
   }
  }

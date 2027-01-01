@@ -1,7 +1,7 @@
 # Schritt 5: Mehrspieler
 
 Phase: 3 Testen
-Nächster Schritt: Lauf 2 mit dem Nutzer, zweimal rund 15 min am eigenen PC: `ev netz start hand --ruhig`, dann `ev netz start meister --ruhig` (`plan.md`, 6.2 und 6.3). Danach N7 und E7, dann Stopp 2
+Nächster Schritt: Lauf 2b mit dem Nutzer, rund 15 min am eigenen PC: `ev netz start meister --ruhig` (`plan.md`, 6.3). Danach N7 und E7, dann Stopp 2
 
 - Stopp 1 Plan des Schritts: **freigegeben** 01.01.2027 (Nutzer: "Freigegeben, test aber noch nicht startem der rechner ist noch nicht ruhig")
 - Stopp 2 Test: offen
@@ -29,4 +29,6 @@ Nächster Schritt: Lauf 2 mit dem Nutzer, zweimal rund 15 min am eigenen PC: `ev
 - Für Phase 4 vormerken: `docs/skript.md` nennt bei `wecker` und bei "Jemand behandelt die Figur" das Abnehmen eines Tourniquets noch nicht (K1).
 - 01.01.2027: Läufe 1, 3, 4 und 5 ohne den Nutzer gemessen ("Ja, weiter"), siehe `messung.md`. Bestanden, in der Mod war nichts zu ändern. Einzige Grenze knapp verfehlt: das längste Bild des Servers bei L8 (30 statt 25 ms). K1 wirkt im Spiel. K2 und K5 entfallen. Verwundete der Mod kosten Server und Client so viel wie gleich schwer Verwundete ohne sie, Pausierte kosten den Server weniger.
 - 01.01.2027: Die Messhelfer sind einmal gegengelesen, 15 Befunde, behoben. Auch die für Lauf 2 (`EV_Handgriffe.c`, `EV_LaufMeister.c`) und die Nachträge, 14 Befunde, behoben und vorgeprüft.
+- 02.01.2027: Lauf 2a mit dem Nutzer: 15 von 17 Handgriffen gut. Das Tourniquet weckte auf einem eigenen Server nicht (K7), behoben, gegengelesen und mit echtem Client geprüft. Abnehmen geht dort an Lebenden gar nicht, das liegt am Spiel.
+- Für Phase 4 vormerken: `wecker` ist beim Anlegen durch einen Client leer (`docs/skript.md`, Kommentar in `EV_Verwundete.c`), die Szenario-Aktion "Tourniquet" des Spiels weckt (`docs/mission.md`), Abnehmen an Lebenden (`docs/grenzen.md`).
 - Für Phase 4 vormerken: Hinweis zum Spielstand in `docs/grenzen.md` und `docs/mission.md`, die Liste "Nicht geprüft" kürzen, Mod-Plan Abschnitt 15.

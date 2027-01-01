@@ -1,6 +1,6 @@
 # Schritt 5: Messungen
 
-Gemessen sind die Probe und die Läufe ohne den Nutzer. Lauf 2 (Messliste 6.2, 6.3, N7, L7, E7) braucht ihn und ist offen.
+Gemessen sind die Probe, die Läufe ohne den Nutzer und seine Handgriffe (Lauf 2a). Lauf 2b (Messliste 6.3, N7, L7, E7) braucht ihn und ist offen.
 
 ## Probe mit dem Gastgeber, 01.01.2027
 
@@ -78,7 +78,39 @@ Aufbau: reiner Server und ein Client auf einem PC (`ev netz start netz --ruhig`)
 
 Ob der Client die Figur schon aus 2,8 km kannte, zeigt der Lauf nicht: Der Messhelfer sucht nur im Umkreis des Spielers.
 
-## Lauf 2: Handgriffe und Game Master, nur vorgeprüft, 01.01.2027
+## Lauf 2a: Handgriffe des Nutzers am Client, 02.01.2027
+
+Eigener Server, der Nutzer spielt den Sanitäter. 17 Pausierte mit Abstand 0, jeder Handgriff ist der erste.
+
+| Fall | erwartet | gemessen |
+|---|---|---|
+| H1 Verband, H5 Morphin, H8 Riechsalz | geweckt, steht im Überblick | beides, im selben Takt (0,25 s) |
+| H4 Kochsalz, H6 Brustpflaster, H7 Nadel, H9 Larynxtubus, H10 Maske, H11 Kopf überstrecken, H12 Umlagern, H13 Erbrochenes entfernen, H14 Herzdruckmassage | geweckt | geweckt |
+| H15 Koffer, H16 Koffer am Krankenwagen | geweckt | geweckt, Bein von 30 auf 34 % und auf 100 % |
+| H17 danebenstehen und untersuchen | weckt nicht | weckt nicht |
+| **H2 Tourniquet anlegen** | geweckt | **nicht geweckt.** Es saß und stand im Überblick, die Pause lief weiter. Erst der Verband weckte. Fehler der Mod, K7 |
+| **H3 Tourniquet abnehmen** | geweckt | **ging nicht:** "Tourniquet entfernen" stand da, die Taste bewirkte nichts |
+
+Der Nutzer sah H10, H11 und H13 zu früh grün. Das war die Anzeige des Messhelfers, sie nahm den wachen Nachbarn. Auf dem Server waren alle drei bis zu seiner Behandlung pausiert. Die Anzeige ist behoben.
+
+### Nachtrag: Tourniquet vom Client aus, mit K7 (Lauf `griff`, 02.01.2027)
+
+Ohne den Nutzer: Der Client löst dieselbe Aktion des Spiels aus wie die Taste F. `T2_BeinArm`, linkes Bein.
+
+| Figur | Handgriff | gemessen |
+|---|---|---|
+| A1, pausiert | anlegen | sitzt, **geweckt**, bis dahin pausiert, genau ein Eintrag im Überblick. Dreimal gemessen, dreimal geweckt; die Pause bis dahin und den Eintrag prüft nur der letzte Lauf |
+| A2, nie von der Mod berührt | anlegen | sitzt |
+| N3, N4 (Verband in der Hand), R2 (vom Spieler angelegt), nie von der Mod berührt, lebend | abnehmen | **bleibt dran** |
+| N2 wach, N1 und R1 pausiert, mit der Mod, lebend | abnehmen | **bleibt dran** |
+| N5, nie von der Mod berührt, tot | abnehmen | geht ab |
+
+Das Abnehmen scheitert also am Spiel, nicht an der Mod: Es scheitert an jedem Lebenden, gleich wer das Tourniquet angelegt hat und was der Spieler in der Hand hält. Ein belegter Platz in der Tasche ist es nicht, beim Toten war er auch belegt.
+K1 (Abnehmen weckt) ist damit nur über den Server selbst belegt (Lauf 5), ein Spieler kommt auf einem eigenen Server bei Lebenden gar nicht so weit. **Nicht geprüft:** Bewusstlose, Spieler als Verwundete, das Spiel ganz ohne Mods.
+
+Die Einzelfälle aus Lauf 5 sind mit der Korrektur wiederholt: 48 Prüfungen, alle gut, darunter K1 und K7.
+
+## Lauf 2b: Game Master, nur vorgeprüft, 01.01.2027
 
 Beide Starts bauen sich auf, der Spieler bekommt die Gegenstände in den Rucksack und die Rechte eines Game Masters (`--fall=vorpruefung`). Dabei hat ein NPC auf dem Server alles angewendet, was über einen Gegenstand geht, dazu das Tourniquet abgenommen:
 
@@ -87,7 +119,7 @@ Beide Starts bauen sich auf, der Spieler bekommt die Gegenstände in den Rucksac
 | H1 Verband, H2 Tourniquet anlegen, H5 Morphin, H8 Riechsalz | ja | ja |
 | H3 Tourniquet abnehmen, H4 Kochsalz, H6 Brustpflaster, H7 Nadel, H9 Larynxtubus, H10 Maske | ja | wird dort nicht als Handgriff geführt |
 
-17 Verwundete blieben davor 30 s lang unverändert pausiert. **Nicht geprüft**, das macht der Nutzer: dieselben Handgriffe mit der Hand am Client, H11 bis H17, G1 bis G4, L7, N7 und E7.
+17 Verwundete blieben davor 30 s lang unverändert pausiert. **Nicht geprüft**, das macht der Nutzer: G1 bis G4, L7, N7 und E7.
 
 ## Lauf 3: Speichern und Laden, 01.01.2027
 

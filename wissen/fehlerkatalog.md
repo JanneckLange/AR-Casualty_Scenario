@@ -70,7 +70,10 @@ Reihenfolge der Mittel: **Gegenprobe oder Sperre im Werkzeug** (am besten) > **C
 | V40 | Einzelne Bilder von 250 bis 600 ms mitten in einer ruhigen Leistungsmessung | Der Bildschirm ging nach 30 min Ruhe aus oder durch eine Eingabe wieder an (Kernel-Power 566), dazu startet ein animiertes Hintergrundbild neu | `ev netz` meldet nach Leistungsläufen, wann das war. Diese Stellen nicht werten, im Zweifel wiederholen |
 | V41 | Der Client läuft trotz fehlendem `-maxFPS` mit genau der Bildrate des Bildschirms | Vsync ist an. `DiagMenu.SetValue(DM_REND_VSYNC_OVERRIDE, 2)` wirkt nicht | im Skript `VideoUserSettings`, Feld `Vsync` auf `false`, dann `UserSettingsChanged()`. Macht der Messhelfer |
 | V42 | Eine Mod überschreibt eine `.conf` mit derselben Kennung, das Spiel nimmt trotzdem die alte | der Mod fehlt `resourceDatabase.rdb`, die legt erst die Workbench an | einmal mit der Workbench öffnen oder packen |
-| V43 | Von mehreren Gegenständen kommt nur der erste ins Inventar | `TrySpawnPrefabToStorage` nimmt je Bild nur einen an | je Takt einen geben und danach mit `GetItems` nachsehen |
+| V43 | Der Testspieler ist nackt, Gegenstände kommen nicht in sein Inventar | `SCR_AutoSpawnLogic` würfelt die Ausrüstung, eine der beiden der US-Seite ist leer (`LoadoutManager_Editor.et`:19-23) | `m_sForcedLoadout` in der Testwelt gesetzt |
+| V44 | Tourniquet, das ein Spieler auf einem eigenen Server anlegt, weckt nicht; in der Workbench weckt es | `ApplyItemEffect` kam auf dem Server nicht an, nur die Bewegung im Inventar (`SetTourniquettedGroup`) | dort wecken (K7). Was ein Client auslöst, mit echtem Client prüfen: `ev netz start griff` |
+| V45 | "Tourniquet entfernen" steht da, F bewirkt nichts | das Spiel: Auf einem eigenen Server scheitert es an lebenden NPC auch ohne Eintrag der Mod, an Toten geht es (`ev netz start griff`). Ursache in der Engine, nicht einsehbar | nicht in der Mod suchen |
+| V46 | Prüfung bestanden, aber an einem Toten: "abnehmen geht" stimmte nur für ihn | die Wunden der Kontrolle töten vor ihrem Einsatz | Messhelfer prüfen "lebt" mit, Kontrollen erst verwunden, wenn sie dran sind |
 | F12 | Zustand gilt nur auf einem Rechner | `RplComponent` oder `RplProp` fehlt | Server setzt, Clients lesen; Agent `skript-pruefer` |
 
 ## C. Veröffentlichen

@@ -313,7 +313,8 @@ modded class SCR_CharacterDamageManagerComponent
 	
 	//------------------------------------------------------------------------------------------------
 	//! Die erste Blutstillung beendet die Verlangsamung, auch wenn das Tourniquet über das Inventar angelegt wird.
-	//! Das Abnehmen weckt wie jede Behandlung. Wer es abnimmt, meldet das Spiel hier nicht
+	//! Anlegen und Abnehmen wecken wie jede Behandlung. Legt es ein Spieler auf einem anderen Rechner an, kommt auf dem Server nur das hier an.
+	//! Wer es war, meldet das Spiel hier nicht
 	override void SetTourniquettedGroup(ECharacterHitZoneGroup hitZoneGroup, bool setTourniquetted)
 	{
 		bool vorher = GetGroupTourniquetted(hitZoneGroup);
@@ -332,8 +333,13 @@ modded class SCR_CharacterDamageManagerComponent
 		}
 		
 		EV_BeendeVerlangsamung();
-		if (!vorher)
-			EV_Merke(EV_EMassnahme.TOURNIQUET, hitZoneGroup);
+		if (vorher)
+			return;
+		
+		if (!m_EV_bEigenesHeilen)
+			EV_Wecke();
+		
+		EV_Merke(EV_EMassnahme.TOURNIQUET, hitZoneGroup);
 	}
 	
 	//------------------------------------------------------------------------------------------------

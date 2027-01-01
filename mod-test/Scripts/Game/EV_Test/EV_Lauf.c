@@ -42,6 +42,7 @@ class EV_Lauf
 			case "fern": laeufe.Insert(new EV_LaufFern()); break;
 			case "hand": laeufe.Insert(new EV_LaufHand()); break;
 			case "meister": laeufe.Insert(new EV_LaufMeister()); break;
+			case "griff": laeufe.Insert(new EV_LaufGriff()); break;
 		}
 	}
 	
@@ -257,6 +258,32 @@ class EV_Lauf
 		wirkung.ApplyItemEffect(verwaltung.GetOwner(), sanitaeter, nutzung, gegenstand, wirkung.GetConsumableEffect().GetDeleteOnUse());
 		EV_Mess.Schreibe(string.Format("BEHANDELT figur=%1 mit=%2 faktor_vorher=%3 faktor=%4 blutung=%5 abgebunden=%6", patient, FilePath.StripPath(prefab), vorher,
 			verwaltung.EV_GetZeitfaktor(), verwaltung.GetBloodHitZone().GetTotalBleedingAmount(), verwaltung.EV_IstAbgebunden(zonenname)));
+		return true;
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! Nur die Bewegung im Inventar: So kommt es auf dem Server an, wenn ein Spieler an einem anderen Rechner das Tourniquet anlegt
+	protected bool LegeTourniquetUeberInventar(string patient, string helfer, string zonenname)
+	{
+		SCR_CharacterDamageManagerComponent verwaltung = Hole(patient);
+		IEntity sanitaeter = HoleFigur(helfer);
+		if (!verwaltung || !sanitaeter)
+			return false;
+		
+		SCR_CharacterHitZone zone = SCR_CharacterHitZone.Cast(verwaltung.GetHitZoneByName(zonenname));
+		SCR_TourniquetStorageComponent ablage = SCR_TourniquetStorageComponent.Cast(sanitaeter.FindComponent(SCR_TourniquetStorageComponent));
+		if (!zone || !ablage)
+			return false;
+		
+		EntitySpawnParams angaben = new EntitySpawnParams();
+		angaben.TransformMode = ETransformMode.WORLD;
+		Math3D.MatrixIdentity4(angaben.Transform);
+		angaben.Transform[3] = verwaltung.GetOwner().GetOrigin() + vector.Up;
+		IEntity tourniquet = GetGame().SpawnEntityPrefab(Resource.Load(TOURNIQUET), GetGame().GetWorld(), angaben);
+		if (!tourniquet)
+			return false;
+		
+		ablage.AddTourniquetToSlot(verwaltung.GetOwner(), zone.GetHitZoneGroup(), tourniquet);
 		return true;
 	}
 	

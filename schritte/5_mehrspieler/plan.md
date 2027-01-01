@@ -46,6 +46,7 @@ Nichts davon ist gebaut. Fest vorgesehen ist nur K1, der Rest hängt an einer Me
 | K4 | **Zwei Game Master beim Gastgeber:** unser Zurücksetzen in `Clean()` nur, wenn das eigene Fenster zu ist | nur wenn G7 es zeigt |
 | K5 | **Entfällt, L4 liegt unter der Grenze (01.01.2027).** Abstandssuche billiger: je Takt nur ein Viertel der Pausierten | nur wenn L4 über der Grenze liegt |
 | K6 | **Pause mitspeichern:** ein eigener Eintrag im Spielstand je Figur, angewendet, nachdem die Gruppe ihre KI eingeschaltet hat. Neue Funktion mit eigenem Plan, nach ACE und dem Spiel machbar, aber nicht klein | entscheidet der Nutzer zu Stopp 2, wenn S1 bis S7 zeigen, was das Spiel selbst zurückbringt |
+| K7 | **Tourniquet anlegen weckt auch vom Client aus.** Gefunden in Lauf 2 (H2): Der Server erfährt davon nur über `SetTourniquettedGroup`, dort weckt jetzt auch das Anlegen. Kein neuer Eingriff | immer |
 
 Dazu der Kommentar `FE`:38: Er nennt nur "ohne Server", es gilt auch für den Gastgeber.
 
@@ -65,7 +66,7 @@ Diag und normale Ausgabe verbinden sich nicht. Mitspieler können also nie Teil 
 
 | Datei | Aufgabe |
 |---|---|
-| `mod/Scripts/Game/EV/Ace/EV_Schadensverwaltung.c` | K1 |
+| `mod/Scripts/Game/EV/Ace/EV_Schadensverwaltung.c` | K1, K7 |
 | `mod/Scripts/Game/EV/Editor/EV_Fenster.c` | nur der Kommentar |
 | `mod-test/Scripts/Game/EV_Test/EV_Netzlauf.c` | Rahmen aller Läufe und die Probe: Uhr, Figuren, Anfang und Ende. Der Server schreibt die Werte der Figuren, jeder Client, was er von denselben Figuren sieht |
 | `.../EV_Lauf.c` | Grundlage eines Laufs: Zeitmarken, Prüfungen (`PRUEF` im Log), Behandeln, Kontrollfigur, Bildzähler |
@@ -74,17 +75,18 @@ Diag und normale Ausgabe verbinden sich nicht. Mitspieler können also nie Teil 
 | `mod-test/Scripts/Game/EV_Test/EV_TestEinstellungen.c` | Den Ersatzkopf bekommt ACE nur noch in der Workbench. Auf einem Server hätte er den Kopf aus `-MissionHeader` verdrängt und E6 verfälscht |
 | `.../EV_Handgriffe.c` (Lauf 2, `ev netz start hand`) | Reihe pausierter Figuren mit Abstand 0 und Schild, die Gegenstände kommen in den Rucksack des Spielers. Schreibt, wer wann wodurch geweckt wurde |
 | `.../EV_LaufMeister.c` (Lauf 2, `ev netz start meister`) | Figuren für G1 bis G4 und L7, gibt dem Spieler die Rechte eines Game Masters. Der Client schreibt, wann ein Überblick offen ist |
+| `.../EV_LaufGriff.c` (Nachtrag zu Lauf 2, `ev netz start griff`) | Der Client löst die Tourniquet-Aktion des Spiels selbst aus, an Figuren mit und ohne Mod, lebend und tot. Braucht niemanden am Platz |
 | `.../EV_LaufSpielstand.c`, Welt `EV_Markerwelt.ent` mit Kopf | baut auf, speichert per `SaveGameManager.RequestSavePoint(ESaveGameType type, string displayName, ESaveGameRequestFlags flags, SaveGameOperationCallback callback)` (`SaveGameManager.c`:42), vergleicht nach dem Laden |
 | `.../EV_LaufLeistung.c` | Bildzeiten je Abschnitt, Kosten einzelner Aufrufe, erste Figur (L5), Massenlage 100 (L8) |
 | `.../EV_LaufNachhol.c` | die Einzelfälle aus 6.6, dazu K1 und der Lauf mit Herzstillstand für KI (E6) |
 | `mod-test/Worlds/EV/EV_Netzwelt.ent`, `mod-test/Missions/EV_Netzwelt.conf`, `EV_Netzwelt_Herz.conf` | eine Welt für alle Läufe, welcher läuft, sagt ein eigener Startparameter (`System.GetCLIParam(string param, out string val)`, `System.c`:33). Der zweite Kopf hat `m_bCardiacArrestForAIEnabled 1` |
 | `werkzeug/netz.mjs`, `ev netz start / stop / log / vergleich`, Gegenprobe in `werkzeug/test/` | eigenen Server und Clients starten und nur diese beenden, Logs je Programm lesen, Server und Client nebeneinanderstellen. Der Server ist im eigenen Netz erreichbar (`-bindIP` wirkt nicht), `--clients=0` lässt den Gastgeber selbst spielen, die Profile liegen in `.wz/netz/`. Ohne `--ruhig` (Ja des Nutzers) startet nichts, neben einer Workbench nur mit `--daneben` |
 
-Neue Eingriffe in fremde Klassen: **keine**. K1 ändert einen vorhandenen:
+Neue Eingriffe in fremde Klassen: **keine**. K1 und K7 ändern einen vorhandenen:
 
 | Klasse | Methode | Was sich ändert | Ohne Eintrag an der Figur |
 |---|---|---|---|
-| `SCR_CharacterDamageManagerComponent` | `void SetTourniquettedGroup(ECharacterHitZoneGroup hitZoneGroup, bool setTourniquetted)` (`DM`:1268) | nach `super`, nur Server: Abnehmen beendet eine Pause | nichts, es gibt dann keine Pause |
+| `SCR_CharacterDamageManagerComponent` | `void SetTourniquettedGroup(ECharacterHitZoneGroup hitZoneGroup, bool setTourniquetted)` (`DM`:1268) | nach `super`, nur Server: Anlegen und Abnehmen beenden eine Pause. Auch die Szenario-Aktion des Spiels weckt damit (gelesen: `SCR_ScenarioFrameworkMedicalActionSetTourniquettedGroup.c`:58, nicht gemessen) | nichts, es gibt dann keine Pause |
 
 ## 6. Messliste
 

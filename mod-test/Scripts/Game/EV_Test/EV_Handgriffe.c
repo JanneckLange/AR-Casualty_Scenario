@@ -41,6 +41,8 @@ class EV_Handgriff
 			GetHand(liste);
 		else if (lauf == "meister")
 			EV_LaufMeister.GetFiguren(liste);
+		else if (lauf == "griff")
+			EV_LaufGriff.GetFiguren(liste);
 	}
 	
 	//------------------------------------------------------------------------------------------------
@@ -345,7 +347,7 @@ class EV_LaufHand : EV_Lauf
 	}
 	
 	//------------------------------------------------------------------------------------------------
-	//! Je Takt einen: Mehrere auf einmal nimmt das Inventar nicht an, nur der erste kommt an
+	//! Je Takt einen, damit sich die Bewegungen im Inventar nicht überholen
 	protected void GibGegenstaende(int spieler)
 	{
 		InventoryStorageManagerComponent inventar = GetInventar(spieler);
@@ -620,7 +622,7 @@ class EV_Handschilder
 	protected ref array<ref DebugTextWorldSpace> m_aTexte = {};
 	protected ref array<int> m_aFarben = {};
 	protected ref array<bool> m_aPausiert = {};
-	protected SCR_CharacterDamageManagerComponent m_Gefunden;
+	protected ref EV_Ortsuche m_Suche = new EV_Ortsuche();
 	protected int m_iBeginnMs = System.GetTickCount();
 	protected int m_iZuletztMs = System.GetTickCount();
 	protected int m_iNaheMs = 0;
@@ -647,19 +649,18 @@ class EV_Handschilder
 		foreach (int nummer, EV_Handgriff griff : m_aGriffe)
 		{
 			vector ort = Vector(griff.m_fX, welt.GetSurfaceY(griff.m_fX, griff.m_fZ), griff.m_fZ);
-			m_Gefunden = null;
-			welt.QueryEntitiesBySphere(ort, SUCHE_M, Nimm, null, EQueryEntitiesFlags.DYNAMIC);
+			SCR_CharacterDamageManagerComponent gefunden = m_Suche.Finde(ort, SUCHE_M);
 			
-			bool pausiert = m_Gefunden && m_Gefunden.EV_IstEingefroren();
-			if (griff.m_sName == "H17" && pausiert && eigene && vector.Distance(eigene.GetOrigin(), m_Gefunden.GetOwner().GetOrigin()) <= EV_LaufHand.NAHE_M)
+			bool pausiert = gefunden && gefunden.EV_IstEingefroren();
+			if (griff.m_sName == "H17" && pausiert && eigene && vector.Distance(eigene.GetOrigin(), gefunden.GetOwner().GetOrigin()) <= EV_LaufHand.NAHE_M)
 				m_iNaheMs += seitMs;
 			
 			int farbe = WEISS;
 			if (pausiert)
 				m_aPausiert[nummer] = true;
-			else if (m_Gefunden && m_aPausiert[nummer] && griff.m_sName == "H17")
+			else if (gefunden && m_aPausiert[nummer] && griff.m_sName == "H17")
 				farbe = ROT;
-			else if (m_Gefunden && m_aPausiert[nummer] && griff.m_sName.StartsWith("H"))
+			else if (gefunden && m_aPausiert[nummer] && griff.m_sName.StartsWith("H"))
 				farbe = GRUEN;
 			
 			if (griff.m_sName == "H17" && farbe == WEISS && m_iNaheMs > EV_LaufHand.NAHE_S * 1000 + 1000)
@@ -674,16 +675,5 @@ class EV_Handschilder
 			m_aFarben[nummer] = farbe;
 			m_aTexte[nummer] = DebugTextWorldSpace.Create(welt, griff.m_sName + "  " + griff.m_sText, DebugTextFlags.CENTER | DebugTextFlags.FACE_CAMERA, ort[0], ort[1] + HOEHE_M, ort[2], GROESSE, farbe, GRUND);
 		}
-	}
-	
-	//------------------------------------------------------------------------------------------------
-	//! \return immer true, damit die Suche weitergeht
-	protected bool Nimm(IEntity gefunden)
-	{
-		SCR_ChimeraCharacter figur = SCR_ChimeraCharacter.Cast(gefunden);
-		if (figur && GetGame().GetPlayerManager().GetPlayerIdFromControlledEntity(figur) <= 0)
-			m_Gefunden = SCR_CharacterDamageManagerComponent.Cast(figur.GetDamageManager());
-		
-		return true;
 	}
 }

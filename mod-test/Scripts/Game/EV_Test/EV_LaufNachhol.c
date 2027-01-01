@@ -39,6 +39,9 @@ class EV_LaufNachhol : EV_Lauf
 			nurBehandlung.m_fWeckRadiusM = 0;
 		
 		gut = Verwunde("K1", 30, 106, nurBehandlung) && gut;
+		if (nurBehandlung)
+			gut = Verwunde("K7", 35, 106, nurBehandlung.Kopiere()) && gut;
+		
 		Merke("los");
 		return gut && m_Lage != null;
 	}
@@ -52,6 +55,7 @@ class EV_LaufNachhol : EV_Lauf
 		PruefeE5();
 		PruefeE10();
 		PruefeK1();
+		PruefeK7();
 		
 		if (m_fJetztS >= 132 && Ist("E2W.tot") && Ist("e1.lage"))
 		{
@@ -199,6 +203,32 @@ class EV_LaufNachhol : EV_Lauf
 		
 		if (Seit("e10.neu", 10) && Einmal("e10.ende"))
 			SchreibeZustand("nach_neuem_Fall", "E10", Hole("E10"));
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! Lauf 2, H2: Mehr als diese Bewegung im Inventar kommt auf dem Server nicht an. Mit echtem Client prüft es der Lauf "griff"
+	protected void PruefeK7()
+	{
+		SCR_CharacterDamageManagerComponent k7 = Hole("K7");
+		if (!k7)
+			return;
+		
+		if (m_fJetztS >= 12 && Einmal("k7.anlegen"))
+		{
+			PruefeWahr("K7", "pausiert_vorher", k7.EV_IstEingefroren() && !k7.EV_IstAbgebunden("LThigh"));
+			PruefeWahr("K7", "liess_sich_anlegen", LegeTourniquetUeberInventar("K7", "SAN", "LThigh"));
+		}
+		
+		if (Seit("k7.anlegen", 2) && Einmal("k7.ende"))
+		{
+			PruefeWahr("K7", "ist_dran", k7.EV_IstAbgebunden("LThigh"));
+			PruefeWahr("K7", "Bewegung_im_Inventar_weckt", k7.EV_GetZeitfaktor() == 1);
+			int gezaehlt = 0;
+			if (k7.EV_GetVerlauf())
+				gezaehlt = k7.EV_GetVerlauf().GetMassnahmen().Count();
+			
+			Pruefe("K7", "im_Ueberblick", gezaehlt, 1, 0);
+		}
 	}
 	
 	//------------------------------------------------------------------------------------------------
