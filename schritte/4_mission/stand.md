@@ -1,10 +1,10 @@
 # Schritt 4: Mission
 
-Phase: 3 Testen
-Nächster Schritt: Freigabe Stopp 2, danach Skill `dokumentieren`
+Phase: 4 Dokumentieren
+Nächster Schritt: Skill `dokumentieren`
 
 - Stopp 1 Plan des Schritts: **freigegeben** 01.01.2027 (Nutzer: "Ja, freigegeben", für Plan und Entwurf)
-- Stopp 2 Test: offen
+- Stopp 2 Test: **freigegeben** 01.01.2027 (Nutzer: "Ja, freigegeben", nach Messung und Handprobe)
 
 **Inhalt:** Marker, Szenario-Aktionen, Beispielwelt mit 25 Verletzten (Mod-Plan, Abschnitte 8 und 13).
 **Fertig, wenn:** Welt läuft ohne Game Master, Eingriff geht.
