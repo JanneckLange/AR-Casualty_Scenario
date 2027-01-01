@@ -1,7 +1,7 @@
 # Schritt 2: Fälle
 
 Phase: 3 Testen (Nachtrag)
-Nächster Schritt: kurzer Lauf durch den Nutzer (`m_eLauf NACHTRAG` ist eingestellt, rund 8 min, dabei `handprobe2.md`), auswerten mit `.wz/nachtrag_auswerten.mjs`, dann Stopp 2
+Nächster Schritt: Freigabe Stopp 2 durch den Nutzer, danach Phase 4
 
 - Stopp 1 Plan des Schritts: **freigegeben** 31.12.2026
 - Nachtrag zum Plan, Schaden beendet die Pause: **freigegeben** 01.01.2027
@@ -37,3 +37,4 @@ Nächster Schritt: kurzer Lauf durch den Nutzer (`m_eLauf NACHTRAG` ist eingeste
 - 01.01.2027: Messlauf gelaufen (`messung.md`). Alle Vorlagen im Rahmen, niemand stirbt vor 45 s. Bei H2 war die Erwartung noch einmal unvollständig (zwei Würfe für die Lunge), dadurch auch die Aussage zur Rettung von T4 im Mod-Plan. Beides berichtigt, die Mod blieb unverändert.
 - 01.01.2027: Handprobe gelaufen (`handprobe.md`, `messung.md`). Behandeln, Retten und Heilen gehen. Neue Vorgabe: Jeder Schaden beendet die Pause. Offen: Koffer, Schießen auf Pausierte. Am Ende Abbruch im Rollenmenü des Spiels, weil der Testwelt eine Karte fehlt (V09).
 - 01.01.2027: Nachtrag freigegeben (Nutzer: "Freigegeben / Ich baue alles nach Abschnitt 11 und bereite den kurzen Lauf vor"), gebaut, gegengelesen, ohne Fehlerzeile übersetzt. Im Spiel noch nicht gelaufen. Beim Gegenlesen gefunden und behoben: Treffer in die Weste hätten nicht geweckt. Gegenüber der freigegebenen Fassung weckt auch Gift, der Aufprall zählt auch in den ersten 5 s nach `Pausiere` nicht, und die Messliste ist länger.
+- 01.01.2027: Lauf zum Nachtrag und zweite Handprobe gelaufen (`messung.md`). Alle Zeilen wie erwartet, auch echte Schüsse und eine Granate wecken. Offen bleibt, was bei `Retten2` den Atemweg verlegte; durch das Aufwachen kam es nicht.

@@ -1,3 +1,6 @@
+SCR_MapEntity Karte : "{731564B66F91B107}Prefabs/World/Game/MapEntity.et" {
+ coords 90 1 116
+}
 SCR_GameModeEditor GameMode_GameMaster : "{DA3986AF1B5032B7}Prefabs/MP/Modes/Editor/GameMode_Editor_Full.et" {
  components {
   SCR_EditorCameraDefaultsComponent "{DE270AE9038E9F9C}" {
@@ -16,9 +19,6 @@ PerceptionManager PerceptionManager : "{028DAEAD63E056BE}Prefabs/World/Game/Perc
 }
 SCR_AIWorld AIWorld : "{E0A05C76552E7F58}Prefabs/AI/SCR_AIWorld.et" {
  coords 90 1 114
-}
-SCR_MapEntity Karte : "{731564B66F91B107}Prefabs/World/Game/MapEntity.et" {
- coords 90 1 116
 }
 EV_Messlauf2 Messlauf {
  coords 100 1 100

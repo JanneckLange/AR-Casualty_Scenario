@@ -1,6 +1,6 @@
 # Messung Schritt 2: Fälle
 
-Gelaufen sind beide Proben, der Messlauf und die Handprobe. Maßgeblich sind Messlauf und Handprobe am Ende dieser Datei. Der Lauf zum Nachtrag (Schaden beendet die Pause) steht noch aus.
+Gelaufen sind beide Proben, der Messlauf, die Handprobe und der Lauf zum Nachtrag (Schaden beendet die Pause). Maßgeblich sind die letzten drei am Ende dieser Datei.
 
 ## Probe 1
 
@@ -155,7 +155,7 @@ H2 zeigt weiter, was sie zeigen soll: Bei Beginn nach 40 s stirbt T4. Den Ausgan
 ### Nicht geprüft
 
 - x10-Zeiten von Atemweg, Pneumothorax, Unterarm und Hand (freiwilliger Langlauf)
-- Koffer (Medical Kit) an einem Pausierten, echte Schüsse auf einen Pausierten
+- Koffer (Medical Kit) als erster Handgriff an einem Pausierten, siehe Nachtrag
 - Mehrspieler mit getrenntem Server
 
 ## Handprobe
@@ -178,3 +178,44 @@ Die linke T4-Figur war in der Pause mit Radius 0, ihre Zeit begann mit dem erste
 **Abbruch am Ende:** `NULL pointer` in `SCR_RoleSelectionMenu.InitMapPlain`, einer Klasse des Spiels. Der Testwelt fehlt eine Karte. Unsere Klassen kommen in der Aufrufkette nicht vor.
 
 **Offen:** Die rechte T4-Figur hatte nach dem Aufwachen einen verlegten Atemweg (`plan.md`, Abschnitt 11).
+
+## Nachtrag: Schaden beendet die Pause
+
+| | |
+|---|---|
+| Datum | 01.01.2027, 1:52 bis 1:59 Uhr, Spielmodus der Workbench |
+| Spiel, ACE | 1.9.0.42, ACE Medical Dev 1.5.44, Core 1.5.45 |
+| Code | Commit `c14d01a` |
+| Einstellungen | 71 von 71 richtig, KI vor dem Setzen an bei 31 von 31 |
+| Rohdaten | `.wz/roh_logs_2027-01-01_01-50-30.txt`, Auswertung `.wz/nachtrag_auswerten.mjs` |
+
+| Figur | Erwartet | Gemessen | Urteil |
+|---|---|---|---|
+| S1 Schuss | geweckt im selben Moment, tot nach 0:35 ± 5 s | geweckt, Ereignis nennt den Verursacher, tot nach 0:35,9 | gut |
+| S2 Aufprall, S3 Feuer | geweckt im selben Moment | beide geweckt, tot nach 1:22,4 | gut |
+| S3b anhaltendes Feuer | geweckt, Zone wird schlechter | geweckt, Zone nach 7 s von 100 auf 64 % | gut |
+| S9 Treffer in die Weste | geweckt | geweckt | gut |
+| S4, S4b Treffer beim Einrechnen | läuft sofort und nach 5 s, Atemweg verlegt | nach 20 und 5 s, Atemweg verlegt | gut |
+| S4c Aufprall beim Umfallen | bleibt in der Pause | bleibt, Zone sinkt auf 94 % | gut |
+| S5a bis c Umfallen | bleiben 5 min in der Pause | über 6 min alle Werte gleich | gut |
+| S6, S6b bewusstlos gemacht | bleiben in der Pause | bleiben, bewusstlos | gut |
+| S7, S7b verlangsamt | laufen mit 0,1 weiter | 0,1 | gut |
+| S8 tödlicher Treffer | tot | sofort tot | gut |
+| SK ohne Treffer | tot nach 1:22 ± 5 s | 1:22,7 | gut |
+
+S4c, S5 und S6 zeigen nur, dass nichts falsch weckt. Dass die Regel beim Aufprall gebraucht wird, zeigt der Vergleich von S4c mit S2.
+
+**Von Hand, durch den Nutzer:**
+
+| Handgriff | Ergebnis |
+|---|---|
+| Schuss ins Bein | geweckt, tot nach 54 s (Bauchwunde und Schuss zusammen) |
+| Schuss in die Weste | geweckt, lebt |
+| Granate neben zwei Pausierte | beide im selben Moment geweckt, tot nach 3 und 42 s. Die erste Granate flog zu weit und weckte niemanden |
+| Koffer | erst nach dem Verbinden möglich, dann ging er. Geweckt hat in beiden Fällen schon der Verband |
+
+**Nicht geprüft:** ob der Koffer als erster Handgriff weckt. Das Spiel lässt ihn nur zu, wenn nichts blutet, bei unseren Vorlagen mit Wunden kommt das nicht vor.
+
+**Atemweg nach dem Aufwachen:** 16-mal mit und 16-mal ohne unsere Klassen aufgeweckt, auf dem Rücken liegend: kein einziges Mal danach verlegt, und das Aufwachen selbst ändert die Lage nicht. Die Vermutung aus der Handprobe stimmt so also nicht. Aus dem Skript: Verlegen kann ACE den Atemweg nur beim Umlagern (`ACE_Medical_Reposition`), unsere Klassen tun es nur beim Setzen eines Falls. Was bei `Retten2` die Umlagerung auslöste, ist offen.
+
+**Drei Fehlerzeilen vor Beginn** (`SCR_MapMarkerManagerComponent`, Klasse des Spiels): In der Testwelt stand die Karte hinter dem Spielmodus. Reihenfolge getauscht, noch nicht wieder gelaufen.

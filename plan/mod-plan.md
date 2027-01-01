@@ -85,7 +85,8 @@ Es zeigt nur an. Zum Bearbeiten Rechtsklick. Das vorhandene Panel mit den ACE-Ze
 - Nicht geweckt wird durch die Kamera des Game Masters, den Verwundeten selbst und andere NPC. Eine Behandlung weckt immer.
 - Der Abstand zählt räumlich, auch durch Wände und aus Fahrzeugen.
 - **Jeder zugefügte Schaden beendet die Pause**, auch wenn kein Spieler in der Nähe ist. Nutzer, 01.01.2027: "jeder zugefügter schaden sollte freeze beenden auch wenn kein spieler nah genug". Das gilt für Schuss, Splitter, Explosion, Schlag, Feuer, Sturz und Fahrzeug, gleich von wem.
-  Nicht gemeint sind die eigene Blutung, der Aufprall beim Umfallen gleich nach dem Setzen und das bloße Bewusstlosmachen per Skript. Gebaut wird das als Nachtrag in Schritt 2 (`schritte/2_faelle/plan.md`, Abschnitt 11), bis dahin wirken Treffer in der Pause, ohne zu wecken.
+  Nicht gemeint sind die eigene Blutung, der Aufprall beim Umfallen gleich nach dem Setzen und das bloße Bewusstlosmachen per Skript. Auch ein Treffer, den die Weste abfängt, weckt. Brennt jemand schon, wenn seine Pause beginnt, steht das Feuer mit still. Gebaut und gemessen in Schritt 2 (`schritte/2_faelle/messung.md`, Nachtrag).
+- Der Koffer (Medical Kit) geht im Spiel erst, wenn nichts mehr blutet, und heilt in den Missionen nur bis 50 %. Geweckt hat dann schon der Verband.
 - Vor der Pause rechnet ACE Puls, Blutdruck und Sättigung kurz auf die Verletzung ein, das Blut steht dabei schon. So passen die Werte beim Auffinden.
 
 ## 5. Verlangsamung
