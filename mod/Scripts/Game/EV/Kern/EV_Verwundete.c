@@ -15,6 +15,41 @@ class EV_Verwundete
 	}
 	
 	//------------------------------------------------------------------------------------------------
+	//! Stellt eine neue Figur hin. Sie ist sofort da, ihr Fall kommt eine Sekunde später, sobald das Spiel läuft.
+	//! \param[in] prefab leer = ein zufälliger Zivilist
+	//! \return null, wenn das Prefab keine Figur ist oder der Aufruf nicht vom Server kommt
+	static IEntity Spawne(ResourceName prefab, vector position, notnull EV_Verwundung verwundung)
+	{
+		EV_VerwundeteSystem system = EV_VerwundeteSystem.GetInstance();
+		if (!Replication.IsServer() || !system)
+			return null;
+		
+		EV_Neuling neuling = new EV_Neuling(prefab, position, verwundung.Kopiere());
+		neuling.m_Figur = EV_Erzeugung.Erzeuge(prefab, position, neuling.m_fRichtung);
+		if (neuling.m_Figur)
+			system.VerwundeSpaeter(neuling);
+		
+		return neuling.m_Figur;
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! Viele Verwundete im Umkreis. Sie entstehen nacheinander, einer je Sekunde, sobald das Spiel läuft.
+	//! \param[in] verteilung leer = Voreinstellung aus Vorlagen.conf. Eigene: mit EV_Verteilung.Standard() beginnen und ändern
+	//! \param[in] ablauf leer = Pause, bis ein Spieler auf 5 m herankommt. Eigener: mit EV_Ablauf.Standard() beginnen und ändern
+	//! \param[in] prefabs leer = Zivilisten, sonst wird je Figur eines gewürfelt
+	//! \return null, wenn der Aufruf nicht vom Server kommt
+	static EV_Massenlage SpawneMassenlage(vector mitte, float radiusM, int anzahl, EV_Verteilung verteilung = null, EV_Ablauf ablauf = null, array<ResourceName> prefabs = null)
+	{
+		EV_VerwundeteSystem system = EV_VerwundeteSystem.GetInstance();
+		if (!Replication.IsServer() || !system)
+			return null;
+		
+		EV_Massenlage lage = new EV_Massenlage(mitte, radiusM, anzahl, verteilung, ablauf, prefabs);
+		system.BeginneSpaeter(lage);
+		return lage;
+	}
+	
+	//------------------------------------------------------------------------------------------------
 	//! Hält die ACE-Zeit der Figur an, die Werte bleiben stehen. Ein NPC legt sich dafür hin, seine KI bleibt aus.
 	//! \param[in] weckRadiusM so nah muss ein Spieler kommen, damit die Pause endet. 0 = nur Skript, Behandlung oder zugefügter Schaden wecken
 	static bool Pausiere(IEntity figur, float weckRadiusM = 0)
@@ -57,6 +92,12 @@ class EV_Verwundete
 	{
 		SCR_CharacterDamageManagerComponent verwaltung = GetVerwaltung(figur);
 		return verwaltung && verwaltung.EV_GetZeitfaktor() == 0;
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	static bool IstAmLeben(IEntity figur)
+	{
+		return GetVerwaltung(figur) != null;
 	}
 	
 	//------------------------------------------------------------------------------------------------

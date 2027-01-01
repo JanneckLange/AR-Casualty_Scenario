@@ -1,0 +1,67 @@
+SCR_MapEntity Karte : "{731564B66F91B107}Prefabs/World/Game/MapEntity.et" {
+ coords 90 1 116
+}
+PerceptionManager PerceptionManager : "{028DAEAD63E056BE}Prefabs/World/Game/PerceptionManager.et" {
+ coords 90 1 112
+}
+SCR_AIWorld AIWorld : "{E0A05C76552E7F58}Prefabs/AI/SCR_AIWorld.et" {
+ coords 90 1 114
+}
+SCR_BaseGameMode GameMode : "{1B76F75A3175E85C}Prefabs/MP/Modes/Plain/GameMode_Plain.et" {
+ coords 90 1 110
+}
+SCR_FactionManager FactionManager : "{4A188E44289B9A50}Prefabs/MP/Managers/Factions/FactionManager_Editor.et" {
+ coords 90 1 118
+}
+SCR_LoadoutManager LoadoutManager : "{B54D08AEA74A5354}Prefabs/MP/Managers/Loadouts/LoadoutManager_Editor.et" {
+ coords 90 1 120
+}
+SCR_SpawnPoint Start : "{5A2220DD0C16958B}Prefabs/MP/Spawning/SpawnPoint_US.et" {
+ coords 100 1 95
+}
+EV_MassenlageMarker Massenlage : "{228F9252F8682793}Prefabs/EV/EV_Massenlage.et" {
+ coords 100 1 135
+}
+EV_VerwundeterMarker Einzelner : "{4857BF54DF5E0207}Prefabs/EV/EV_Verwundeter.et" {
+ coords 85 1 105
+ m_sVorlage "T2_Pneumothorax"
+}
+GenericEntity EV_Bereich : "{C72F956E4AC6A6E7}Prefabs/Systems/ScenarioFramework/Components/Area.et" {
+ coords 115 1 105
+ {
+  GenericEntity EV_Bereich_Ebene : "{5F9FFF4BF027B3A3}Prefabs/Systems/ScenarioFramework/Components/Layer.et" {
+   coords 0 0 0
+   {
+    GenericEntity Trupp : "{8D43830F02C3F114}Prefabs/Systems/ScenarioFramework/Components/SlotAI.et" {
+     components {
+      SCR_ScenarioFrameworkSlotAI "{5A26B3E02AC77BA0}" {
+       m_sObjectToSpawn "{84E5BBAB25EA23E5}Prefabs/Groups/BLUFOR/Group_US_FireTeam.et"
+      }
+     }
+     coords 0 0 0
+    }
+    GenericEntity Hinterhalt : "{D183AFE8DAF9793D}Prefabs/Systems/ScenarioFramework/Components/SlotPlayerTrigger.et" {
+     components {
+      SCR_ScenarioFrameworkSlotTrigger "{5A4B5098DE424991}" {
+       m_aActivationActions {
+        EV_SzenarioVerwunde "{A0729148FCAA266D}" {
+         m_Ziel SCR_ScenarioFrameworkGetLayerBase "{3366DC218107AF54}" {
+          m_sLayerBaseName "Trupp"
+         }
+         m_Verteilung EV_Verteilung "{576F39FFEAFA3649}" {
+         }
+        }
+       }
+       m_aPlugins {
+        SCR_ScenarioFrameworkPluginTrigger "{5AC53D73FCB1F805}" {
+         m_fAreaRadius 4
+        }
+       }
+      }
+     }
+     coords 0 0 -10
+    }
+   }
+  }
+ }
+}

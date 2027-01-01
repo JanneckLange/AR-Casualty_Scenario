@@ -1,0 +1,204 @@
+SCR_MapEntity Karte : "{731564B66F91B107}Prefabs/World/Game/MapEntity.et" {
+ coords 90 1 116
+}
+PerceptionManager PerceptionManager : "{028DAEAD63E056BE}Prefabs/World/Game/PerceptionManager.et" {
+ coords 90 1 112
+}
+SCR_AIWorld AIWorld : "{E0A05C76552E7F58}Prefabs/AI/SCR_AIWorld.et" {
+ coords 90 1 114
+}
+SCR_GameModeEditor GameMode_GameMaster : "{DA3986AF1B5032B7}Prefabs/MP/Modes/Editor/GameMode_Editor_Full.et" {
+ components {
+  SCR_EditorCameraDefaultsComponent "{DE270AE9038E9F9C}" {
+   m_aPositions {
+    SCR_CameraCoordinates "{F3C3EB78A4EC6D9A}" {
+     m_vCameraPosition 112 20 84
+     m_vCameraAngles -35 0 0
+    }
+   }
+  }
+ }
+ coords 90 1 110
+}
+SCR_ChimeraCharacter EV_Vorhandene : "{26A9756790131354}Prefabs/Characters/Factions/BLUFOR/US_Army/Character_US_Rifleman.et" {
+ coords 118 1 94
+}
+EV_VerwundeterMarker MV1 : "{4857BF54DF5E0207}Prefabs/EV/EV_Verwundeter.et" {
+ coords 122 1 94
+ m_sVorlage "T2_Pneumothorax"
+}
+EV_VerwundeterMarker MV2 : "{4857BF54DF5E0207}Prefabs/EV/EV_Verwundeter.et" {
+ coords 118 1 98
+ m_sVorhandeneFigur "EV_Vorhandene"
+ m_sVorlage "T3_Hand"
+}
+EV_VerwundeterMarker MV3 : "{4857BF54DF5E0207}Prefabs/EV/EV_Verwundeter.et" {
+ coords 122 1 98
+ m_sVorhandeneFigur "EV_GibtEsNicht"
+ m_sVorlage "T3_Hand"
+}
+EV_VerwundeterMarker MV4 : "{4857BF54DF5E0207}Prefabs/EV/EV_Verwundeter.et" {
+ coords 126 1 94
+ m_Ablauf EV_Ablauf "{6D2A9FEECC3B36C7}" {
+  m_ePause BIS_HAND
+ }
+ m_EigenerFall EV_Vorlage "{907C49DE38A125DA}" {
+  m_sKennung "Unterschenkel"
+  m_aWunden {
+   EV_VorlagenWunde "{DE527C1CCD33A03F}" {
+    m_sZone "RCalf"
+    m_fZustand 0.6
+   }
+  }
+  m_fBlut 0.9
+ }
+}
+EV_VerwundeterMarker MV5 : "{4857BF54DF5E0207}Prefabs/EV/EV_Verwundeter.et" {
+ coords 130 1 94
+ m_Ablauf EV_Ablauf "{6D2A9FEECC3B36C7}" {
+  m_ePause KEINE
+  m_bVerlangsamung 1
+ }
+ m_sVorlage "T1_Bauch"
+}
+EV_MassenlageMarker ML1 : "{228F9252F8682793}Prefabs/EV/EV_Massenlage.et" {
+ coords 150 1 140
+}
+EV_MassenlageMarker ML7 : "{228F9252F8682793}Prefabs/EV/EV_Massenlage.et" {
+ coords 140 1 105
+ m_fRadius 3
+}
+GenericEntity EV_Bereich : "{C72F956E4AC6A6E7}Prefabs/Systems/ScenarioFramework/Components/Area.et" {
+ coords 60 1 75
+ {
+  GenericEntity EV_Bereich_Ebene : "{5F9FFF4BF027B3A3}Prefabs/Systems/ScenarioFramework/Components/Layer.et" {
+   coords 0 0 0
+   {
+    GenericEntity MS1 : "{8D43830F02C3F114}Prefabs/Systems/ScenarioFramework/Components/SlotAI.et" {
+     components {
+      SCR_ScenarioFrameworkSlotAI "{5A26B3E02AC77BA0}" {
+       m_aActivationActions {
+        EV_SzenarioVerwunde "{264063D785E3C0BF}" {
+         m_sVorlage "T3_Hand"
+        }
+       }
+       m_sObjectToSpawn "{26A9756790131354}Prefabs/Characters/Factions/BLUFOR/US_Army/Character_US_Rifleman.et"
+      }
+     }
+     coords 0 0 0
+    }
+    GenericEntity MS2 : "{8D43830F02C3F114}Prefabs/Systems/ScenarioFramework/Components/SlotAI.et" {
+     components {
+      SCR_ScenarioFrameworkSlotAI "{5A26B3E02AC77BA0}" {
+       m_aActivationActions {
+        EV_SzenarioVerwunde "{026F27DD4FDB667F}" {
+         m_sVorlage "T2_BeinArm"
+        }
+       }
+       m_sObjectToSpawn "{3BF36BDEEB33AEC9}Prefabs/Groups/BLUFOR/Group_US_SentryTeam.et"
+      }
+     }
+     coords 8 0 0
+    }
+    GenericEntity MS3 : "{8D43830F02C3F114}Prefabs/Systems/ScenarioFramework/Components/SlotAI.et" {
+     components {
+      SCR_ScenarioFrameworkSlotAI "{5A26B3E02AC77BA0}" {
+       m_aActivationActions {
+        EV_SzenarioVerwunde "{147A82477B0E47F8}" {
+         m_Verteilung EV_Verteilung "{FFF1242F416EA04C}" {
+         }
+        }
+       }
+       m_sObjectToSpawn "{84E5BBAB25EA23E5}Prefabs/Groups/BLUFOR/Group_US_FireTeam.et"
+      }
+     }
+     coords 16 0 0
+    }
+    GenericEntity MS5 : "{8D43830F02C3F114}Prefabs/Systems/ScenarioFramework/Components/SlotAI.et" {
+     components {
+      SCR_ScenarioFrameworkSlotAI "{5A26B3E02AC77BA0}" {
+       m_sObjectToSpawn "{26A9756790131354}Prefabs/Characters/Factions/BLUFOR/US_Army/Character_US_Rifleman.et"
+      }
+     }
+     coords 24 0 0
+    }
+    GenericEntity MS6 : "{8D43830F02C3F114}Prefabs/Systems/ScenarioFramework/Components/SlotAI.et" {
+     components {
+      SCR_ScenarioFrameworkSlotAI "{5A26B3E02AC77BA0}" {
+       m_aActivationActions {
+        SCR_ScenarioFrameworkActionOnGroupAgentEntities "{C451B580D0865487}" {
+         m_aActions {
+          EV_SzenarioVerwunde "{BAA34026067A22FA}" {
+           m_sVorlage "T3_Hand"
+          }
+         }
+        }
+       }
+       m_sObjectToSpawn "{3BF36BDEEB33AEC9}Prefabs/Groups/BLUFOR/Group_US_SentryTeam.et"
+      }
+     }
+     coords 0 0 -10
+    }
+    GenericEntity MS7 : "{8D43830F02C3F114}Prefabs/Systems/ScenarioFramework/Components/SlotAI.et" {
+     components {
+      SCR_ScenarioFrameworkSlotAI "{5A26B3E02AC77BA0}" {
+       m_aActivationActions {
+        EV_SzenarioVerwunde "{3A170018B2AA5CDD}" {
+         m_Ziel SCR_ScenarioFrameworkGetEntityByName "{B8501DB70EBA452B}" {
+          m_sEntityName "EV_GibtEsNicht"
+         }
+        }
+       }
+       m_sObjectToSpawn "{26A9756790131354}Prefabs/Characters/Factions/BLUFOR/US_Army/Character_US_Rifleman.et"
+      }
+     }
+     coords 8 0 -10
+    }
+    GenericEntity MS4Ausloeser : "{D183AFE8DAF9793D}Prefabs/Systems/ScenarioFramework/Components/SlotPlayerTrigger.et" {
+     components {
+      SCR_ScenarioFrameworkSlotTrigger "{5A4B5098DE424991}" {
+       m_aActivationActions {
+        EV_SzenarioWecke "{EF82C768D4650258}" {
+         m_Ziel SCR_ScenarioFrameworkGetEntityByName "{5F91F43566394B72}" {
+          m_sEntityName "ML7"
+         }
+        }
+       }
+       m_aPlugins {
+        SCR_ScenarioFrameworkPluginTrigger "{5AC53D73FCB1F805}" {
+         m_fAreaRadius 3
+        }
+       }
+      }
+     }
+     coords 16 0 -14
+    }
+    GenericEntity MS5Ausloeser : "{D183AFE8DAF9793D}Prefabs/Systems/ScenarioFramework/Components/SlotPlayerTrigger.et" {
+     components {
+      SCR_ScenarioFrameworkSlotTrigger "{5A4B5098DE424991}" {
+       m_aActivationActions {
+        EV_SzenarioVerwunde "{DC43473B292BF6CF}" {
+         m_Ziel SCR_ScenarioFrameworkGetLayerBase "{2583B475EBC4FFB4}" {
+          m_sLayerBaseName "MS5"
+         }
+         m_sVorlage "T3_Unterarm"
+        }
+       }
+       m_aPlugins {
+        SCR_ScenarioFrameworkPluginTrigger "{5AC53D73FCB1F805}" {
+         m_fAreaRadius 3
+        }
+       }
+      }
+     }
+     coords 28 0 -14
+    }
+   }
+  }
+ }
+}
+EV_Messlauf4 Messlauf {
+ coords 100 1 100
+ m_fStillstandS 60
+ m_sSprache "de_de"
+}

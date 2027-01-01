@@ -1,0 +1,5 @@
+EV_VerwundeterMarker {
+ ID "94C475F002783A00"
+ m_Ablauf EV_Ablauf "{6D2A9FEECC3B36C7}" {
+ }
+}

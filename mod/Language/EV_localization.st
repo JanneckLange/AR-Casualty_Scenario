@@ -767,5 +767,25 @@ StringTable {
    Target_en_us "Blue area: saline is running."
    Target_de_de "Blaue Fläche: Kochsalz läuft."
   }
+  CustomStringTableItem "{106EB68FAFA8A4E3}" {
+   Id "EV-Vorlage_Gemischt"
+   Target_en_us "Mixed across the selection"
+   Target_de_de "Gemischt auf die Auswahl verteilen"
+  }
+  CustomStringTableItem "{67D16203CCD7EC08}" {
+   Id "EV-Gemischt_Hinweis"
+   Target_en_us "Across %1 NPCs: %2."
+   Target_de_de "Auf %1 NPC: %2."
+  }
+  CustomStringTableItem "{8FF82F348F5BA55F}" {
+   Id "EV-Gemischt_Toter"
+   Target_en_us "1 dead"
+   Target_de_de "1 Toter"
+  }
+  CustomStringTableItem "{9F0823FDB36C4EFD}" {
+   Id "EV-Gemischt_Tote"
+   Target_en_us "%1 dead"
+   Target_de_de "%1 Tote"
+  }
  }
 }

@@ -44,9 +44,27 @@ modded class SCR_AttributesManagerEditorComponent
 		if (!Replication.IsServer() || !EV_DarfBearbeiten())
 			return;
 		
+		array<EV_Fensterauftrag> gemischte = {};
 		foreach (EV_Fensterauftrag auftrag : auftraege)
 		{
-			auftrag.WendeAn();
+			if (!auftrag.IstGemischt())
+				auftrag.WendeAn();
+			else if (auftrag.NimmtVerteilungAn())
+				gemischte.Insert(auftrag);
+		}
+		
+		if (!gemischte.IsEmpty())
+			EV_VerteileGemischt(gemischte);
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	protected void EV_VerteileGemischt(notnull array<EV_Fensterauftrag> auftraege)
+	{
+		array<EV_Vorlage> faelle = {};
+		EV_Verteilung.Standard().Verteile(auftraege.Count(), faelle);
+		foreach (int i, EV_Vorlage fall : faelle)
+		{
+			auftraege[i].WendeFallAn(fall);
 		}
 	}
 	
@@ -97,6 +115,14 @@ modded class SCR_AttributesManagerEditorComponent
 	//! Die Felder gehören dem Spiel und bleiben über das Schließen hinaus bestehen. Was die Vorlage an ihnen umgestellt hat, muss zurück
 	override protected void Clean()
 	{
+		// Nicht GetAttributeRef: Das Spiel ruft Clean auch ohne offenes Fenster, und dort fehlt die Prüfung auf eine leere Liste
+		array<SCR_BaseEditorAttribute> vorlagen = {};
+		GetActiveAttributesOfType(EV_VorlageAttribut, vorlagen, true);
+		foreach (SCR_BaseEditorAttribute eintrag : vorlagen)
+		{
+			EV_VorlageAttribut.Cast(eintrag).EV_Entsperre(this);
+		}
+		
 		array<SCR_BaseEditorAttribute> felder = {};
 		GetActiveAttributesOfType(EV_BasisAttribut, felder);
 		foreach (SCR_BaseEditorAttribute feld : felder)

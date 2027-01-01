@@ -121,6 +121,20 @@ class EV_BasisAttribut : SCR_BaseValueListEditorAttribute
 	}
 	
 	//------------------------------------------------------------------------------------------------
+	//! Was zum Fall gehört, ist bei "Gemischt" grau: Jede Figur bekommt dort einen anderen
+	bool EV_GehoertZumFall()
+	{
+		return true;
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	void EV_Schalte(bool waehlbar)
+	{
+		Enable(waehlbar);
+		LegeAb(this);
+	}
+	
+	//------------------------------------------------------------------------------------------------
 	//! Haben die ausgewählten Figuren hier verschiedene Werte, schickt das Spiel das Feld nur, wenn es als überschrieben gilt.
 	//! Ohne InitCalled stellte es ein solches Feld beim ersten Anzeigen auf seinen Standard zurück
 	protected static void SetzeFeld(notnull SCR_BaseEditorAttribute feld, vector wert, bool ueberschreibt)
@@ -231,6 +245,8 @@ class EV_JaNeinAttribut : EV_EinzelAttribut
 class EV_VorlageAttribut : EV_EinzelAttribut
 {
 	protected vector m_vAnfangBlut;
+	protected bool m_bGemischt = false;      //!< Die Felder des Falls sind gerade grau
+	protected bool m_bBlutWaehlbar = true;   //!< war der Blutregler des Spiels vorher
 	
 	//------------------------------------------------------------------------------------------------
 	override protected EV_EFeld GetFeld()
@@ -254,6 +270,11 @@ class EV_VorlageAttribut : EV_EinzelAttribut
 			outEntries.Insert(new SCR_BaseEditorAttributeEntryText(GetText(vorlage)));
 		}
 		
+		// Eine Verteilung auf einen Einzigen wäre immer derselbe Fall. Ist sie schon gewählt, bleibt der Eintrag, auch wenn inzwischen jemand gestorben ist
+		SCR_AttributesManagerEditorComponent manager = SCR_AttributesManagerEditorComponent.Cast(SCR_AttributesManagerEditorComponent.GetInstance(SCR_AttributesManagerEditorComponent));
+		if (manager && !vorlagen.IsEmpty() && (m_bGemischt || EV_Fensterwerte.ZaehleNpc(manager) > 1))
+			outEntries.Insert(new SCR_BaseEditorAttributeEntryText(GetTextGemischt()));
+		
 		return outEntries.Count();
 	}
 	
@@ -264,6 +285,18 @@ class EV_VorlageAttribut : EV_EinzelAttribut
 		string punkt = string.Format("<color rgba='%1'><image set='%2' name='circle' scale='1'/></color>", GetFarbe(vorlage.m_eKlasse), UIConstants.ICONS_IMAGE_SET);
 		string klasse = WidgetManager.Translate("#EV-Klasse_" + typename.EnumToString(EV_ESichtungsklasse, vorlage.m_eKlasse));
 		return string.Format("%1  %2: %3", punkt, klasse, WidgetManager.Translate(vorlage.m_sTitel));
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	static string GetTextGemischt()
+	{
+		string punkte;
+		for (int klasse = 0; klasse <= EV_ESichtungsklasse.TOT; klasse++)
+		{
+			punkte += string.Format("<color rgba='%1'><image set='%2' name='circle' scale='0.6'/></color>", GetFarbe(klasse), UIConstants.ICONS_IMAGE_SET);
+		}
+		
+		return string.Format("%1  %2", punkte, WidgetManager.Translate("#EV-Vorlage_Gemischt"));
 	}
 	
 	//------------------------------------------------------------------------------------------------
@@ -298,6 +331,7 @@ class EV_VorlageAttribut : EV_EinzelAttribut
 	override protected void BeimOeffnen(notnull SCR_AttributesManagerEditorComponent manager)
 	{
 		s_bVorlageFuellt = false;
+		m_bGemischt = false;
 		
 		SCR_BaseEditorAttribute blut = manager.GetAttributeRef(SCR_BloodEditorAttribute);
 		if (blut && blut.GetVariableOrCopy())
@@ -308,6 +342,14 @@ class EV_VorlageAttribut : EV_EinzelAttribut
 	override protected void VonHandGeaendert(notnull SCR_BaseEditorAttributeVar var, notnull SCR_AttributesManagerEditorComponent manager)
 	{
 		EV_Vorlage vorlage = EV_Fensterwerte.GetVorlage(var.GetInt());
+		bool gemischt = EV_Fensterwerte.IstGemischt(var.GetInt());
+		
+		// Pause und Tempo füllt "Gemischt" wie jede Vorlage. Was sonst in ihr steht, liest dann niemand
+		EV_Vorlage fuerAlle = vorlage;
+		if (gemischt)
+			fuerAlle = new EV_Vorlage();
+		
+		EV_Entsperre(manager);
 		array<SCR_BaseEditorAttribute> felder = {};
 		manager.GetActiveAttributesOfType(EV_BasisAttribut, felder, true, this);
 		
@@ -316,10 +358,14 @@ class EV_VorlageAttribut : EV_EinzelAttribut
 		foreach (SCR_BaseEditorAttribute eintrag : felder)
 		{
 			EV_BasisAttribut feld = EV_BasisAttribut.Cast(eintrag);
-			if (vorlage)
-				feld.EV_Fuelle(vorlage, manager);
+			bool grau = gemischt && feld.EV_GehoertZumFall();
+			if (fuerAlle && !grau)
+				feld.EV_Fuelle(fuerAlle, manager);
 			else
 				feld.EV_StelleAnfangHer(manager);
+			
+			if (grau)
+				feld.EV_Schalte(false);
 			
 			verschieden = verschieden || feld.GetHasConflictingValues();
 		}
@@ -328,11 +374,51 @@ class EV_VorlageAttribut : EV_EinzelAttribut
 		if (blut)
 			SetzeBlut(blut, vorlage, var);
 		
+		if (gemischt)
+			Sperre(blut);
+		
 		s_bVorlageFuellt = false;
 		
 		// Den Haken eines schon angezeigten Felds stellt das Spiel nur beim Aufbauen des Reiters
 		if (verschieden)
 			GetGame().GetCallqueue().CallLater(BaueReiterNeu);
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	protected void Sperre(SCR_BaseEditorAttribute blut)
+	{
+		m_bGemischt = true;
+		if (!blut)
+			return;
+		
+		m_bBlutWaehlbar = blut.IsEnabled();
+		blut.Enable(false);
+		LegeAb(blut);
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! Auch beim Schließen gerufen: Das Spiel behielte graue Felder bis ins nächste Fenster
+	void EV_Entsperre(notnull SCR_AttributesManagerEditorComponent manager)
+	{
+		if (!m_bGemischt)
+			return;
+		
+		m_bGemischt = false;
+		array<SCR_BaseEditorAttribute> felder = {};
+		manager.GetActiveAttributesOfType(EV_BasisAttribut, felder, true, this);
+		foreach (SCR_BaseEditorAttribute eintrag : felder)
+		{
+			EV_BasisAttribut feld = EV_BasisAttribut.Cast(eintrag);
+			if (feld.EV_GehoertZumFall())
+				feld.EV_Schalte(true);
+		}
+		
+		SCR_BaseEditorAttribute blut = manager.GetAttributeRef(SCR_BloodEditorAttribute);
+		if (!blut)
+			return;
+		
+		blut.Enable(m_bBlutWaehlbar);
+		LegeAb(blut);
 	}
 	
 	//------------------------------------------------------------------------------------------------
@@ -387,6 +473,12 @@ class EV_PauseAttribut : EV_EinzelAttribut
 	}
 	
 	//------------------------------------------------------------------------------------------------
+	override bool EV_GehoertZumFall()
+	{
+		return false;
+	}
+	
+	//------------------------------------------------------------------------------------------------
 	override int GetEntries(notnull array<ref SCR_BaseEditorAttributeEntry> outEntries)
 	{
 		outEntries.Insert(new SCR_BaseEditorAttributeEntryText("#EV-Nein"));
@@ -414,15 +506,7 @@ class EV_PauseAttribut : EV_EinzelAttribut
 		m_fAusVorlage = -1;
 		RueckeEin(manager, EV_AbstandAttribut);
 		
-		array<Managed> figuren = {};
-		manager.GetEditedItems(figuren);
-		m_bNurSpieler = true;
-		foreach (Managed figur : figuren)
-		{
-			SCR_CharacterDamageManagerComponent verwaltung = EV_Fensterwerte.GetVerwaltung(figur);
-			if (verwaltung && !verwaltung.EV_IstVonSpielerGesteuert())
-				m_bNurSpieler = false;
-		}
+		m_bNurSpieler = EV_Fensterwerte.ZaehleNpc(manager) == 0;
 	}
 	
 	//------------------------------------------------------------------------------------------------
@@ -453,6 +537,12 @@ class EV_AbstandAttribut : EV_EinzelAttribut
 	{
 		return EV_EFeld.ABSTAND;
 	}
+	
+	//------------------------------------------------------------------------------------------------
+	override bool EV_GehoertZumFall()
+	{
+		return false;
+	}
 }
 
 //------------------------------------------------------------------------------------------------
@@ -463,6 +553,12 @@ class EV_VerlangsamungAttribut : EV_JaNeinAttribut
 	override protected EV_EFeld GetFeld()
 	{
 		return EV_EFeld.VERLANGSAMUNG;
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	override bool EV_GehoertZumFall()
+	{
+		return false;
 	}
 	
 	//------------------------------------------------------------------------------------------------
@@ -486,6 +582,12 @@ class EV_FaktorAttribut : EV_EinzelAttribut
 	override protected EV_EFeld GetFeld()
 	{
 		return EV_EFeld.FAKTOR;
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	override bool EV_GehoertZumFall()
+	{
+		return false;
 	}
 }
 

@@ -49,7 +49,7 @@ Ein Missionsbauer zieht einen Marker in die Welt und hat beim Start einen Verwun
 ```
 IEntity figur = EV_Verwundete.Spawne(prefab, position, fall);
 
-EV_Verteilung verteilung = new EV_Verteilung();      // 4 / 6 / 10 / 2 / 3
+EV_Verteilung verteilung = EV_Verteilung.Standard(); // 4 / 6 / 10 / 2 / 3, nicht mit new: Das wäre leer
 verteilung.m_iTote = 0;
 
 EV_Massenlage lage = EV_Verwundete.SpawneMassenlage(mitte, 20, 25, verteilung);
@@ -78,12 +78,11 @@ lage.Wecke();
 | `.../Mission/EV_Szenario.c` (neu) | `EV_SzenarioAktion`, `EV_SzenarioVerwunde`, `EV_SzenarioWecke` | die zwei Aktionen, gemeinsame Suche nach dem Ziel |
 | `.../Editor/EV_Attribute.c`, `EV_Fenster.c`, `EV_Fensterauftrag.c`, `EV_Fensterwerte.c`, `EV_Hinweise.c` | vorhanden | "Gemischt": Eintrag, graue Felder, Verteilen nach dem letzten Feld, Text mit den Zahlen |
 | `mod/Configs/EV/Vorlagen.conf` | - | Voreinstellung der Verteilung |
-| `mod/Configs/Editor/AttributeLists/Edit.conf` | - | Beschreibung für "Gemischt" am Feld Vorlage |
 | `mod/Language/EV_localization.*` | - | Texte für "Gemischt", deutsch und englisch |
 | `mod/Prefabs/EV/EV_Verwundeter.et`, `EV_Massenlage.et` (neu) | - | die Marker zum Hineinziehen, Ablauf schon angelegt |
 | `werkzeug/modell/verteilung.mjs`, Gegenprobe in `werkzeug/test/` (neu) | - | rechnet die erwarteten Zahlen der Messliste nach |
-| `mod-test/Worlds/EV/EV_Beispielwelt.ent`, `EV_Gelaendewelt.ent` samt Mission (neu) | - | Beispielwelt auf der flachen Testkarte; Geländewelt auf Arland nur für die Platzsuche |
-| `mod-test/Scripts/Game/EV_Test/EV_Messlauf4.c` (neu) | `EV_Messlauf4` | misst 6.1 bis 6.6 und schreibt `EV_MESS`-Zeilen |
+| `mod-test/Worlds/EV/EV_Messwelt4.ent`, `EV_Beispielwelt.ent`, `EV_Gelaendewelt.ent` samt Mission (neu) | - | Messwelt für 6.1 bis 6.5; Beispielwelt ohne Game Master, mit Massenlage, einem Verwundeten und einem Auslöser; Geländewelt auf Arland nur für die Platzsuche |
+| `mod-test/Scripts/Game/EV_Test/EV_Messlauf4.c` (neu) | `EV_Messlauf4` | misst 6.1 bis 6.5 ohne ML9 und schreibt `EV_MESS`-Zeilen. ML9 misst `EV_Gelaendelauf.c` |
 
 ## 5. Eingriffe und benutzte Aufrufe
 
@@ -157,7 +156,7 @@ Alle Läufe mit den Einstellungen der Missionen wie in den Schritten 2 und 3. Ko
 |---|---|---|
 | MS1 | Slot mit einer Figur, "Verwundung setzen" beim Start | Fall gesetzt, liegt, KI aus |
 | MS2 | Slot mit einer Gruppe, eine Vorlage | alle Mitglieder gleich, niemand läuft weg |
-| MS3 | Slot mit einer Gruppe von 5, Verteilung | 1 / 1 / 2 / 0 / 1 |
+| MS3 | Slot mit einer Gruppe von 4, Verteilung | 1 / 1 / 2 / 0 / 0 |
 | MS4 | Auslöser, "Wecken" mit Ziel Massenlage | alle wach, keine Fehlerzeile |
 | MS5 | Auslöser mit "Verwundung setzen", Spieler geht hinein und wieder hinaus, dazwischen ein Verband | der Verband bleibt, kein zweiter Fall |
 | MS6 | über `SCR_ScenarioFrameworkActionOnGroupAgentEntities` | jedes Mitglied einmal |
@@ -196,9 +195,9 @@ Alle Läufe mit den Einstellungen der Missionen wie in den Schritten 2 und 3. Ko
 | Lauf | Inhalt | Dauer |
 |---|---|---|
 | Probe 1 | das Unsicherste: Marker in der Workbench, Beginn in der Welt mit Game Master, Gruppe und KI, eine Szenario-Aktion, "Gemischt" | rund 5 min |
-| Probe 2 | alles aus 6.1 bis 6.5 ohne ML9, zählt nicht als Messung | rund 12 min |
-| Messlauf | dasselbe mit dem fertigen Code | rund 12 min |
-| Geländewelt | ML9 auf Arland | rund 5 min, dazu das Laden der Karte |
+| Probe 2 | alles aus 6.1 bis 6.5 ohne ML9, Stillstand nur 1 min, zählt nicht als Messung. Probe 1 ist darin enthalten | rund 4 min |
+| Messlauf | dasselbe mit dem fertigen Code und 5 min Stillstand | rund 7 min |
+| Geländewelt | ML9 auf Arland | rund 2 min, dazu das Laden der Karte |
 | Handprobe | 6.6 | rund 15 min |
 
 Die Dauern sind geschätzt. Am längsten dauert ML4 mit 5 min Stillstand. Welt öffnen und Spielmodus starten macht wie bisher der Nutzer.
@@ -209,7 +208,7 @@ Das Unsicherste zuerst.
 
 | Unsicher | Ausweg |
 |---|---|
-| Textform einer Szenario-Aktion mit Ziel in der `.layer`-Datei: Die Beispielwelten des Spiels sind nicht lesbar | der Nutzer legt eine Aktion in der Workbench einmal von Hand an und speichert, daraus lese ich die Form ab |
+| Textform einer Szenario-Aktion mit Ziel in der `.layer`-Datei: übertragen von den Kompositionen des Spiels (`TaskDefendArea.et`), noch nicht geladen | der Nutzer legt eine Aktion in der Workbench einmal von Hand an und speichert, daraus lese ich die Form ab |
 | Liste der Vorlagen im Marker: `_WB_GetUserEnums` mit Einträgen aus unserer Datei ist so nicht belegt | Textfeld mit der Kennung, die Kennungen stehen in der Beschreibung |
 | Symbol des Markers in der Workbench | Kugel, Pfeil und Text wie bei den Spawnpunkten des Spiels. Das genügt auch so |
 | Beginn in der Welt mit Game Master: ab wann KI und Gruppen bereit sind | 2 s nach dem Start warten |
@@ -227,3 +226,22 @@ Nicht geprüft wird in diesem Schritt: Speichern und Laden, echte Clients, Dedic
 3. Platzsuche, Massenlage, zweiter Marker.
 4. "Gemischt" im Fenster mit Texten.
 5. Prefabs, Beispielwelt, Geländewelt, Messlauf. Damit Probe 2.
+
+## 10. Abweichungen beim Bauen
+
+Keine ändert, was freigegeben ist.
+
+| Abweichung | Warum |
+|---|---|
+| Skripte beginnen mit `EV_Verteilung.Standard()` und `EV_Ablauf.Standard()` statt mit `new` | die Vorgaben der Felder gelten nur für Objekte aus Dateien. Ob `new` sie setzt, ist nirgends belegt |
+| Die Warteschlange beginnt frühestens 2 s nach dem Laden der Welt, auch für Skripte | vorher ist die KI-Welt nicht sicher bereit |
+| Der einzelne Marker und die Szenario-Aktionen benutzen dieselbe Warteschlange. "Verwundung setzen" wirkt deshalb 1 s später | ein Slot ruft seine Aktionen im selben Bild, in dem die Figur entsteht. Da legt sie sich noch nicht hin (gelesen, nicht gemessen) |
+| Der einzelne Marker dreht die Figur wie den Marker, nur in der Massenlage ist die Drehung gewürfelt | der Missionsbauer hat ihn hingestellt |
+| Ohne Pause wird überall 5 s eingerechnet, auch bei Marker und Massenlage. Ebenso bei Nachzüglern einer schon geweckten Lage | so macht es das Fenster des Game Masters. 60 s still zu stehen passt nur zum Auffinden |
+| Ohne Ziel treffen die Aktionen nur, was am Slot oder Layer hängt. An einem Auslöser muss das Ziel ausgefüllt sein, sonst eine Warnung | der Auslöser übergibt den, der ihn betritt. Das träfe Spieler und Patrouillen |
+| Die Gruppen bekommen die höchste Wichtigkeit (`SCR_EAISpawnImportance.CRITICAL`) | sind zu viele KI aktiv, löscht das Spiel Figuren aus weniger wichtigen Gruppen (`SCR_AIGroup.c`:2876-2933) |
+| Massenlagen halten auch Abstand zu Figuren, die erst noch entstehen | sonst lägen ein einzelner Marker und die Lage um ihn herum ineinander |
+| "Gemischt" bleibt in der Liste, solange es gewählt ist, auch wenn inzwischen nur noch ein NPC lebt | sonst wäre es gewählt, aber nicht zu sehen |
+| MS3 mit 4 statt 5 Mitgliedern | eine Gruppe von 5 hat das Spiel in dieser Fraktion nicht |
+
+Noch offen: Verwundete in Patrouillen des Spiels. Deren Spawner löscht weit entfernte Mitglieder samt Zustand (`SCR_AIGroup.c`, `ProximityDriven`). Das kommt in die Doku, geändert wird daran nichts.

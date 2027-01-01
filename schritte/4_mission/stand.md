@@ -1,7 +1,7 @@
 # Schritt 4: Mission
 
-Phase: 2 Bauen
-Nächster Schritt: Skill `bauen`
+Phase: 3 Testen
+Nächster Schritt: Skill `testen`, Probe in der Welt `EV_Messwelt4`
 
 - Stopp 1 Plan des Schritts: **freigegeben** 01.01.2027 (Nutzer: "Ja, freigegeben", für Plan und Entwurf)
 - Stopp 2 Test: offen
@@ -21,3 +21,4 @@ Nächster Schritt: Skill `bauen`
 - 31.12.2026: angelegt, nichts gebaut.
 - 01.01.2027: Planen begonnen, zwei Fragen vom Nutzer entschieden (siehe Hinweise).
 - 01.01.2027: `plan.md` und `entwurf.html` liegen zu Stopp 1 vor. Mod-Plan berichtigt: Ablauf beim Spawnen und Basis der Szenario-Aktionen stimmten nicht.
+- 01.01.2027: gebaut, von zwei Prüfern gegengelesen, 18 Befunde behoben oder entschieden (`plan.md`, Abschnitt 10), in der Workbench ohne Fehlerzeile übersetzt. Im Spiel noch nichts geprüft.

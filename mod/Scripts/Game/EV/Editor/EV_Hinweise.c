@@ -30,7 +30,7 @@ class EV_FruehHinweis : SCR_BaseAttributeDynamicDescription
 	//! Rechnet wie die Warnung im Log, nur aus den Feldern
 	static float GetDauer(notnull SCR_AttributesManagerEditorComponent manager)
 	{
-		if (GetWert(manager, EV_TotAttribut) != 0)
+		if (GetWert(manager, EV_TotAttribut) != 0 || EV_Fensterwerte.IstGemischt(GetWert(manager, EV_VorlageAttribut)))
 			return EV_Abschaetzung.UNBEGRENZT;
 		
 		float blutungJeS = 0;
@@ -83,14 +83,14 @@ class EV_FruehHinweis : SCR_BaseAttributeDynamicDescription
 }
 
 //------------------------------------------------------------------------------------------------
-//! Was die Sichtungskategorie der gewählten Vorlage bedeutet
+//! Was die Sichtungskategorie der gewählten Vorlage bedeutet. Bei "Gemischt", wie viele der ausgewählten NPC was bekommen
 [BaseContainerProps(), BaseContainerCustomStringTitleField("Sichtungskategorie")]
 class EV_KategorieHinweis : SCR_BaseAttributeDynamicDescription
 {
 	//------------------------------------------------------------------------------------------------
 	override bool IsValid(notnull SCR_BaseEditorAttribute attribute, notnull SCR_BaseEditorAttributeUIComponent attributeUi)
 	{
-		return super.IsValid(attribute, attributeUi) && GetVorlage(attribute);
+		return super.IsValid(attribute, attributeUi) && (GetVorlage(attribute) || IstGemischt(attribute));
 	}
 	
 	//------------------------------------------------------------------------------------------------
@@ -101,6 +101,47 @@ class EV_KategorieHinweis : SCR_BaseAttributeDynamicDescription
 		EV_Vorlage vorlage = GetVorlage(attribute);
 		if (vorlage)
 			param1 = "#EV-Hinweis_" + typename.EnumToString(EV_ESichtungsklasse, vorlage.m_eKlasse);
+		else if (IstGemischt(attribute))
+			param1 = GetTextGemischt();
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! "Auf 12 NPC: 2× SK I, 3× SK II, 5× SK III, 1× SK IV, 1 Toter."
+	static string GetTextGemischt()
+	{
+		SCR_AttributesManagerEditorComponent manager = SCR_AttributesManagerEditorComponent.Cast(SCR_AttributesManagerEditorComponent.GetInstance(SCR_AttributesManagerEditorComponent));
+		if (!manager)
+			return string.Empty;
+		
+		int npc = EV_Fensterwerte.ZaehleNpc(manager);
+		array<int> jeKlasse = {};
+		EV_Verteilung.Standard().Zaehle(npc, jeKlasse);
+		
+		array<string> teile = {};
+		foreach (int klasse, int zahl : jeKlasse)
+		{
+			if (zahl < 1)
+				continue;
+			
+			if (klasse != EV_ESichtungsklasse.TOT)
+				teile.Insert(string.Format("%1× %2", zahl, WidgetManager.Translate("#EV-Klasse_" + typename.EnumToString(EV_ESichtungsklasse, klasse))));
+			else if (zahl == 1)
+				teile.Insert(WidgetManager.Translate("#EV-Gemischt_Toter"));
+			else
+				teile.Insert(WidgetManager.Translate("#EV-Gemischt_Tote", zahl));
+		}
+		
+		if (teile.IsEmpty())
+			return string.Empty;
+		
+		return WidgetManager.Translate("#EV-Gemischt_Hinweis", npc, SCR_StringHelper.Join(", ", teile));
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	protected bool IstGemischt(notnull SCR_BaseEditorAttribute attribute)
+	{
+		SCR_BaseEditorAttributeVar var = attribute.GetVariableOrCopy();
+		return var && EV_Fensterwerte.IstGemischt(var.GetInt());
 	}
 	
 	//------------------------------------------------------------------------------------------------

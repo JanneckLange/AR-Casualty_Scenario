@@ -7,8 +7,10 @@ class EV_Verwundung
 	static const float WUNDE_LEICHT = 0.8;
 	static const float WUNDE_MITTEL = 0.6;
 	static const float WUNDE_SCHWER = 0.3;
+	static const float EINRECHNEN_OHNE_PAUSE_S = 5; //!< So lange fällt die Figur um. Länger still zu stehen passt nur zum Auffinden
 	static const float WUNDE_MINDESTENS = 0.1; //!< Eine zerstörte Zone an Kopf, Brust oder Bauch tötet den NPC
 	
+	// Ein neues Feld gehört auch in Kopiere
 	protected ref map<string, float> m_mWunden = new map<string, float>();
 	
 	bool m_bVorherHeilen = false;
@@ -48,15 +50,52 @@ class EV_Verwundung
 			return null;
 		}
 		
+		return AusFall(vorlage);
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	EV_Verwundung Kopiere()
+	{
+		EV_Verwundung kopie = new EV_Verwundung();
+		foreach (string zone, float zustand : m_mWunden)
+		{
+			kopie.m_mWunden.Set(zone, zustand);
+		}
+		
+		kopie.m_bVorherHeilen = m_bVorherHeilen;
+		kopie.m_fBlut = m_fBlut;
+		kopie.m_fPneumothorax = m_fPneumothorax;
+		kopie.m_bSpannungspneumothorax = m_bSpannungspneumothorax;
+		kopie.m_fSchmerz = m_fSchmerz;
+		kopie.m_bBewusstlos = m_bBewusstlos;
+		kopie.m_bAtemwegSetzen = m_bAtemwegSetzen;
+		kopie.m_bZungeVerlegt = m_bZungeVerlegt;
+		kopie.m_bErbrochenes = m_bErbrochenes;
+		kopie.m_bTot = m_bTot;
+		kopie.m_bPause = m_bPause;
+		kopie.m_bPauseNurNpc = m_bPauseNurNpc;
+		kopie.m_fWeckRadiusM = m_fWeckRadiusM;
+		kopie.m_fZeitfaktor = m_fZeitfaktor;
+		kopie.m_fEinrechnenS = m_fEinrechnenS;
+		return kopie;
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! Wie AusVorlage, nur mit einem eigenen Fall, der nicht in Vorlagen.conf steht
+	static EV_Verwundung AusFall(notnull EV_Vorlage vorlage)
+	{
 		EV_Verwundung verwundung = new EV_Verwundung();
 		verwundung.m_bVorherHeilen = true;
 		verwundung.m_bPause = true;
 		verwundung.m_bPauseNurNpc = true;
 		verwundung.m_fWeckRadiusM = WECKRADIUS_VORLAGE_M;
 		
-		foreach (EV_VorlagenWunde wunde : vorlage.m_aWunden)
+		if (vorlage.m_aWunden)
 		{
-			verwundung.SetzeWunde(wunde.m_sZone, wunde.m_fZustand);
+			foreach (EV_VorlagenWunde wunde : vorlage.m_aWunden)
+			{
+				verwundung.SetzeWunde(wunde.m_sZone, wunde.m_fZustand);
+			}
 		}
 		
 		verwundung.m_fBlut = vorlage.m_fBlut;

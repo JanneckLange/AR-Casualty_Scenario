@@ -17,14 +17,6 @@ enum EV_EFeld
 }
 
 //------------------------------------------------------------------------------------------------
-enum EV_EPausenwahl
-{
-	KEINE,
-	BIS_SPIELER,
-	BIS_HAND
-}
-
-//------------------------------------------------------------------------------------------------
 enum EV_EWundstufe
 {
 	KEINE,
@@ -240,6 +232,37 @@ class EV_Fensterwerte
 			return null;
 		
 		return vorlagen[auswahl - 1];
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! "Gemischt" steht in der Liste gleich hinter den Vorlagen
+	static bool IstGemischt(int auswahl)
+	{
+		EV_VorlagenListe liste = EV_VorlagenListe.GetInstance();
+		if (!liste)
+			return false;
+		
+		array<EV_Vorlage> vorlagen = {};
+		liste.GetVorlagen(vorlagen);
+		return !vorlagen.IsEmpty() && auswahl == vorlagen.Count() + 1;
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! Lebende NPC, die das Fenster gerade bearbeitet
+	static int ZaehleNpc(notnull SCR_AttributesManagerEditorComponent manager)
+	{
+		array<Managed> figuren = {};
+		manager.GetEditedItems(figuren);
+		
+		int anzahl = 0;
+		foreach (Managed figur : figuren)
+		{
+			SCR_CharacterDamageManagerComponent verwaltung = GetVerwaltung(figur);
+			if (verwaltung && !verwaltung.EV_IstVonSpielerGesteuert())
+				anzahl++;
+		}
+		
+		return anzahl;
 	}
 	
 	//------------------------------------------------------------------------------------------------

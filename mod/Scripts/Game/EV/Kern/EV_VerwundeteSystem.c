@@ -1,15 +1,24 @@
 //------------------------------------------------------------------------------------------------
 //! Weckt pausierte Verwundete, sobald ein Spieler nahe genug ist, zeichnet den Verlauf der übrigen auf und hält die Ereignisse bereit.
-//! Läuft nur auf dem Server und nur, solange jemand mit Weckradius pausiert oder aufgezeichnet wird.
+//! Dazu die Warteschlange für neue Figuren: erst wenn das Spiel läuft, eine je Sekunde, über alle Marker und Skripte zusammen.
+//! Läuft nur auf dem Server und nur, solange eine dieser Listen nicht leer ist.
 class EV_VerwundeteSystem : GameSystem
 {
 	protected static const float TAKT_S = 0.25;
+	protected static const float ZWISCHEN_FIGUREN_S = 1;
+	protected static const float WELT_BEREIT_MS = 2000; //!< Vorher ist die KI-Welt nicht sicher bereit
 	
 	protected ref array<SCR_CharacterDamageManagerComponent> m_aPausierte = {};
 	protected ref array<SCR_CharacterDamageManagerComponent> m_aAufgezeichnete = {};
 	protected ref ScriptInvokerEntity2 m_OnGeweckt = new ScriptInvokerEntity2();
 	protected ref ScriptInvokerEntity m_OnGestorben = new ScriptInvokerEntity();
 	protected float m_fSeitTaktS = 0;
+	
+	protected ref array<EV_Marker> m_aMarker = {};             //!< haben noch nicht begonnen
+	protected ref array<ref EV_Massenlage> m_aLagen = {};      //!< haben noch nicht begonnen
+	protected ref array<ref EV_Neuling> m_aErwartete = {};     //!< entstehen noch
+	protected ref array<ref EV_Neuling> m_aNeulinge = {};      //!< stehen in der Welt und warten auf ihren Fall
+	protected float m_fBisNaechsterS = 0;
 	
 	//------------------------------------------------------------------------------------------------
 	override static void InitInfo(WorldSystemInfo outInfo)
@@ -47,7 +56,52 @@ class EV_VerwundeteSystem : GameSystem
 	//------------------------------------------------------------------------------------------------
 	protected bool IstNoetig()
 	{
-		return !m_aPausierte.IsEmpty() || !m_aAufgezeichnete.IsEmpty();
+		return !m_aPausierte.IsEmpty() || !m_aAufgezeichnete.IsEmpty() || IstNachwuchsOffen();
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	protected bool IstNachwuchsOffen()
+	{
+		return !m_aMarker.IsEmpty() || !m_aLagen.IsEmpty() || !m_aErwartete.IsEmpty() || !m_aNeulinge.IsEmpty();
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	void MeldeMarker(notnull EV_Marker marker)
+	{
+		m_aMarker.Insert(marker);
+		Enable(true);
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	void BeginneSpaeter(notnull EV_Massenlage lage)
+	{
+		m_aLagen.Insert(lage);
+		Enable(true);
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	void ErzeugeSpaeter(notnull EV_Neuling neuling)
+	{
+		m_aErwartete.Insert(neuling);
+		Enable(true);
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	void GetErwarteteOrte(notnull out array<vector> orte)
+	{
+		orte.Clear();
+		foreach (EV_Neuling neuling : m_aErwartete)
+		{
+			orte.Insert(neuling.m_vOrt);
+		}
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! \param[in] neuling seine Figur steht schon in der Welt
+	void VerwundeSpaeter(notnull EV_Neuling neuling)
+	{
+		m_aNeulinge.Insert(neuling);
+		Enable(true);
 	}
 	
 	//------------------------------------------------------------------------------------------------
@@ -96,6 +150,9 @@ class EV_VerwundeteSystem : GameSystem
 		float dauerS = m_fSeitTaktS;
 		m_fSeitTaktS = 0;
 		
+		if (IstNachwuchsOffen() && IstSpielGestartet())
+			BearbeiteNachwuchs(dauerS);
+		
 		NimmVerlaufAuf(dauerS);
 		
 		if (!m_aPausierte.IsEmpty())
@@ -103,6 +160,88 @@ class EV_VerwundeteSystem : GameSystem
 		
 		if (!IstNoetig())
 			Enable(false);
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! Welten ohne Spielmodus haben keinen Start, auf den zu warten wäre
+	protected bool IstSpielGestartet()
+	{
+		if (GetGame().GetWorld().GetWorldTime() < WELT_BEREIT_MS)
+			return false;
+		
+		SCR_BaseGameMode spielmodus = SCR_BaseGameMode.Cast(GetGame().GetGameMode());
+		return !spielmodus || spielmodus.IsRunning();
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	protected void BearbeiteNachwuchs(float dauerS)
+	{
+		BeginneMarker();
+		
+		array<ref EV_Massenlage> lagen = m_aLagen;
+		m_aLagen = {};
+		foreach (EV_Massenlage lage : lagen)
+		{
+			lage.Beginne(this);
+		}
+		
+		VerwundeNeulinge(dauerS);
+		ErzeugeNaechsten(dauerS);
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	protected void BeginneMarker()
+	{
+		array<EV_Marker> marker = m_aMarker;
+		m_aMarker = {};
+		foreach (EV_Marker einer : marker)
+		{
+			if (einer)
+				einer.Beginne(this);
+		}
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	protected void VerwundeNeulinge(float dauerS)
+	{
+		for (int i = m_aNeulinge.Count() - 1; i >= 0; i--)
+		{
+			EV_Neuling neuling = m_aNeulinge[i];
+			neuling.m_fBisFallS -= dauerS;
+			if (neuling.m_fBisFallS > 0)
+				continue;
+			
+			m_aNeulinge.Remove(i);
+			if (neuling.m_Lage && neuling.m_Lage.IstGeweckt())
+			{
+				neuling.m_Verwundung.m_bPause = false;
+				neuling.m_Verwundung.m_fEinrechnenS = EV_Verwundung.EINRECHNEN_OHNE_PAUSE_S;
+			}
+			
+			// Hat inzwischen jemand anderes einen Fall gesetzt, gilt der
+			if (!EV_Verwundete.IstVerwundeter(neuling.m_Figur))
+				EV_Verwundete.Setze(neuling.m_Figur, neuling.m_Verwundung);
+		}
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	protected void ErzeugeNaechsten(float dauerS)
+	{
+		// Nach einer Lücke nichts nachholen, sonst entstünden mehrere kurz hintereinander
+		m_fBisNaechsterS = Math.Max(m_fBisNaechsterS - dauerS, -TAKT_S);
+		if (m_aErwartete.IsEmpty() || m_fBisNaechsterS > 0)
+			return;
+		
+		m_fBisNaechsterS += ZWISCHEN_FIGUREN_S;
+		
+		EV_Neuling neuling = m_aErwartete[0];
+		m_aErwartete.RemoveOrdered(0);
+		neuling.m_Figur = EV_Erzeugung.Erzeuge(neuling.m_sPrefab, neuling.m_vOrt, neuling.m_fRichtung);
+		if (neuling.m_Figur)
+			m_aNeulinge.Insert(neuling);
+		
+		if (neuling.m_Lage)
+			neuling.m_Lage.NimmAuf(neuling.m_Figur);
 	}
 	
 	//------------------------------------------------------------------------------------------------

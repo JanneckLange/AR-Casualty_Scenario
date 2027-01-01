@@ -71,6 +71,9 @@ class EV_VorlagenListe
 	[Attribute(desc: "Fälle")]
 	protected ref array<ref EV_Vorlage> m_aVorlagen;
 	
+	[Attribute(desc: "Voreinstellung der Verteilung: gilt für Massenlagen ohne eigene und für den Eintrag Gemischt beim Game Master")]
+	protected ref EV_Verteilung m_Verteilung;
+	
 	protected static ref EV_VorlagenListe s_Liste;
 	
 	//------------------------------------------------------------------------------------------------
@@ -97,6 +100,14 @@ class EV_VorlagenListe
 		}
 		
 		return null;
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! Zum Lesen. Wer sie ändern will, nimmt EV_Verteilung.Standard()
+	//! \return null, wenn in der Datei keine steht
+	EV_Verteilung GetVerteilung()
+	{
+		return m_Verteilung;
 	}
 	
 	//------------------------------------------------------------------------------------------------

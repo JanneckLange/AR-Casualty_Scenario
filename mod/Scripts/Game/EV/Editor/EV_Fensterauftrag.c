@@ -3,8 +3,6 @@
 //! Nur auf dem Server
 class EV_Fensterauftrag
 {
-	protected static const float EINRECHNEN_OHNE_PAUSE_S = 5; //!< So lange fällt die Figur um. Länger still zu stehen passt nur zum Auffinden
-	
 	protected SCR_CharacterDamageManagerComponent m_Verwaltung;
 	protected bool m_bOhneBlutregler;
 	protected ref map<EV_EFeld, vector> m_mWerte = new map<EV_EFeld, vector>();
@@ -50,6 +48,29 @@ class EV_Fensterauftrag
 			m_Verwaltung.EV_Setze(BaueAusAenderungen());
 		else
 			SetzeTempoUndPause();
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! "Gemischt" ist gewählt: Den Fall bestimmt die Verteilung über alle ausgewählten NPC
+	bool IstGemischt()
+	{
+		return m_Verwaltung && EV_Fensterwerte.IstGemischt(GetWert(EV_EFeld.VORLAGE));
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! Spieler in der Auswahl bleiben bei "Gemischt" ganz unverändert
+	bool NimmtVerteilungAn()
+	{
+		return m_Verwaltung && m_Verwaltung.GetState() != EDamageState.DESTROYED && !m_Verwaltung.EV_IstVonSpielerGesteuert();
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! Pause und Tempo gelten für alle, wie sie im Fenster stehen. Die übrigen Felder sind grau und zählen nicht
+	void WendeFallAn(notnull EV_Vorlage fall)
+	{
+		EV_Verwundung verwundung = EV_Verwundung.AusFall(fall);
+		SetzeZeit(verwundung);
+		m_Verwaltung.EV_Setze(verwundung);
 	}
 	
 	//------------------------------------------------------------------------------------------------
@@ -149,7 +170,7 @@ class EV_Fensterauftrag
 		verwundung.m_fZeitfaktor = GetZeitfaktor();
 		
 		if (!verwundung.m_bPause || (verwundung.m_bPauseNurNpc && m_Verwaltung.EV_IstVonSpielerGesteuert()))
-			verwundung.m_fEinrechnenS = EINRECHNEN_OHNE_PAUSE_S;
+			verwundung.m_fEinrechnenS = EV_Verwundung.EINRECHNEN_OHNE_PAUSE_S;
 	}
 	
 	//------------------------------------------------------------------------------------------------
