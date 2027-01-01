@@ -1,6 +1,6 @@
 // Gegenproben zu ev netz: nichts Fremdes beenden, nicht ungefragt starten, Abweichungen zwischen Server und Client finden
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { parameter, ausProzessen, netzGrund, messzeilen, vergleiche, profil, urteil } from '../netz.mjs';
+import { parameter, ausProzessen, netzGrund, messzeilen, vergleiche, profil, urteil, programm } from '../netz.mjs';
 
 const zeile = r => `"x.exe" -client 127.0.0.1 -profile ${profil(r)} -evLauf probe`, P = L => JSON.stringify(L);
 test('eigen nur mit passender Nummer und passendem Profilordner', () => {
@@ -22,8 +22,13 @@ test('neben einer Workbench mit dem Ja des Nutzers', () => assert.equal(netzGrun
 
 test('Parameter: Kopf mit GUID hinter -server, jedes Programm mit eigenem Profil', () => {
   const s = parameter({ rolle: 'server', lauf: 'netz', kopf: 'herz', laden: true, clients: 2 }), c = parameter({ rolle: 'client2', lauf: 'netz', laden: true }), nach = (p, n) => p[p.indexOf(n) + 1];
-  assert.match(nach(s, '-server'), /^\{[0-9A-F]{16}\}Missions\/.*Herz\.conf$/); assert.ok(s.includes('-window')); assert.ok(s.includes('-loadSessionSave')); assert.equal(nach(s, '-evLauf'), 'netz'); assert.equal(nach(s, '-evClients'), '2');
+  assert.match(nach(s, '-server'), /^\{[0-9A-F]{16}\}Missions\/.*Herz\.conf$/); assert.ok(!s.includes('-window') && c.includes('-window')); assert.ok(s.includes('-loadSessionSave')); assert.equal(nach(s, '-evLauf'), 'netz'); assert.equal(nach(s, '-evClients'), '2');
   assert.equal(nach(c, '-client'), '127.0.0.1'); assert.ok(!c.includes('-server') && !c.includes('-loadSessionSave')); assert.notEqual(nach(s, '-profile'), nach(c, '-profile'));
+});
+
+test('Programm: mit Clients der reine Server, ohne das Spiel als Gastgeber', () => {
+  assert.match(programm({ rolle: 'server', clients: 1 }), /ArmaReforgerServerDiag\.exe$/); assert.match(programm({ rolle: 'server', clients: 0 }), /ArmaReforgerSteamDiag\.exe$/); assert.match(programm({ rolle: 'client1', clients: 2 }), /ArmaReforgerSteamDiag\.exe$/);
+  assert.ok(parameter({ rolle: 'server', lauf: 'probe', clients: 0 }).includes('-window'));
 });
 
 const M = (uhr, text) => `${uhr}   SCRIPT       : [Casualty Scenario Test] EV_MESS ${text}`;
@@ -36,6 +41,9 @@ test('Vergleich: gleich, auch mit Versatz und erlaubter Abweichung', () => { ass
 test('Vergleich: kurzer Unterschied ist kein Fehler, langer schon', () => {
   const s = Array(8).fill({ faktor: '1' }), kurz = s.map((f, i) => i === 2 ? { faktor: '0' } : f), lang = s.map((f, i) => i > 2 ? { faktor: '0' } : f);
   assert.equal(art(reihe(s), reihe(kurz), 'faktor'), 'kurz verschieden'); assert.equal(art(reihe(s), reihe(lang), 'faktor'), 'ABWEICHUNG'); assert.equal(art(reihe([{ blut: '0.75' }]), reihe([{ blut: '0.9' }]), 'blut'), 'ABWEICHUNG');
+});
+test('Vergleich: Blut kommt beim Client in Schritten von 0,05 an, mehr ist eine Abweichung', () => {
+  const s = Array(8).fill({ blut: '0.65' }); assert.equal(art(reihe(s), reihe(Array(8).fill({ blut: '0.699946' })), 'blut'), 'gleich'); assert.equal(art(reihe(s), reihe(Array(8).fill({ blut: '0.71' })), 'blut'), 'ABWEICHUNG');
 });
 test('Vergleich: fehlendes Feld und fehlende Figur fallen auf', () => {
   assert.equal(art(reihe([{ faktor: '1' }]), reihe([{}]), 'faktor'), 'ABWEICHUNG'); assert.equal(vergleiche(reihe([{ a: '1' }]), reihe([{ a: '1' }], 0, '5'))[0].art, 'nie beim Client');

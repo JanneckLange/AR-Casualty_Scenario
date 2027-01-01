@@ -1,20 +1,22 @@
 // netz.mjs: eigenen Server und Clients der Diag-Ausgabe starten und beenden, ihre Logs lesen, beide Seiten nebeneinanderstellen.
 // Beendet wird nur, was hier gestartet wurde: Prozessnummer UND Profilordner müssen passen. Parameter: Wiki "Startup Parameters".
 import fs from 'fs'; import path from 'path'; import os from 'os'; import { spawn, spawnSync } from 'child_process';
-import { WURZEL, WZ, MODTEST, SPIEL, ADDONDIRS } from './pfade.mjs'; import { lies, werteAus, workbenches } from './workbench.mjs';
+import { WURZEL, WZ, MODTEST, SPIEL, SERVER, ADDONDIRS } from './pfade.mjs'; import { lies, werteAus, workbenches } from './workbench.mjs';
 
-const EXE = path.join(SPIEL, 'ArmaReforgerSteamDiag.exe'), MERK = path.join(os.tmpdir(), 'ev_casualty/netz.json'), PROFILE = path.join(WZ, 'netz');
+const EXE = path.join(SPIEL, 'ArmaReforgerSteamDiag.exe'), SERVEREXE = path.join(SERVER, 'ArmaReforgerServerDiag.exe'), MERK = path.join(os.tmpdir(), 'ev_casualty/netz.json'), PROFILE = path.join(WZ, 'netz');
 const TEST_GUID = '48D416197568017A', WELT = 'Worlds/EV/EV_Netzwelt.ent', KOPF = { normal: '{F81242593FC0A3B6}Missions/EV_Netzwelt.conf', herz: '{B92BCCB75A295A40}Missions/EV_Netzwelt_Herz.conf' };
 export const LAEUFE = ['probe', 'netz', 'hand', 'spielstand', 'leistung', 'nachhol'], ROLLEN = ['server', 'client1', 'client2'];
 const BEREIT = /EV_MESS NETZ_BEREIT/, ENDE = /EV_MESS NETZ_ENDE/, FEHLER = /EV_MESS FEHLER .*/g, KURZ = 8; // so viele Zeilen (2 s) darf eine Spielerfigur beim Client noch als fremd gelten
 export const profil = rolle => path.join(PROFILE, rolle);
 const warte = ms => new Promise(r => setTimeout(r, ms)), merke = () => { try { return JSON.parse(fs.readFileSync(MERK, 'utf8')); } catch { return {}; } };
 
-/** Startparameter. Erprobt 01.01.2027: Der Kopf muss mit GUID hinter -server stehen, -MissionHeader und -bindIP wirken bei der Diag-Ausgabe nicht. Sie ist Gastgeber mit eigener Figur
- *  und im eigenen Netz erreichbar, kein reiner Server. -evLauf liest der Messhelfer in mod-test/ */
+/** Mit Clients läuft der reine Server. Ohne ist das Spiel selbst Gastgeber mit eigener Figur, ein Client mit demselben Steam-Konto käme dort nicht hinein (V37) */
+export const programm = ({ rolle, clients = 1 }) => rolle === 'server' && clients > 0 ? SERVEREXE : EXE;
+/** Startparameter. Erprobt 01.01.2027: Der Kopf muss mit GUID hinter -server stehen, -bindIP wirkt nicht, der Server ist im eigenen Netz erreichbar (V38). -evLauf liest der Messhelfer in mod-test/ */
 export function parameter({ rolle, lauf, kopf = 'normal', laden = false, clients = 1 }) {
   const server = rolle === 'server', p = ['-gproj', path.join(MODTEST, 'addon.gproj')];
-  p.push(...(server ? ['-server', KOPF[kopf], '-logStats', '10000'] : ['-client', '127.0.0.1']), '-window', '-noFocus', '-forceUpdate');
+  p.push(...(server ? ['-server', KOPF[kopf], '-logStats', '10000'] : ['-client', '127.0.0.1']));
+  if (programm({ rolle, clients }) === EXE) p.push('-window', '-noFocus', '-forceUpdate');
   if (server && laden) p.push('-loadSessionSave');
   return [...p, ...ADDONDIRS, '-addons', TEST_GUID, '-profile', profil(rolle), '-maxFPS', server ? '30' : '60', '-evLauf', lauf, '-evClients', String(clients)];
 }
@@ -25,7 +27,7 @@ export function ausProzessen(json, merk) {
   return L.map(p => { const zeile = String(p.CommandLine || '').replaceAll('/', '\\').toLowerCase(), rolle = ROLLEN.find(r => merk[r] === p.ProcessId && zeile.includes(profil(r).toLowerCase())); return { name: p.Name, pid: p.ProcessId, rolle: rolle || null }; });
 }
 function spiele() {
-  const r = spawnSync('powershell', ['-NoProfile', '-Command', `Get-CimInstance Win32_Process -Filter "Name LIKE 'ArmaReforgerSteam%'" | Select-Object Name,ProcessId,CommandLine | ConvertTo-Json -Compress`], { encoding: 'utf8', windowsHide: true });
+  const r = spawnSync('powershell', ['-NoProfile', '-Command', `Get-CimInstance Win32_Process -Filter "Name LIKE 'ArmaReforgerSteam%' OR Name LIKE 'ArmaReforgerServer%'" | Select-Object Name,ProcessId,CommandLine | ConvertTo-Json -Compress`], { encoding: 'utf8', windowsHide: true });
   return r.status === 0 ? ausProzessen(r.stdout.trim(), merke()) : null;
 }
 
@@ -44,7 +46,7 @@ export function netzGrund({ lauf, kopf = 'normal', laufende, wb = 0, ruhig = fal
 const logVon = rolle => { const d = path.join(profil(rolle), 'logs'), L = fs.existsSync(d) ? fs.readdirSync(d).filter(n => /^logs_/.test(n)).sort() : []; return L.length ? path.join(d, L.at(-1), 'console.log') : null; };
 function starte(rolle, o) {
   const alt = logVon(rolle); fs.mkdirSync(profil(rolle), { recursive: true }); fs.mkdirSync(path.dirname(MERK), { recursive: true });
-  const p = spawn(EXE, parameter({ rolle, ...o }), { cwd: SPIEL, stdio: 'ignore' }), s = { rolle, p, aus: false, neuesLog: () => { const l = logVon(rolle); return l && l !== alt ? lies(l) : ''; } };
+  const p = spawn(programm({ rolle, ...o }), parameter({ rolle, ...o }), { cwd: path.dirname(programm({ rolle, ...o })), stdio: 'ignore' }), s = { rolle, p, aus: false, neuesLog: () => { const l = logVon(rolle); return l && l !== alt ? lies(l) : ''; } };
   p.on('exit', c => { s.aus = true; console.log(`${rolle} beendet, Code ${c}`); }); p.on('error', e => { s.aus = true; console.log(`${rolle}: Start fehlgeschlagen: ${e.message}`); });
   if (p.pid) { fs.writeFileSync(MERK, JSON.stringify({ ...merke(), [rolle]: p.pid })); console.log(`${rolle} gestartet, PID ${p.pid}`); } return s;
 }
@@ -64,7 +66,8 @@ export function messzeilen(text) {
   } return aus;
 }
 
-const ERLAUBT = { blut: 0.02, x: 0.5, y: 0.5, z: 0.5 }, NICHT = new Set(['rolle', 'id', 'figur', 'zeit']);
+// Blut: Das Spiel schickt es dem Client nur in Schritten von 0,05, auch bei der Kontrollfigur (gemessen 01.01.2027)
+const ERLAUBT = { blut: 0.055, x: 0.5, y: 0.5, z: 0.5 }, NICHT = new Set(['rolle', 'id', 'figur', 'zeit']);
 const gleich = (name, a, b) => a === b || a !== '' && b !== '' && isFinite(a) && isFinite(b) && Math.abs(a - b) <= (ERLAUBT[name] ?? 0.001) + 1e-9;
 /** NETZ-Zeilen beider Seiten je Netzkennung und Feld. Kurz verschieden ist beim Übertragen normal, erst länger als dulde Sekunden zählt als Abweichung */
 export function vergleiche(server, client, { dulde = 3, takt = 1.5 } = {}) {

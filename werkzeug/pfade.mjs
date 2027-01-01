@@ -6,6 +6,7 @@ export const WZ = path.join(WURZEL, '.wz');                 // Zwischenstände, 
 export const MOD = path.join(WURZEL, 'mod');                // die Mod, genau das wird gepackt
 export const MODTEST = path.join(WURZEL, 'mod-test');       // Testwelt und Messhelfer, wird nie gepackt
 export const SPIEL = process.env.ARMA_SPIEL || 'D:/SteamLibrary/steamapps/common/Arma Reforger';
+export const SERVER = process.env.ARMA_SERVER || SPIEL + ' Server';          // kostenloses "Arma Reforger Server" aus Steam
 export const WBEXE = process.env.ARMA_WORKBENCH || 'D:/SteamLibrary/steamapps/common/Arma Reforger Tools/Workbench/ArmaReforgerWorkbenchSteamDiag.exe';
 const SPIELE = path.join(os.homedir(), 'Documents/My Games');
 export const INSTALLIERT = path.join(SPIELE, 'ArmaReforger/addons');        // Mods aus dem Workshop, auch ACE
