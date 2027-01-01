@@ -7,7 +7,9 @@ Ist Summary oder Description neu, lädt der Nutzer im Dialog hoch: Die Befehlsze
 |---|---|
 | Project Name | Casualty Scenario |
 | Version | 0.9.0 |
-| License | GPL-2.0 |
+| License | GPL-2.0, im Dialog als eigene Lizenz (`mod/license.txt`). APL-SA verträgt sich nicht mit der GPL von ACE |
+| Category | SYSTEMS, wie ACE Medical |
+| Tags | ACE MEDICAL MEDIC MASCAL TRIAGE CASUALTY GAMEMASTER TRAINING |
 
 ## Summary
 

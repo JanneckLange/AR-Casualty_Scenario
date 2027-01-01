@@ -40,7 +40,7 @@ Fünf Schritte (Mod-Plan, Abschnitt 14), einer nach dem anderen. Jeder läuft du
 
 ## Git und Veröffentlichen
 
-- Ein Repo: `JanneckLange/AR-Casualty_Scenario`, privat bis zur ersten Version. Auf öffentlich stellt es der Nutzer, dann ist auch der Verlauf sichtbar: nie Zugangsdaten, private Adressen oder
+- Ein Repo: `JanneckLange/AR-Casualty_Scenario`, öffentlich seit 01.01.2027, samt Verlauf: nie Zugangsdaten, private Adressen oder
   fremden Code einchecken.
 - Committen und pushen auf `main` darfst du selbst nach jedem geprüften Stand (Nutzer 31.12.2026). Tag, Version und Workshop nur mit seinem Ja für genau diese Nummer.
 - Commits laufen in diesem Repo über die noreply-Adresse von GitHub (`git config user.email`), das bleibt so.
@@ -82,4 +82,4 @@ Spiel und Tools: `D:\SteamLibrary\steamapps\common\`. Installierte Mods: `Docume
 
 - **Schritt 1 bis 4 sind fertig** (`1_kern`, `2_faelle`, `3_oberflaeche`, `4_mission`): gebaut, gemessen (`messung.md`), Stopp 2 freigegeben, dokumentiert (`docs/`). Es fehlt Schritt 5 (`5_mehrspieler`), er braucht den Nutzer und einen zweiten Spieler.
 - `ev wb start` ist erprobt und lädt ACE Dev, `mod/` und `mod-test/`. `ev packen` ebenso. Nicht geprüft: `ev release hochladen` gegen die echte Workbench.
-- **Version 0.9.0** ist eine Testversion (Nutzer, 01.01.2027: "auf test v0.9.0 veröffentlichen"). Auf GitHub liegt sie als `v0.9.0`, das Repo ist privat, die Website gibt es noch nicht. In den Workshop lädt sie der Nutzer im Dialog hoch.
+- **Version 0.9.0** ist eine Testversion (Nutzer, 01.01.2027: "auf test v0.9.0 veröffentlichen"). Auf GitHub liegt sie als `v0.9.0`, die Website ist online, in den Workshop hat sie der Nutzer im Dialog hochgeladen.
