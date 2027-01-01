@@ -1,9 +1,9 @@
 # Schritt 4: Mission
 
-Phase: 1 Planen
-Nächster Schritt: Freigabe Stopp 1
+Phase: 2 Bauen
+Nächster Schritt: Skill `bauen`
 
-- Stopp 1 Plan des Schritts: offen
+- Stopp 1 Plan des Schritts: **freigegeben** 01.01.2027 (Nutzer: "Ja, freigegeben", für Plan und Entwurf)
 - Stopp 2 Test: offen
 
 **Inhalt:** Marker, Szenario-Aktionen, Beispielwelt mit 25 Verletzten (Mod-Plan, Abschnitte 8 und 13).

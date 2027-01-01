@@ -1,6 +1,6 @@
 # Plan Schritt 4: Mission
 
-Stand 01.01.2027, liegt zu Stopp 1 vor. Wie es aussieht, zeigt `entwurf.html`.
+Stand 01.01.2027, Stopp 1 am selben Tag freigegeben. Wie es aussieht, zeigt `entwurf.html`.
 Die Signaturen stehen so in den Skripten des Spiels 1.9.0.42 und im eigenen Code. Im Spiel ist davon nichts erprobt, was unsicher ist, steht in Abschnitt 8.
 
 Kürzel der Fundstellen: `SF/` = `scripts/Game/ScenarioFramework/`, `AG` = `SCR_AIGroup.c`, `GM` = `SCR_BaseGameMode.c`, `WT` = `SCR_WorldTools.c`, `RS` = `SCR_RandomSpawnManagerComponent.c`, `EE` = `SCR_EditableEntityComponent.c`, `AM` = `SCR_AttributesManagerEditorComponent.c`, `SV` = unsere `EV_Schadensverwaltung.c`. Zeilen wie in `ev lies`.
