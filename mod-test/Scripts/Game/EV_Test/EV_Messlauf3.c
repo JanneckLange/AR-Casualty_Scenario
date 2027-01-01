@@ -18,6 +18,9 @@ class EV_Messlauf3 : EV_Messlauf2
 	[Attribute("0", UIWidgets.CheckBox, "An: Messlauf, Fenster und Überblick gehen von selbst auf. Aus: Figuren zum Ausprobieren von Hand")]
 	protected bool m_bVonSelbst;
 	
+	[Attribute("", UIWidgets.EditBox, "Sprache der Texte, zum Beispiel de_de. Leer: Englisch wie in der Workbench üblich")]
+	protected string m_sSprache;
+	
 	protected IEntity m_Fahrzeug;
 	protected SCR_AIGroup m_Gruppe;
 	protected bool m_bProbeGemeldet = false;
@@ -316,6 +319,9 @@ class EV_Messlauf3 : EV_Messlauf2
 			editor.Open();
 		
 		EV_Mess.Schreibe(string.Format("EDITOR da=%1 offen=%2 eingeschraenkt=%3 spieler=%4", editor != null, editor && editor.IsOpened(), editor && editor.IsLimited(), m_iSpielerNummer));
+		if (!m_sSprache.IsEmpty())
+			WidgetManager.SetLanguage(m_sSprache);
+		
 		SchreibeTexte();
 		if (!m_bVonSelbst)
 			return;
@@ -341,6 +347,9 @@ class EV_Messlauf3 : EV_Messlauf2
 	//! Übersetzung und Farbpunkte der Liste. Ein Text, der mit #EV beginnt, fehlt in der Sprachtabelle
 	protected void SchreibeTexte()
 	{
+		string sprache;
+		WidgetManager.GetLanguage(sprache);
+		EV_Mess.Schreibe("TEXTSPRACHE " + sprache);
 		EV_Mess.Schreibe("TEXT keine=" + WidgetManager.Translate("#EV-Vorlage_Keine"));
 		
 		array<EV_Vorlage> vorlagen = {};

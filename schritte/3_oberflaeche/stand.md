@@ -1,7 +1,7 @@
 # Schritt 3: Oberfläche
 
 Phase: 3 Testen
-Nächster Schritt: Messlauf (derselbe Lauf wie Probe 2, auf Deutsch), dann Handprobe 6.6, dann `messung.md`
+Nächster Schritt: Handprobe (`handprobe.md`), Antworten eintragen, dann Stopp 2 vorlegen
 
 - Stopp 1 Plan des Schritts: **freigegeben** 01.01.2027 (Nutzer: "Freigegeben")
 - Stopp 2 Test: offen
@@ -84,7 +84,7 @@ Noch ohne Urteil des Nutzers: ob die Kurven lesbar sind, ob etwas flackert und o
 - "können wir auch eine grafik mit einbauen, wenn wir saline, tubus, o2 maske haben": gezeichnet, Beispiel "Herzstillstand". ACE und Spiel merken sich alle drei (`plan.md`, Abschnitt 10). Dort steht bei Atemweg jetzt "Larynxtubus", "Zunge verlegt" ist zu "Viele Wunden" umgezogen.
 - "Saline geht nur eine, die ist dann direkt am arm, nie am bein": in den Spieldateien belegt (ein Platz, rechter Oberarm). Beutel jetzt direkt auf dem Arm, ohne Schlauch.
 - "Die messwelt bedient selber menüs, dadruch kann ich erst testen wenn keine menüs merh automatisch bedient werden": Die Testwelt bedient jetzt nichts mehr von selbst. Sie stellt acht vorbereitete Figuren und drei Gesunde hin und öffnet nur einmal den Game Master.
-  **Für einen Messlauf** in `mod-test/Worlds/EV/EV_Messwelt_Layers/default.layer` aus `EV_Messlauf3 Messlauf` `EV_Messlauf3Voll Messlauf` machen, darunter die Zeile `m_bVonSelbst 1` eintragen und beides danach wieder zurücknehmen. Maus im Spielfenster lassen, aber auf keiner Figur: Sonst zeigt das Panel deren Werte (so geschehen im zweiten Lauf von Probe 1).
+  **Für einen Messlauf** in `mod-test/Worlds/EV/EV_Messwelt_Layers/default.layer` aus `EV_Messlauf3 Messlauf` `EV_Messlauf3Voll Messlauf` machen, darunter die Zeile `m_bVonSelbst 1` eintragen und beides danach wieder zurücknehmen. `m_sSprache "de_de"` stellt die Texte auf Deutsch, auch ohne Messlauf. Maus im Spielfenster lassen, aber auf keiner Figur: Sonst zeigt das Panel deren Werte (so geschehen im zweiten Lauf von Probe 1).
 
 - Im Log seit 05:59 dreimal `Trying to use managed texture as widget's image`: Kartensymbol der Werkzeugleiste des Spiels (`ToolbarAction_Map.edds`), nicht von uns. Ob es auch ohne Mod kommt, ist nicht geprüft.
 
@@ -155,9 +155,9 @@ Auf seinen drei Bildern zu sehen und wie im Entwurf: Figur mit Farben und Tropfe
 **Probe 2 (01.01.2027, 16:08 bis 16:19, `logs_2027-01-01_16-04-26`, ganze Messliste 6.1 bis 6.5, zählt nicht als Messung):** durchgelaufen ohne Skriptfehler, 156 Prüfungen gut, keine Abweichung. Spiel auf Englisch.
 
 - Zwei Erwartungen waren falsch und sind berichtigt, nicht die Mod: Bei einem per Skript gesetzten Verwundeten beginnt der Verlauf mit dem Ende des Einrechnens, nicht mit der Gabe (V5, so steht es im Mod-Plan, Abschnitt 3). Für K4 suchte die Auswertung im falschen Zeitfenster.
-- P7, nur festgehalten: Ist der Schaden abgeschaltet, tut der Blutregler des Spiels nichts, unsere Wunde wird trotzdem gesetzt und blutet erst, wenn der Schaden wieder an ist.
+- P7, nur festgehalten: Ist der Schaden abgeschaltet, tut der Blutregler des Spiels nichts, unsere Wunde wird trotzdem gesetzt. Blut verliert die Figur so lange nicht, danach ist es nicht gemessen.
 - Log des ganzen Laufs: 2 Zeilen von der Mod (Warnung vor frühem Tod, bei M2 und F5 zu Recht), 13.462 von der Testwelt.
-- Nicht geprüft: deutsche Texte im Spiel, echter Client und Dedicated Server, Panel an den Rändern des Bildschirms.
+- Nicht geprüft: echter Client und Dedicated Server, Panel an den Rändern des Bildschirms.
 
 **Probe 1 (nur mit `m_bVonSelbst 1`):** Welt `mod-test/Worlds/EV/EV_Messwelt.ent`, rund 5 1/2 min, bis der Hinweis "Die Messung ist fertig" kommt. Das Fenster geht dabei 23 Mal von selbst auf und zu, nicht klicken und die Maus ruhig lassen. Danach von Hand: Maus über liegende und stehende Figuren, "Eigenschaften bearbeiten" an einer Figur, Vorlagenliste aufklappen. Auswerten mit `node werkzeug/ev.mjs log --suche=EV_MESS`, geplant ist der Lauf in `EV_Messlauf3.PlaneProbe1`.
 
@@ -201,3 +201,4 @@ Erwartet über die Messliste hinaus: M1 (drei verschiedene, alle Reiter angesehe
 - 01.01.2027: Probe 1 dreimal gelaufen. Entwurf um Tote, Ausgeheilte und viele Wunden ergänzt.
 - 01.01.2027: Entwurf der dritten Runde angenommen und danach ohne Todesursache und Ablauf vereinfacht. Punkt 3 geschrieben.
 - 01.01.2027: Überblick vom Nutzer im Spiel angesehen. Entwurf, vierte Runde: Liste der Behandlungen.
+- 01.01.2027: Probe 2 und Messlauf (16:39 bis 16:51, auf Deutsch) ohne Abweichung, `messung.md` geschrieben. Handprobe steht aus.
