@@ -1,7 +1,7 @@
 # Schritt 5: Mehrspieler
 
-Phase: 2 Bauen
-Nächster Schritt: die übrigen Messhelfer schreiben, dann Lauf 1, 3, 4 und 5 ohne den Nutzer (`plan.md`, Abschnitt 9, Punkt 3). Der PC muss dabei ruhig sein
+Phase: 3 Testen
+Nächster Schritt: Lauf 2 mit dem Nutzer (`plan.md`, 6.2 und 6.3, dazu N7, L7, E7), rund 40 min am eigenen PC. Der Messhelfer `EV_Handgriffe.c` dafür ist noch nicht geschrieben. Danach Stopp 2
 
 - Stopp 1 Plan des Schritts: **freigegeben** 01.01.2027 (Nutzer: "Freigegeben, test aber noch nicht startem der rechner ist noch nicht ruhig")
 - Stopp 2 Test: offen
@@ -14,7 +14,7 @@ Nächster Schritt: die übrigen Messhelfer schreiben, dann Lauf 1, 3, 4 und 5 oh
 - Zusammenspiel mit NIRE Advanced GM, Advanced Medical Interface und der Defibrillator-Mod.
 - Aus Schritt 4: Was geschieht mit Markern und ihren Figuren, wenn ein Spielstand geladen wird? Sind die Wunden noch da?
 - **Leistung mitmessen** (Nutzer, 01.01.2027: "Teste bitte auch noch mal was die Mod an perdormance vom server und vlient zieht. Es sollte zu keinen laggs kommen"): `plan.md`, 6.5.
-- Zu Stopp 2 entscheidet der Nutzer, ob die Pause künftig im Spielstand mitgespeichert wird (`plan.md`, K6).
+- Zu Stopp 2 entscheidet der Nutzer, ob die Pause künftig im Spielstand mitgespeichert wird (`plan.md`, K6). Gemessen: Nach dem Laden ist nicht nur die Pause weg, auch die Blutung, Verwundete aus Markern stehen auf, ein Tourniquet ist ab (`messung.md`, Lauf 3).
 - **Kein Abend mit Mitspielern in diesem Schritt** (Nutzer, 01.01.2027: "Abend teste ich an anderer stelle, wenn die mission so weit ist. Die Mod ist nur ein teil davon"). `abend.md` ist nur ein Merkzettel dafür, `plan.md`, 6.7 nennt, was offen bleibt.
 
 ## Verlauf
@@ -27,3 +27,6 @@ Nächster Schritt: die übrigen Messhelfer schreiben, dann Lauf 1, 3, 4 und 5 oh
 - 01.01.2027: PC vom Nutzer freigegeben ("Ja, leg los"). In der Workbench ohne Fehlerzeile übersetzt. Probe mit dem Gastgeber: wecken, speichern und laden gehen (`messung.md`). Ein Client auf demselben PC wird abgewiesen, weil beide dasselbe Steam-Konto haben: Es braucht den reinen Server. K1 ist übersetzt, im Spiel noch nicht geprüft.
 - 01.01.2027: "Arma Reforger Server" ist installiert. Probe mit reinem Server und einem Client bestanden (`messung.md`). Zwei Clients zugleich gehen mit einem Konto nicht.
 - Für Phase 4 vormerken: `docs/skript.md` nennt bei `wecker` und bei "Jemand behandelt die Figur" das Abnehmen eines Tourniquets noch nicht (K1).
+- 01.01.2027: Läufe 1, 3, 4 und 5 ohne den Nutzer gemessen ("Ja, weiter"), siehe `messung.md`. Bestanden, in der Mod war nichts zu ändern. Einzige Grenze knapp verfehlt: das längste Bild des Servers bei L8 (30 statt 25 ms). K1 wirkt im Spiel. K2 und K5 entfallen. Verwundete der Mod kosten Server und Client so viel wie gleich schwer Verwundete ohne sie, Pausierte kosten den Server weniger.
+- 01.01.2027: Die Messhelfer sind einmal gegengelesen, 15 Befunde, behoben. Die Änderungen danach (`EV_LaufFern.c`, Herzlauf, Dauerlauf, Bildschirmtakt) hat niemand mehr gelesen, sie liefen ohne Skriptfehler.
+- Für Phase 4 vormerken: Hinweis zum Spielstand in `docs/grenzen.md` und `docs/mission.md`, die Liste "Nicht geprüft" kürzen, Mod-Plan Abschnitt 15.

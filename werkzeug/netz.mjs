@@ -4,21 +4,25 @@ import fs from 'fs'; import path from 'path'; import os from 'os'; import { spaw
 import { WURZEL, WZ, MODTEST, SPIEL, SERVER, ADDONDIRS } from './pfade.mjs'; import { lies, werteAus, workbenches } from './workbench.mjs';
 
 const EXE = path.join(SPIEL, 'ArmaReforgerSteamDiag.exe'), SERVEREXE = path.join(SERVER, 'ArmaReforgerServerDiag.exe'), MERK = path.join(os.tmpdir(), 'ev_casualty/netz.json'), PROFILE = path.join(WZ, 'netz');
-const TEST_GUID = '48D416197568017A', WELT = 'Worlds/EV/EV_Netzwelt.ent', KOPF = { normal: '{F81242593FC0A3B6}Missions/EV_Netzwelt.conf', herz: '{B92BCCB75A295A40}Missions/EV_Netzwelt_Herz.conf' };
-export const LAEUFE = ['probe', 'netz', 'hand', 'spielstand', 'leistung', 'nachhol'], ROLLEN = ['server', 'client1', 'client2'];
-const BEREIT = /EV_MESS NETZ_BEREIT/, ENDE = /EV_MESS NETZ_ENDE/, FEHLER = /EV_MESS FEHLER .*/g, KURZ = 8; // so viele Zeilen (2 s) darf eine Spielerfigur beim Client noch als fremd gelten
+const TEST_GUID = '48D416197568017A', WELT = 'Worlds/EV/EV_Netzwelt.ent', KOPF = { normal: '{F81242593FC0A3B6}Missions/EV_Netzwelt.conf', herz: '{B92BCCB75A295A40}Missions/EV_Netzwelt_Herz.conf', marker: '{F3BC0495EAF77DCC}Missions/EV_Markerwelt.conf', fern: '{26D0B95A7B3E92B6}Missions/EV_Fernwelt.conf' };
+export const LAEUFE = ['probe', 'netz', 'hand', 'spielstand', 'leistung', 'nachhol', 'herz', 'erste', 'lage', 'dauer', 'fern'], ROLLEN = ['server', 'client1', 'client2'];
+const MINUTEN = { leistung: 30, dauer: 40 }, KOPFVON = { herz: 'herz', spielstand: 'marker', fern: 'fern' }, OHNE_GRENZE = ['leistung', 'erste', 'lage']; // Läufe mit eigener Mission; Läufe, die Bildzeiten messen
+const BEREIT = /EV_MESS NETZ_BEREIT/, KOMM = /EV_MESS NETZ_KOMM/, ENDE = /EV_MESS NETZ_ENDE/, FEHLER = /EV_MESS FEHLER .*/g, KURZ = 8; // so viele Zeilen (2 s) darf eine Spielerfigur beim Client noch als fremd gelten
 export const profil = rolle => path.join(PROFILE, rolle);
 const warte = ms => new Promise(r => setTimeout(r, ms)), merke = () => { try { return JSON.parse(fs.readFileSync(MERK, 'utf8')); } catch { return {}; } };
 
-/** Mit Clients läuft der reine Server. Ohne ist das Spiel selbst Gastgeber mit eigener Figur, ein Client mit demselben Steam-Konto käme dort nicht hinein (V37) */
-export const programm = ({ rolle, clients = 1 }) => rolle === 'server' && clients > 0 ? SERVEREXE : EXE;
+/** Mit Clients oder mit --rein läuft der reine Server. Sonst ist das Spiel selbst Gastgeber mit eigener Figur, ein Client mit demselben Steam-Konto käme dort nicht hinein (V37) */
+export const programm = ({ rolle, clients = 1, rein = false }) => rolle === 'server' && (clients > 0 || rein) ? SERVEREXE : EXE;
 /** Startparameter. Erprobt 01.01.2027: Der Kopf muss mit GUID hinter -server stehen, -bindIP wirkt nicht, der Server ist im eigenen Netz erreichbar (V38). -evLauf liest der Messhelfer in mod-test/ */
-export function parameter({ rolle, lauf, kopf = 'normal', laden = false, clients = 1 }) {
+export function parameter({ rolle, lauf, kopf = 'normal', laden = false, clients = 1, rein = false, fall = '', dazu = '' }) {
   const server = rolle === 'server', p = ['-gproj', path.join(MODTEST, 'addon.gproj')];
   p.push(...(server ? ['-server', KOPF[kopf], '-logStats', '10000'] : ['-client', '127.0.0.1']));
-  if (programm({ rolle, clients }) === EXE) p.push('-window', '-noFocus', '-forceUpdate');
+  if (programm({ rolle, clients, rein }) === EXE) p.push('-window', '-noFocus', '-forceUpdate');
   if (server && laden) p.push('-loadSessionSave');
-  return [...p, ...ADDONDIRS, '-addons', TEST_GUID, '-profile', profil(rolle), '-maxFPS', server ? '30' : '60', '-evLauf', lauf, '-evClients', String(clients)];
+  if (!OHNE_GRENZE.includes(lauf)) p.push('-maxFPS', server ? '30' : '60');
+  if (fall) p.push('-evFall', fall);
+  const [schalter, orte] = ADDONDIRS; // .wz/ dazu, dort liegen kleine Mods nur zum Testen
+  return [...p, schalter, dazu ? [orte, path.resolve(WZ)].join(',') : orte, '-addons', [TEST_GUID, ...(dazu ? dazu.split(',') : [])].join(','), '-profile', profil(rolle), '-evLauf', lauf, '-evClients', String(clients)];
 }
 
 /** Ausgabe von Get-CimInstance (JSON) -> laufende Diag-Programme; eigen nur, wenn Nummer und Profilordner zur Merkdatei passen */
@@ -85,21 +89,30 @@ export function vergleiche(server, client, { dulde = 3, takt = 1.5 } = {}) {
   for (const [id, c] of C) if (!S.has(id) && c.length > KURZ) zeilen.push({ figur: id, feld: '-', art: 'nur beim Client' }); return zeilen;
 }
 
+/** PRUEF-Zeilen: { gut, schlecht: [Text] } */
+export function pruefungen(text) { const L = messzeilen(text).filter(z => z.art === 'PRUEF').map(z => z.felder), s = L.filter(f => f.gut !== '1'); return { gut: L.length - s.length, schlecht: s.map(f => `${f.fall} ${f.was}: ${f.ist}, erwartet ${f.soll}${+f.erlaubt ? ' ± ' + f.erlaubt : ''}`) }; }
+
+const ABSTURZ = /Virtual Machine Exception\s+Reason:([^\r\n]*)/; // danach steht der Diag-Server still (V39)
+
+/** Ging beim Messen der Bildschirm aus oder an? Dann gibt es dort lange Bilder, die nicht von der Mod kommen (V40). zeilen: Uhrzeiten aus dem Windows-Protokoll */
+export const stoerung = zeilen => { const z = zeilen.split(/\r?\n/).map(x => x.trim()).filter(x => /^\d\d:\d\d:\d\d$/.test(x)); return z.length ? `Achtung: Bildschirm ging aus oder an um ${z.join(', ')}. Lange Bilder rundherum zählen nicht` : null; };
+const bildschirm = seit => spawnSync('powershell', ['-NoProfile', '-Command', `Get-WinEvent -FilterHashtable @{LogName='System';ProviderName='Microsoft-Windows-Kernel-Power';Id=566;StartTime=(Get-Date).AddSeconds(-${Math.ceil((Date.now() - seit) / 1000)})} -ErrorAction SilentlyContinue | ForEach-Object { $_.TimeCreated.ToString('HH:mm:ss') }`], { encoding: 'utf8', windowsHide: true }).stdout || '';
+
 /** Ist der Lauf gelungen? null = ja, sonst der Grund. Das Ende allein genügt nicht, es kommt auch nach einem Fehler */
 export function urteil(text) {
-  const f = text.match(FEHLER); if (f) return 'Der Lauf meldet: ' + f.map(z => z.slice(8)).join(' | ');
+  const a = ABSTURZ.exec(text); if (a) return 'Skriptfehler, der Lauf zählt nicht: ' + a[1].trim(); const f = text.match(FEHLER); if (f) return 'Der Lauf meldet: ' + f.map(z => z.slice(8)).join(' | ');
   if (!BEREIT.test(text)) return 'Der Server hat sich nie bereit gemeldet: ev netz log'; return ENDE.test(text) ? null : 'Der Lauf kam nicht bis zum Ende: ev netz log';
 }
 
 async function start([lauf], o) {
-  const grund = netzGrund({ lauf, kopf: o.kopf, laufende: spiele(), wb: workbenches().length, ruhig: !!o.ruhig, daneben: !!o.daneben, welt: fs.existsSync(path.join(MODTEST, WELT)) }); if (grund) { console.log(grund); return 1; }
-  const clients = Math.min(2, +(o.clients ?? 1)), minuten = +(o.minuten || 15), bis = Date.now() + minuten * 60000, angaben = { lauf, kopf: o.kopf, laden: !!o.laden, clients }, laufen = [starte('server', angaben)], server = laufen[0]; let bereit = false;
+  o.kopf ||= KOPFVON[lauf]; const grund = netzGrund({ lauf, kopf: o.kopf, laufende: spiele(), wb: workbenches().length, ruhig: !!o.ruhig, daneben: !!o.daneben, welt: fs.existsSync(path.join(MODTEST, WELT)) }); if (grund) { console.log(grund); return 1; }
+  const clients = Math.min(2, +(o.clients ?? 1)), minuten = +(o.minuten || MINUTEN[lauf] || 15), seit = Date.now(), bis = seit + minuten * 60000, angaben = { lauf, kopf: o.kopf, laden: !!o.laden, clients, rein: !!o.rein, fall: o.fall, dazu: o.dazu }, laufen = [starte('server', angaben)], server = laufen[0]; let bereit = false, gerufen = false;
   while (!server.aus && Date.now() < bis) {
     await warte(1000); const t = server.neuesLog();
-    if (!bereit && BEREIT.test(t)) { bereit = true; console.log('Server ist bereit'); for (let i = 1; i <= clients; i++) laufen.push(starte('client' + i, angaben)); }
-    if (ENDE.test(t) && !o.offen) { await warte(3000); break; }
+    if (!bereit && BEREIT.test(t)) { bereit = true; console.log('Server ist bereit'); } if (!gerufen && KOMM.test(t)) { gerufen = true; for (let i = 1; i <= clients; i++) laufen.push(starte('client' + i, angaben)); }
+    if (ABSTURZ.test(t) || ENDE.test(t) && !o.offen) { await warte(3000); break; }
   }
-  const schlecht = urteil(server.neuesLog()); console.log(schlecht || 'Lauf ist fertig'); if (Date.now() >= bis) console.log(`Zeit abgelaufen nach ${minuten} min`); return beende() || (schlecht ? 1 : 0);
+  const text = server.neuesLog(), schlecht = urteil(text), p = pruefungen(text); console.log(schlecht || 'Lauf ist fertig'); if (p.gut || p.schlecht.length) console.log(`${p.gut} Prüfungen gut, ${p.schlecht.length} nicht`); for (const z of p.schlecht) console.log('  ' + z); if (Date.now() >= bis) console.log(`Zeit abgelaufen nach ${minuten} min`); const st = OHNE_GRENZE.includes(lauf) && stoerung(bildschirm(seit)); if (st) console.log(st); return beende() || (schlecht ? 1 : 0);
 }
 function log(o) {
   const bekannt = lies(path.join(WURZEL, 'werkzeug/log_bekannt.txt')).split(/\r?\n/).filter(x => x && !x.startsWith('#')).map(x => new RegExp(x)); let schlecht = 0, da = 0;
@@ -116,5 +129,5 @@ function vergleich(o) {
 }
 export async function netz([was, ...rest], o) {
   if (was === 'start') return start(rest, o); if (was === 'stop') return beende(); if (was === 'log') return log(o); if (was === 'vergleich') return vergleich(o);
-  console.log(`netz start <${LAEUFE.join('|')}> --ruhig [--clients=0..2] [--kopf=herz] [--laden] [--minuten=15] [--offen] [--daneben] | stop | log [--suche=] [--max=] | vergleich [--client=2] [--dulde=3]`); return 2;
+  console.log(`netz start <${LAEUFE.join('|')}> --ruhig [--clients=0..2] [--kopf=herz|marker|fern] [--fall=<Variante>] [--rein] [--dazu=<Mod-GUID,...>] [--laden] [--minuten=15] [--offen] [--daneben] | stop | log [--suche=] [--max=] | vergleich [--client=2] [--dulde=3]`); return 2;
 }

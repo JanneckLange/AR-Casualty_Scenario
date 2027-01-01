@@ -1,0 +1,69 @@
+EV_MassenlageMarker EV_S5 : "{228F9252F8682793}Prefabs/EV/EV_Massenlage.et" {
+ coords 90 1 135
+ m_fRadius 8
+ m_iAnzahl 6
+}
+EV_VerwundeterMarker EV_S6 : "{4857BF54DF5E0207}Prefabs/EV/EV_Verwundeter.et" {
+ coords 120 1 135
+ m_sFigur "{26A9756790131354}Prefabs/Characters/Factions/BLUFOR/US_Army/Character_US_Rifleman.et"
+}
+GenericEntity EV_Bereich : "{C72F956E4AC6A6E7}Prefabs/Systems/ScenarioFramework/Components/Area.et" {
+ coords 130 1 100
+ {
+  GenericEntity EV_Ebene3 : "{5F9FFF4BF027B3A3}Prefabs/Systems/ScenarioFramework/Components/Layer.et" {
+   coords 0 0 0
+   {
+    GenericEntity EV_E4a : "{8D43830F02C3F114}Prefabs/Systems/ScenarioFramework/Components/SlotAI.et" {
+     components {
+      SCR_ScenarioFrameworkSlotAI "{5A26B3E02AC77BA0}" {
+       m_sObjectToSpawn "{26A9756790131354}Prefabs/Characters/Factions/BLUFOR/US_Army/Character_US_Rifleman.et"
+       m_sWPToSpawn ""
+      }
+     }
+     coords 0 0 0
+    }
+    GenericEntity EV_E4b : "{8D43830F02C3F114}Prefabs/Systems/ScenarioFramework/Components/SlotAI.et" {
+     components {
+      SCR_ScenarioFrameworkSlotAI "{5A26B3E02AC77BA0}" {
+       m_sObjectToSpawn "{26A9756790131354}Prefabs/Characters/Factions/BLUFOR/US_Army/Character_US_Rifleman.et"
+       m_sWPToSpawn ""
+      }
+     }
+     coords 4 0 0
+    }
+    GenericEntity EV_E4c : "{8D43830F02C3F114}Prefabs/Systems/ScenarioFramework/Components/SlotAI.et" {
+     components {
+      SCR_ScenarioFrameworkSlotAI "{5A26B3E02AC77BA0}" {
+       m_sObjectToSpawn "{26A9756790131354}Prefabs/Characters/Factions/BLUFOR/US_Army/Character_US_Rifleman.et"
+       m_sWPToSpawn ""
+      }
+     }
+     coords 8 0 0
+    }
+   }
+  }
+  GenericEntity EV_Ebene2 : "{5F9FFF4BF027B3A3}Prefabs/Systems/ScenarioFramework/Components/Layer.et" {
+   coords 0 0 10
+   {
+    GenericEntity EV_E4d : "{8D43830F02C3F114}Prefabs/Systems/ScenarioFramework/Components/SlotAI.et" {
+     components {
+      SCR_ScenarioFrameworkSlotAI "{5A26B3E02AC77BA0}" {
+       m_sObjectToSpawn "{26A9756790131354}Prefabs/Characters/Factions/BLUFOR/US_Army/Character_US_Rifleman.et"
+       m_sWPToSpawn ""
+      }
+     }
+     coords 0 0 0
+    }
+    GenericEntity EV_E4e : "{8D43830F02C3F114}Prefabs/Systems/ScenarioFramework/Components/SlotAI.et" {
+     components {
+      SCR_ScenarioFrameworkSlotAI "{5A26B3E02AC77BA0}" {
+       m_sObjectToSpawn "{26A9756790131354}Prefabs/Characters/Factions/BLUFOR/US_Army/Character_US_Rifleman.et"
+       m_sWPToSpawn ""
+      }
+     }
+     coords 4 0 0
+    }
+   }
+  }
+ }
+}

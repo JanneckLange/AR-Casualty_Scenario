@@ -1,6 +1,6 @@
 # Schritt 5: Messungen
 
-Bisher nur die Probe, mit Gastgeber und mit reinem Server. Die Messliste (`plan.md`, Abschnitt 6) ist offen.
+Gemessen sind die Probe und die Läufe ohne den Nutzer. Lauf 2 (Messliste 6.2, 6.3, N7, L7, E7) braucht ihn und ist offen.
 
 ## Probe mit dem Gastgeber, 01.01.2027
 
@@ -47,4 +47,170 @@ Aufbau: `ArmaReforgerServerDiag.exe` und die Diag-Ausgabe des Spiels auf einem P
 
 **Spielstand auf dem reinen Server** (`--laden`, 48 s beobachtet): wie beim Gastgeber. Blut 62,2 %, 75 % und 56,1 % bleiben stehen, alle drei ohne Blutung und ohne Pause, die Wunden sind da. Der Client sieht in allen Werten dasselbe wie der Server. Dazu steht der alte Körper des Spielers herrenlos da.
 
-**Nicht geprüft:** zwei Clients zugleich, später Beitretende, andere Vorlagen nach dem Laden, Marker, Leistung, K1 (Tourniquet abnehmen) im Spiel.
+**In dieser Probe nicht geprüft:** zwei Clients zugleich (geht auf diesem PC nicht). Alles andere, was hier offen war, steht in den Läufen darunter.
+
+## Lauf 1: Was der Client sieht, 01.01.2027
+
+Aufbau: reiner Server und ein Client auf einem PC (`ev netz start netz --ruhig`), Netzwelt, ACE mit allen 71 Werten der Missionen. Der Client tritt erst 3:39 min nach dem Aufstellen bei. Einmal gemessen, 59 Prüfungen, alle gut, keine Fehlerzeile unserer Skripte auf beiden Seiten. Die Nachholliste (Lauf 5) lief daneben mit.
+
+| Fall | erwartet | gemessen |
+|---|---|---|
+| N0 System ohne Figuren | aus | aus |
+| N1, N2 pausiert, später Beitritt | Faktor 0, eingefroren, 75 %, auf beiden Seiten gleich | so, über 3 min unverändert, Blut beider Seiten gleich |
+| N3 Spieler kommt auf 4,5 m | geweckt ≤ 1 s, beim Client ≤ 1 s später, tot 1:22 ± 5 s | geweckt beim nächsten Takt, beim Client 0,2 s später, tot nach 82,8 s |
+| N4 verlangsamt | Faktor 0,1, ein Zehntel von K ± 10 % | 0,1 auf beiden Seiten, Anteil 0,100 |
+| N5 Kontrollfigur | Faktor 1, tot wie in Schritt 2 (82 s ± 5) | Faktor 1, 82,4 s |
+| N8 Massenlage 25 vor dem Beitritt | 25 nach 24 bis 28,5 s, 4 / 6 / 10 / 2 / 3 | 24,7 s, 4 / 6 / 10 / 2 / 3, der Client sieht alle 25 richtig |
+| N9 Beitritt während des Einrechnens | Faktor 0 und nicht eingefroren, danach eingefroren | so, auf beiden Seiten im selben Takt |
+| N10 Bewusstloser liegt | selber Ort ± 0,5 m | 0,00 m, liegt auf beiden Seiten |
+| Blut beim Client | ± 2 Punkte | ruhend höchstens 0,3 Punkte daneben, beim Bluten bis 5 (das Spiel schickt nur 5er-Schritte, auch bei K) |
+
+- **Im ersten Bild** nach dem Auftauchen zeigt der Client bei einer der Figuren noch Faktor 1, 0,26 s später den richtigen. Das passiert, bis der erste Wert ankommt, und hat keine Folge: Gerechnet wird nur auf dem Server.
+- **Abweichung von der Messliste:** N2 war mit einem zweiten Client geplant. Der geht auf diesem PC nicht (dasselbe Steam-Konto), deshalb trat der einzige Client spät bei. N1 mit einem Client, der von Anfang an da ist, zeigt die Probe.
+
+**N6, Figur weit weg** (`ev netz start fern --ruhig`, auf Arland, denn die flache Testkarte ist nur 200 m breit). `T1_Bauch` liegt pausiert am Ufer, der Spieler 2,8 km entfernt im Dorf. Einmal gemessen:
+
+| Schritt | gemessen |
+|---|---|
+| Spieler kommt auf 50 m | 0,7 s später sieht der Client die Figur, gleich mit Faktor 0 und eingefroren. Sie ist weiter pausiert |
+| Spieler geht auf 4,5 m | geweckt, auch beim Client |
+| Spieler geht 2,8 km weg und kommt nach 20 s wieder auf 50 m | der Client sieht sie wieder, gleich mit Faktor 1. Ort und Wunden gleich, Blut höchstens 4,6 Punkte daneben (5er-Schritte des Spiels) |
+
+Ob der Client die Figur schon aus 2,8 km kannte, zeigt der Lauf nicht: Der Messhelfer sucht nur im Umkreis des Spielers.
+
+## Lauf 3: Speichern und Laden, 01.01.2027
+
+Aufbau: reiner Server ohne Client, Markerwelt (`ev netz start spielstand --ruhig --rein --clients=0`, danach mit `--laden`). Gespeichert 80 s nach dem Aufstellen, nach dem Laden 11:32 min beobachtet. Einmal gemessen. Kein Wert änderte sich in dieser Zeit noch.
+
+| Fall | beim Speichern | nach dem Laden |
+|---|---|---|
+| S1 `T1_Oberschenkel` pausiert | 75 %, blutet, liegt | 75 %, **Pause weg, blutet nicht**, Wunde da, liegt |
+| S2 `T3_Unterarm` verlangsamt | 99,1 %, Faktor 0,1 | 99,1 %, **Faktor 1, blutet nicht**, Wunde da |
+| S3 Toter | 2 Wunden | liegt nach 11:32 min noch da, **ohne Wunden** |
+| S4 Kontrollfigur | 62,8 %, blutet | 62,8 %, **blutet nicht**, Wunde da |
+| S5 Massenlage 6 aus einem Marker | 6 Figuren | 6, keine zweite Lage. Die 4 Wachen **stehen auf, ihre KI ist an**, der Bewusstlose bleibt bewusstlos liegen, der Tote tot |
+| S6 einzelner Marker, danach `Wecke()` | 1 Figur, pausiert | 1 Figur, steht. `Wecke()` wirkt nicht, der Marker kennt seine Figur nicht mehr |
+| S7 Tourniquet und Kochsalz | Bein abgebunden, Kochsalz läuft | **Tourniquet ab**, Kochsalz noch da, blutet nicht |
+| S7 `T2_Pneumothorax` mit Pflaster | 73,1 % | 73,1 %, kein Pneumothorax, blutet nicht |
+| Pneumothorax in der Massenlage | zwei Figuren, eine davon mit Spannung | weg, auch der Spannungspneumothorax |
+
+- Die Hinweiszeile "Spielstand geladen" steht im Log des Servers.
+- **Für eine Mission heißt das:** Ein Spielstand mitten in der Massenlage macht aus den Verwundeten stehende Leute mit Wunden, die kein Blut mehr verlieren. Blutung und Pneumothorax verschwinden durch Spiel und ACE, das zeigt S4. Von unserer Mod fehlen Pause und Tempo.
+- S1, S2 und S7 blieben liegen, weil sie im Test keine Gruppe und keine KI haben. Figuren aus Markern und vom Game Master haben eine, sie stehen auf.
+- Nicht geprüft: Figuren, die der Game Master im Fenster verletzt hat. Sie haben wie S5 eine Gruppe und damit eine KI, vermutlich gilt für sie dasselbe.
+
+## Lauf 4: Leistung, 01.01.2027
+
+Aufbau: reiner Server und ein Client auf einem PC (i7-10700KF, 8 Kerne), beide ohne Bildgrenze und ohne Bildschirmtakt (`ev netz start leistung --ruhig`). Der Client steht vor den Figuren und hat bei 25 Figuren 18 und bei 75 Figuren 65 im Bild. Vier Zustände im Wechsel, je viermal 20 s: gesund mit KI, pausiert, wach (`T3_Unterarm`) und `K` (dieselbe Wunde ohne die Mod).
+
+**Server, ms je Bild** (L1 bis L3):
+
+| Figuren | gesund | pausiert | wach | K | wach minus K | Grenze |
+|---|---|---|---|---|---|---|
+| 25 | 0,70 | 0,66 | 0,68 | 0,68 | +0,01 ± 0,01 | 0,5 |
+| 75 | 0,92 | 0,77 | 0,86 | 0,86 | 0,00 ± 0,00 | 0,5 |
+
+Die längsten 1 % der Bilder dauern wach so lange wie bei `K` (ab 1,5 und ab 2,5 ms, Grenze 2 ms mehr). **Pausierte sind am billigsten**, weil ihre KI ruht: bei 75 Figuren 0,16 ms je Bild weniger als gesunde.
+
+**Client, ms je Bild** (L6):
+
+| Figuren | gesund | pausiert | wach | K | wach gegen K | pausiert gegen K | Grenze |
+|---|---|---|---|---|---|---|---|
+| 25 | 5,57 | 5,65 | 5,62 | 5,54 | +1,4 % ± 2,3 | +1,9 % ± 3,2 | +3 % |
+| 75 | 8,56 | 8,79 | 8,70 | 8,70 | −0,1 % ± 0,4 | +1,0 % ± 0,4 | +3 % |
+
+± sind zwei Standardfehler aus vier Runden. Bei 25 Figuren wurde der Client ab der dritten Runde rund 5 % schneller, daher die größere Streuung: In dem Moment ging der Bildschirm aus.
+
+**Wiederholung** mit frischem Start, weil im ersten Lauf ein Bild des Clients 260 ms dauerte. Differenz zu `K` in ms je Bild:
+
+| | Server, wach | Server, pausiert | Client, wach | Client, pausiert |
+|---|---|---|---|---|
+| 25 Figuren | −0,01 | −0,04 | −0,03 (−0,5 %) | −0,01 (−0,1 %) |
+| 75 Figuren, ohne Runde 2 | −0,01 | −0,10 | −0,05 (−0,6 %) | +0,06 (+0,7 %) |
+
+**Lange Bilder des Clients**, in beiden Läufen zusammen (rund 23 min reine Messzeit). Alle fallen mit einem Ereignis am PC zusammen:
+
+| Uhrzeit | längstes Bild | was Windows dazu meldet |
+|---|---|---|
+| 22:44:40 | 260 ms | Bildschirm geht nach 30 min Ruhe aus (Kernel-Power 566, Grund 12, eingetragen 5 s später) |
+| 23:19:43 bis 23:19:46 | 246 ms | Eingabe am PC, Bildschirm geht an (Kernel-Power 566, Grund 32), das animierte Hintergrundbild startet neu |
+| 23:20:09 | 609 ms | dieselben Meldungen wie beim Einschalten des Bildschirms (AppModel-State), 3 s später startet ein Programm |
+
+Runde 2 mit 75 Figuren fiel in diese Zeit und ist oben nicht mitgezählt. Mit ihr: Client wach +0,14 ± 0,39 ms, pausiert +0,35 ± 0,57 ms. In allen übrigen Abschnitten beider Läufe dauerte kein Bild des Clients länger als 14 ms.
+
+**L4, Kosten einzelner Aufrufe:**
+
+| Aufruf | gemessen | Grenze |
+|---|---|---|
+| Abfrage des Tempos je Figur | 0,00005 ms | - |
+| Takt, viermal je Sekunde, 75 Pausierte und 1 Spieler | 0,06 ms | 1 ms |
+| Abstandssuche dabei mit 60 Spielern (gerechnet, 60 mal derselbe Ort) | 0,45 ms | 1 ms |
+
+**L5, Ruckler bei der ersten Figur**, Gastgeber, je zwei frische Starts, längstes Bild:
+
+| | 1. Figur | 2. Figur | 3. Figur |
+|---|---|---|---|
+| mit der Mod | 48 und 43 ms | 27 und 21 ms | 27 und 21 ms |
+| nur mit Aufrufen des Spiels | 48 und 43 ms | 24 und 23 ms | 17 und 16 ms |
+| mit der Mod, Dateien vorher geladen und festgehalten | 50 und 44 ms | 16 und 20 ms | 25 und 13 ms |
+
+Der erste Ruckler kommt vom Spiel, nicht von der Mod. Die zweite Figur kostet gleich viel. Die dritte kostet mit der Mod im Mittel 24 statt 17 ms, sie wird ja auch verletzt. Das merkt niemand: Ein Bild bei 30 Bildern je Sekunde dauert 33 ms. Festhalten hilft beim ersten Ruckler nicht, K2 entfällt. In der Workbench waren es 90 bis 112 ms (Schritt 4), im Spiel ist es die Hälfte.
+
+**L8, Massenlage 100 vor den Augen des Clients**, zum Vergleich 100 Zivilisten im selben Takt ohne die Mod:
+
+| | mit der Mod | ohne |
+|---|---|---|
+| Dauer, Anzahl, Klassen | 99,1 s, 100, 16 / 24 / 40 / 8 / 12 | 99,0 s, 100 |
+| Client, längstes Bild | 44 ms | 48 ms |
+| Client, Bilder über 25 ms | 1 | 3 |
+| Client, Mittel danach | 7,3 ms | 7,1 ms |
+| Server, längstes Bild | 30 ms | 25 ms |
+| Server, Mittel danach | 0,61 ms | 0,72 ms |
+
+Kein Bild über 50 ms. Beide Läufe liefen mit dunklem Bildschirm, der Vergleich gilt also. Die Grenze für L5 und L8 (höchstens 10 % mehr als mit den Aufrufen des Spiels) hält der Client. Auf dem Server ist das eine längste Bild 5 ms länger als ohne die Mod, also über dieser Grenze. So viel schwankt es auch zwischen zwei gleichen Starts (L5: 43 und 48 ms).
+
+**L9, lange Pause:** läuft noch.
+
+- **Folge:** K2 und K5 sind nicht nötig.
+- Die Zahlen gelten für diesen PC, der Vergleich auch anderswo. Nicht gemessen: viele Spieler zugleich, echte Leitung, die ganze Mod-Liste. Netzlast zeigt das Spiel nicht an.
+
+## Lauf 5: Nachholliste, 01.01.2027
+
+Aufbau: reiner Server ohne Client (`ev netz start nachhol --ruhig --rein --clients=0`), dazu einmal neben Lauf 1. E1 bis E3, E5, E10 und K1 sind damit fünfmal gemessen, dreimal davon mit je einer fremden Mod (E9).
+
+| Fall | erwartet | gemessen |
+|---|---|---|
+| K1 Tourniquet abnehmen an einem Pausierten | weckt | weckt, in allen Läufen. Anlegen ebenso |
+| E1 `IstPausiert`, `IstVerwundeter`, `IstAmLeben` vor dem Setzen, im Einrechnen, in der Pause, wach, geheilt, tot, und `IstGeweckt` der Massenlage | wie in `docs/skript.md` | so, 25 Abfragen |
+| E2 `Wecke` und Verband 20 s nach `Setze` | bricht das Einrechnen ab, tot 82 s ± 10 nach dem Wecken | beides bricht ab, tot nach 82,1 bis 82,4 s |
+| E3 zweiter Fall ohne Pause auf einen Pausierten | läuft nach 5 s ± 1 | 4,3 bis 5,3 s |
+| E4 Szenario-Aktion auf eine Ebene mit drei Slots und auf eine Liste mit zwei | alle verwundet | alle fünf |
+| E5 `m_fEinrechnenS` 20 und 120 | 20 und 120 s | 20,0 bis 21,1 s und 120,3 bis 120,8 s |
+| E5 Tempo 0,25 | ein Viertel des Blutverlusts von K | 0,250 |
+| E8 kleine Mod überschreibt `Vorlagen.conf` | neue Liste gilt | 13 statt 12 Fälle, der geänderte Blutwert (65 statt 75 %) gilt |
+| E10 neuer Fall auf ein Bein mit Tourniquet | Tourniquet bleibt dran | bleibt dran, das Bein blutet nicht, die Werte des neuen Falls gelten sonst |
+
+- **E5, Grenze geändert:** Die Messliste erlaubte ± 1 s. ACE rechnet jede Figur nur einmal je Sekunde, das Einrechnen endet deshalb bis gut 1 s zu spät, nie zu früh. Erlaubt sind jetzt 0 bis + 2 s. Im ersten Lauf war diese eine Prüfung mit 21,09 s durchgefallen.
+- **E8:** Beim ersten Versuch galt weiter die alte Liste. Der kleinen Mod fehlte die `resourceDatabase.rdb`, die legt erst die Workbench an. Wer wie in `docs/vorlagen.md` beschrieben in der Workbench überschreibt, hat sie von selbst. Geprüft ist die Liste auf dem Server, nicht im Fenster.
+- **E9, andere Mods auf dem Server:**
+
+| dazu geladen | Prüfungen der Nachholliste | Fehlerzeilen in Skripten |
+|---|---|---|
+| GameMasterEnhanced | 43 von 43 gut | keine |
+| NIRE Advanced GM (mit MikesUI) | 43 von 43 gut | keine |
+| Advanced Medical Interface (mit ACE Carrying und Expanded Saline Bags) | 43 von 43 gut | keine |
+
+  Geprüft sind damit nur die Werte auf dem Server. Ihre Oberflächen neben unserem Fenster sieht erst Lauf 2 oder die Mission des Nutzers.
+
+**E6, Herzstillstand für KI** (Kopf `EV_Netzwelt_Herz.conf`, `ev netz start herz --ruhig --rein --clients=0`), `T1_Oberschenkel`:
+
+| | erwartet | mit der Mod | Kontrollfigur |
+|---|---|---|---|
+| Herzstillstand | 83 s ± 5 | 81,9 und 82,1 s | 82,4 und 82,7 s |
+| tot ohne Hilfe | 123 s ± 10 | 122,9 s, zweimal | 122,9 s, zweimal |
+| nur Tourniquet, 5 s nach dem Stillstand | wie Kontrollfigur | lebt nach 200 s noch, Gehirn 68,3 % | ebenso, 68,3 % |
+| Tourniquet, Kochsalz und Herzdruckmassage | ein Teil überlebt | alle sechs Herzen schlagen wieder, nach 61 bis 275 s, Gehirn 100 % | nicht gemessen |
+
+- Ohne Hilfe stirbt die Figur, weil das Blut bei 0 ankommt. Deshalb hilft nur, zuerst die Blutung zu stillen: Mit Massage, aber ohne Tourniquet, starb sie auf die Sekunde genauso.
+- Ob das Herz wieder schlägt, würfelt ACE alle 30 s, die Chance wächst mit dem Blutstand. In einem Lauf davor blieb eine einzelne Figur nach 120 s Massage ohne Erfolg.
+- Die Herzdruckmassage setzt der Messhelfer am Vitalwert von ACE. Den Handgriff eines Spielers prüft Lauf 2 (H14).

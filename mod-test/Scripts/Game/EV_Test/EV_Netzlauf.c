@@ -8,6 +8,7 @@ class EV_Netzfigur
 {
 	string m_sName;
 	SCR_CharacterDamageManagerComponent m_Verwaltung;
+	bool m_bTot = false; //!< schon gemeldet
 	
 	//------------------------------------------------------------------------------------------------
 	void EV_Netzfigur(string name, SCR_CharacterDamageManagerComponent verwaltung)
@@ -27,7 +28,7 @@ class EV_Netzlauf : GenericEntity
 	protected static const string VORLAGE = "T1_Oberschenkel";
 	protected static const string SPIELSTAND = "EV Probe";
 	protected static const vector MITTE = "105 1 100";
-	protected static const float UMKREIS_M = 80;
+	protected static const float UMKREIS_M = 100;
 	protected static const float HERAN_M = 4.5;
 	protected static const int FIGUREN = 3;
 	protected static const int TAKT_SERVER_MS = 1000;
@@ -39,8 +40,14 @@ class EV_Netzlauf : GenericEntity
 	protected static const int NACHLAUF_MS = 20000;
 	protected static const int GELADEN_MS = 40000;   //!< so lange sehen beide Seiten die geladenen Figuren
 	protected static const int HOECHSTENS_MS = 420000;
+	protected static const int WIEDERHOLE_MS = 1000; //!< so oft schreibt der Client eine Figur, an der sich nichts ändert
 	
 	protected ref array<ref EV_Netzfigur> m_aFiguren = {};
+	protected ref array<ref EV_Lauf> m_aLaeufe = {}; //!< leer bei der Probe, sie steht hier im Rahmen
+	protected ref EV_Bildzaehler m_Bilder;            //!< nur wenn Bildzeiten gemessen werden. Dann gibt es keine NETZ-Zeilen, sie würden mitgemessen
+	protected ref map<string, string> m_mZuletzt = new map<string, string>(); //!< was der Client je Figur zuletzt schrieb
+	protected ref map<string, int> m_mZuletztMs = new map<string, int>();
+	protected int m_iLaufMs = 0;
 	protected ref SaveGameOperationCallback m_Antwort;
 	protected string m_sLauf;
 	protected bool m_bBegonnen = false;
@@ -57,6 +64,9 @@ class EV_Netzlauf : GenericEntity
 	protected int m_iRuheMs = 0;         //!< seit wann Spieler und Pause beide da sind, 0 = noch nicht
 	protected int m_iHeranMs = 0;
 	protected int m_iGewecktMs = 0;
+	protected vector m_aKamera[4];
+	protected int m_iFiguren = 0;
+	protected int m_iImBlick = 0;
 	
 	//------------------------------------------------------------------------------------------------
 	void EV_Netzlauf(IEntitySource src, IEntity parent)
@@ -86,7 +96,21 @@ class EV_Netzlauf : GenericEntity
 		
 		int jetztMs = System.GetTickCount();
 		if (m_iBeginnMs == 0)
+		{
 			m_iBeginnMs = jetztMs;
+			LiesStart();
+		}
+		
+		if (m_Bilder)
+			m_Bilder.Zaehle(jetztMs, timeSlice);
+		
+		if (!m_aLaeufe.IsEmpty() && jetztMs - m_iLaufMs >= TAKT_CLIENT_MS)
+		{
+			m_iLaufMs = jetztMs;
+			TakteLaeufe(jetztMs);
+			if (m_bFertig)
+				return;
+		}
 		
 		int taktMs = TAKT_CLIENT_MS;
 		if (Replication.IsServer())
@@ -100,6 +124,143 @@ class EV_Netzlauf : GenericEntity
 			TaktServer(jetztMs);
 		else
 			TaktClient();
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! Auf jedem Rechner: welcher Lauf, wie viele Clients
+	protected void LiesStart()
+	{
+		if (!System.GetCLIParam("evLauf", m_sLauf) || m_sLauf.IsEmpty())
+			m_sLauf = "probe";
+		
+		string clients;
+		if (System.GetCLIParam("evClients", clients))
+		{
+			m_bGastgeberSpielt = clients == "0";
+			m_iClients = Math.Max(1, clients.ToInt());
+		}
+		
+		// Ein reiner Server ohne Clients wartet auf niemanden
+		if (m_bGastgeberSpielt && RplSession.Mode() == RplMode.Dedicated)
+			m_iClients = 0;
+		
+		string rolle = "client";
+		if (Replication.IsServer())
+			rolle = "server";
+		
+		if (m_sLauf == "leistung" || m_sLauf == "erste" || m_sLauf == "lage")
+			m_Bilder = new EV_Bildzaehler(rolle);
+		
+		// Sonst misst der Client den Takt des Bildschirms
+		if (m_Bilder && !Replication.IsServer())
+			LoeseVomBildschirmtakt();
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! Gilt nur für diesen Start im eigenen Testprofil, gespeichert wird nichts
+	protected void LoeseVomBildschirmtakt()
+	{
+		UserSettings einstellungen = GetGame().GetEngineUserSettings();
+		UserSettings bild;
+		if (einstellungen)
+			bild = einstellungen.GetModule("VideoUserSettings");
+		
+		if (!bild)
+			return;
+		
+		bool warAn;
+		bild.Get("Vsync", warAn);
+		bild.Set("Vsync", false);
+		GetGame().UserSettingsChanged();
+		EV_Mess.Schreibe("BILDSCHIRMTAKT war_an=" + warAn.ToString());
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	protected void TakteLaeufe(int jetztMs)
+	{
+		foreach (EV_Netzfigur figur : m_aFiguren)
+		{
+			if (!figur.m_bTot && figur.m_Verwaltung && figur.m_Verwaltung.GetState() == EDamageState.DESTROYED)
+			{
+				figur.m_bTot = true;
+				EV_Mess.Schreibe("NETZ_TOT figur=" + figur.m_sName);
+				Melde(figur.m_sName + ".tot");
+			}
+		}
+		
+		bool fertig = true;
+		foreach (EV_Lauf lauf : m_aLaeufe)
+		{
+			lauf.Takte(jetztMs);
+			fertig = fertig && lauf.IstFertig();
+		}
+		
+		if (fertig && !m_bSpeichert && !m_bFertig)
+			Beende();
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	protected void Melde(string marke)
+	{
+		foreach (EV_Lauf lauf : m_aLaeufe)
+		{
+			lauf.Merke(marke);
+		}
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	protected bool BeginneLaeufe()
+	{
+		EV_Lauf.Erzeuge(m_sLauf, m_aLaeufe);
+		if (m_aLaeufe.IsEmpty())
+		{
+			BrichAb("diesen Lauf gibt es nicht: " + m_sLauf);
+			return false;
+		}
+		
+		string variante;
+		System.GetCLIParam("evFall", variante);
+		foreach (EV_Lauf lauf : m_aLaeufe)
+		{
+			if (!lauf.Beginne(this, variante))
+			{
+				BrichAb(string.Format("der Aufbau ist misslungen: %1 %2", lauf.Type().ToString(), variante));
+				return false;
+			}
+		}
+		
+		return true;
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	protected int GetHoechstensMs()
+	{
+		int hoechstens = HOECHSTENS_MS;
+		foreach (EV_Lauf lauf : m_aLaeufe)
+		{
+			hoechstens = Math.Max(hoechstens, lauf.GetHoechstensS() * 1000);
+		}
+		
+		return hoechstens;
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! Darauf wartet werkzeug/netz.mjs mit dem Start der Clients
+	void RufeClient()
+	{
+		EV_Mess.Schreibe("NETZ_KOMM");
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	bool IstGeladen()
+	{
+		return m_bGeladen;
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	int GetClients()
+	{
+		return m_iClients;
 	}
 	
 	//------------------------------------------------------------------------------------------------
@@ -119,22 +280,23 @@ class EV_Netzlauf : GenericEntity
 			return;
 		}
 		
-		if (m_bGeladen)
+		if (m_bGeladen && m_aLaeufe.IsEmpty())
 			SucheGeladene();
 		
 		foreach (EV_Netzfigur figur : m_aFiguren)
 		{
-			SchreibeFigur("server", figur.m_sName, figur.m_Verwaltung);
+			if (!m_Bilder)
+				SchreibeFigur("server", figur.m_sName, figur.m_Verwaltung);
 		}
 		
-		if (jetztMs - m_iBeginnMs > HOECHSTENS_MS)
+		if (jetztMs - m_iBeginnMs > GetHoechstensMs())
 		{
 			BrichAb(string.Format("nicht fertig geworden: spieler=%1/%2 pause=%3 geweckt=%4 speichert=%5", ZaehleSpieler(), m_iClients, m_iRuheMs != 0, m_iGewecktMs != 0, m_bSpeichert));
 			return;
 		}
 		
 		// Die Antwort auf das Speichern beendet den Lauf
-		if (m_bSpeichert)
+		if (m_bSpeichert || !m_aLaeufe.IsEmpty())
 			return;
 		
 		if (m_iSpielerMs == 0)
@@ -156,16 +318,6 @@ class EV_Netzlauf : GenericEntity
 	protected void Beginne()
 	{
 		m_bBegonnen = true;
-		if (!System.GetCLIParam("evLauf", m_sLauf) || m_sLauf.IsEmpty())
-			m_sLauf = "probe";
-		
-		string clients;
-		if (System.GetCLIParam("evClients", clients))
-		{
-			m_bGastgeberSpielt = clients == "0";
-			m_iClients = Math.Max(1, clients.ToInt());
-		}
-		
 		EV_VerwundeteSystem system = EV_VerwundeteSystem.GetInstance();
 		if (!system)
 		{
@@ -191,12 +343,7 @@ class EV_Netzlauf : GenericEntity
 			return;
 		}
 		
-		if (m_sLauf != "probe")
-		{
-			BrichAb("diesen Lauf gibt es noch nicht: " + m_sLauf);
-			return;
-		}
-		
+		SchreibeVorlagen();
 		SCR_PersistenceSystem spielstand = SCR_PersistenceSystem.GetByEntityWorld(this);
 		m_bGeladen = spielstand && spielstand.WasDataLoaded();
 		if (System.IsCLIParam("loadSessionSave") != m_bGeladen)
@@ -205,7 +352,12 @@ class EV_Netzlauf : GenericEntity
 			return;
 		}
 		
-		if (!m_bGeladen)
+		if (m_sLauf != "probe")
+		{
+			if (!BeginneLaeufe())
+				return;
+		}
+		else if (!m_bGeladen)
 		{
 			EV_Verwundung fern = EV_Verwundung.AusVorlage(VORLAGE);
 			if (fern)
@@ -219,6 +371,32 @@ class EV_Netzlauf : GenericEntity
 		}
 		
 		EV_Mess.Schreibe(string.Format("NETZ_BEREIT lauf=%1 geladen=%2 speichern_erlaubt=%3 modus=%4", m_sLauf, m_bGeladen, GetGame().GetSaveGameManager().IsSavingAllowed(), typename.EnumToString(RplMode, RplSession.Mode())));
+		bool sofort = true;
+		foreach (EV_Lauf lauf : m_aLaeufe)
+		{
+			sofort = sofort && lauf.BrauchtClientSofort();
+		}
+		
+		if (sofort)
+			RufeClient();
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! Für E8: Gilt die Liste der Mod oder eine überschriebene?
+	protected void SchreibeVorlagen()
+	{
+		array<EV_Vorlage> vorlagen = {};
+		EV_VorlagenListe.GetInstance().GetVorlagen(vorlagen);
+		string namen;
+		foreach (EV_Vorlage vorlage : vorlagen)
+		{
+			if (!namen.IsEmpty())
+				namen += ",";
+			
+			namen += vorlage.m_sKennung;
+		}
+		
+		EV_Mess.Schreibe(string.Format("VORLAGEN anzahl=%1 namen=%2", vorlagen.Count(), namen));
 	}
 	
 	//------------------------------------------------------------------------------------------------
@@ -236,7 +414,14 @@ class EV_Netzlauf : GenericEntity
 	//! \return null, wenn keine Figur entstanden ist
 	protected SCR_CharacterDamageManagerComponent ErzeugeFigur(string name, float versatz)
 	{
-		vector ort = MITTE + Vector(versatz - 10, 0, 0);
+		return StelleHin(name, MITTE + Vector(versatz - 10, 0, 0));
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! Ohne Gruppe und ohne laufende KI, wie in den Messläufen der früheren Schritte. Die Höhe kommt vom Boden
+	//! \return null, wenn keine Figur entstanden ist
+	SCR_CharacterDamageManagerComponent StelleHin(string name, vector ort)
+	{
 		ort[1] = GetWorld().GetSurfaceY(ort[0], ort[2]);
 		
 		EntitySpawnParams angaben = new EntitySpawnParams();
@@ -245,6 +430,16 @@ class EV_Netzlauf : GenericEntity
 		angaben.Transform[3] = ort;
 		
 		SCR_ChimeraCharacter figur = SCR_ChimeraCharacter.Cast(GetGame().SpawnEntityPrefab(Resource.Load(FIGUR), GetGame().GetWorld(), angaben));
+		if (!figur)
+			return null;
+		
+		return NimmAuf(name, figur);
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	SCR_CharacterDamageManagerComponent NimmAuf(string name, IEntity wer)
+	{
+		SCR_ChimeraCharacter figur = SCR_ChimeraCharacter.Cast(wer);
 		if (!figur)
 			return null;
 		
@@ -259,22 +454,9 @@ class EV_Netzlauf : GenericEntity
 	//! Dieselben Wunden wie NAH, aber nur mit Aufrufen von Spiel und ACE. Erst kurz vor dem Heranbringen, sonst ist K beim Speichern schon tot
 	protected bool SetzeKontrolle()
 	{
-		SCR_CharacterDamageManagerComponent verwaltung = GetVerwaltung("K");
-		EV_Verwundung fall = EV_Verwundung.AusVorlage(VORLAGE);
-		if (!verwaltung || !fall || !verwaltung.GetBloodHitZone())
+		if (!EV_Lauf.VerwundeOhneMod(GetVerwaltung("K"), VORLAGE))
 			return false;
 		
-		foreach (string name, float zustand : fall.GetWunden())
-		{
-			SCR_CharacterHitZone zone = SCR_CharacterHitZone.Cast(verwaltung.GetHitZoneByName(name));
-			if (!zone)
-				return false;
-			
-			zone.SetHealthScaled(zustand);
-			verwaltung.AddBleedingEffectOnHitZone(zone);
-		}
-		
-		verwaltung.GetBloodHitZone().SetHealthScaled(fall.m_fBlut);
 		EV_Mess.Schreibe("NETZ_KONTROLLE figur=K");
 		return true;
 	}
@@ -327,6 +509,14 @@ class EV_Netzlauf : GenericEntity
 	//! Die Figur gehört dem Client, auch der Server darf sie nicht versetzen. Deshalb über den Weg, den das Spiel dafür hat
 	protected void BringeHeran(int jetztMs, int spieler, notnull SCR_CharacterDamageManagerComponent nah)
 	{
+		m_iHeranMs = jetztMs;
+		EV_Mess.Schreibe(string.Format("NETZ_HERAN vorher=%1 soll=%2", GetAbstand(spieler, nah), HERAN_M));
+		BringeSpieler(spieler, nah.GetOwner().GetOrigin() - Vector(0, 0, HERAN_M));
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	void BringeSpieler(int spieler, vector ziel)
+	{
 		SCR_SpawnerRequestComponent bote;
 		PlayerController steuerung = GetGame().GetPlayerManager().GetPlayerController(spieler);
 		if (steuerung)
@@ -338,10 +528,7 @@ class EV_Netzlauf : GenericEntity
 			return;
 		}
 		
-		m_iHeranMs = jetztMs;
-		vector ziel = nah.GetOwner().GetOrigin() - Vector(0, 0, HERAN_M);
 		ziel[1] = GetWorld().GetSurfaceY(ziel[0], ziel[2]);
-		EV_Mess.Schreibe(string.Format("NETZ_HERAN vorher=%1 soll=%2", GetAbstand(spieler, nah), HERAN_M));
 		bote.RequestPlayerTeleport(ziel);
 	}
 	
@@ -413,7 +600,7 @@ class EV_Netzlauf : GenericEntity
 	}
 	
 	//------------------------------------------------------------------------------------------------
-	protected void Speichere()
+	void Speichere()
 	{
 		m_bSpeichert = true;
 		SaveGameManager verwalter = GetGame().GetSaveGameManager();
@@ -445,7 +632,7 @@ class EV_Netzlauf : GenericEntity
 	
 	//------------------------------------------------------------------------------------------------
 	//! \return Nummer des ersten Spielers mit lebender Figur oder 0
-	protected int FindeSpieler()
+	int FindeSpieler()
 	{
 		PlayerManager verzeichnis = GetGame().GetPlayerManager();
 		array<int> nummern = {};
@@ -461,7 +648,7 @@ class EV_Netzlauf : GenericEntity
 	
 	//------------------------------------------------------------------------------------------------
 	//! Nur wer verbunden ist und eine lebende Figur hat
-	protected int ZaehleSpieler()
+	int ZaehleSpieler()
 	{
 		PlayerManager verzeichnis = GetGame().GetPlayerManager();
 		array<int> nummern = {};
@@ -488,7 +675,7 @@ class EV_Netzlauf : GenericEntity
 	}
 	
 	//------------------------------------------------------------------------------------------------
-	protected SCR_CharacterDamageManagerComponent GetVerwaltung(string name)
+	SCR_CharacterDamageManagerComponent GetVerwaltung(string name)
 	{
 		foreach (EV_Netzfigur figur : m_aFiguren)
 		{
@@ -520,7 +707,8 @@ class EV_Netzlauf : GenericEntity
 			abstand = vector.Distance(figur.GetOrigin(), wecker.GetOrigin());
 		
 		EV_Mess.Schreibe(string.Format("NETZ_GEWECKT figur=%1 abstand=%2", name, abstand));
-		if (m_bFertig || m_bGeladen)
+		Melde(name + ".geweckt");
+		if (m_bFertig || m_bGeladen || !m_aLaeufe.IsEmpty())
 			return;
 		
 		if (name == "FERN")
@@ -538,7 +726,7 @@ class EV_Netzlauf : GenericEntity
 	}
 	
 	//------------------------------------------------------------------------------------------------
-	protected void BrichAb(string grund)
+	void BrichAb(string grund)
 	{
 		EV_Mess.Schreibe("FEHLER " + grund, LogLevel.ERROR);
 		Beende();
@@ -566,7 +754,48 @@ class EV_Netzlauf : GenericEntity
 			EV_Mess.Schreibe("NETZ_EIGENE_FIGUR");
 		}
 		
-		GetWorld().QueryEntitiesBySphere(MITTE, UMKREIS_M, SchreibeGefundene, null, EQueryEntitiesFlags.DYNAMIC);
+		if (m_Bilder)
+		{
+			SchreibeBlick();
+			return;
+		}
+		
+		// Im Lauf "fern" ist der Spieler auch weit weg von der Mitte
+		GetWorld().QueryEntitiesBySphere(GetOrigin(), UMKREIS_M, SchreibeGefundene, null, EQueryEntitiesFlags.DYNAMIC);
+		IEntity eigene = SCR_PlayerController.GetLocalControlledEntity();
+		if (eigene && vector.Distance(eigene.GetOrigin(), GetOrigin()) > UMKREIS_M * 2)
+			GetWorld().QueryEntitiesBySphere(eigene.GetOrigin(), UMKREIS_M, SchreibeGefundene, null, EQueryEntitiesFlags.DYNAMIC);
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! Alle 5 s: Wie viele Figuren hat der Client vor Augen? Sonst hieße eine gute Bildzeit vielleicht nur, dass er wegschaut
+	protected void SchreibeBlick()
+	{
+		if (m_iTaktMs - m_iUhrMs < UHR_MS / 2)
+			return;
+		
+		m_iUhrMs = m_iTaktMs;
+		m_iFiguren = 0;
+		m_iImBlick = 0;
+		GetWorld().GetCurrentCamera(m_aKamera);
+		GetWorld().QueryEntitiesBySphere(GetOrigin(), UMKREIS_M, ZaehleImBlick, null, EQueryEntitiesFlags.DYNAMIC);
+		EV_Mess.Schreibe(string.Format("BLICK figuren=%1 im_blick=%2 x=%3 z=%4", m_iFiguren, m_iImBlick, m_aKamera[3][0], m_aKamera[3][2]));
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! \return immer true, damit die Suche weitergeht
+	protected bool ZaehleImBlick(IEntity gefunden)
+	{
+		if (!SCR_ChimeraCharacter.Cast(gefunden))
+			return true;
+		
+		m_iFiguren++;
+		vector richtung = gefunden.GetOrigin() - m_aKamera[3];
+		richtung.Normalize();
+		if (vector.Dot(richtung, m_aKamera[2]) > 0.75)
+			m_iImBlick++;
+		
+		return true;
 	}
 	
 	//------------------------------------------------------------------------------------------------
@@ -614,6 +843,13 @@ class EV_Netzlauf : GenericEntity
 				verletzt++;
 		}
 		
-		EV_Mess.Schreibe(text + string.Format(" x=%1 y=%2 z=%3 blutend=%4 verletzt=%5", ort[0], ort[1], ort[2], blutend, verletzt));
+		// Gleiches nicht viermal je Sekunde, sonst schreibt der Client bei 40 Figuren mehr, als er zeigt
+		string stand = text + string.Format(" blutend=%1 verletzt=%2", blutend, verletzt);
+		if (rolle == "client" && m_mZuletzt.Get(kennung) == stand && m_iTaktMs - m_mZuletztMs.Get(kennung) < WIEDERHOLE_MS)
+			return;
+		
+		m_mZuletzt.Set(kennung, stand);
+		m_mZuletztMs.Set(kennung, m_iTaktMs);
+		EV_Mess.Schreibe(stand + string.Format(" x=%1 y=%2 z=%3", ort[0], ort[1], ort[2]));
 	}
 }

@@ -41,10 +41,10 @@ Nichts davon ist gebaut. Fest vorgesehen ist nur K1, der Rest hängt an einer Me
 | Nr | Was | Wann |
 |---|---|---|
 | K1 | **Tourniquet abnehmen weckt.** Mod-Plan, Abschnitt 4: "Eine Behandlung weckt immer." In unserem vorhandenen `SetTourniquettedGroup(ECharacterHitZoneGroup, bool)` (`SV`:316): War eines dran und wird es auf dem Server abgenommen, endet die Pause, außer die Mod heilt die Figur gerade selbst. Kein neuer Eingriff | immer |
-| K2 | **Ruckler bei der ersten Figur.** Gemessen in Schritt 4: 90 bis 112 ms. Zivilist und Gruppe beim Start laden und festhalten statt je Figur neu (`EZ`:50, 68). Ob das hilft, ist eine Vermutung, einen offiziellen Weg zum Vorladen gibt es nicht | nur wenn L5 eine Besserung zeigt |
+| K2 | **Entfällt, L5 zeigt keine Besserung (01.01.2027).** Ruckler bei der ersten Figur. Gemessen in Schritt 4: 90 bis 112 ms. Zivilist und Gruppe beim Start laden und festhalten statt je Figur neu (`EZ`:50, 68). Ob das hilft, ist eine Vermutung, einen offiziellen Weg zum Vorladen gibt es nicht | nur wenn L5 eine Besserung zeigt |
 | K3 | **Marker wartet auf den Spielstand:** erst beginnen, wenn `GetState()` mindestens `ACTIVE` ist | nur wenn S5 doppelte Figuren zeigt |
 | K4 | **Zwei Game Master beim Gastgeber:** unser Zurücksetzen in `Clean()` nur, wenn das eigene Fenster zu ist | nur wenn G7 es zeigt |
-| K5 | **Abstandssuche billiger:** je Takt nur ein Viertel der Pausierten | nur wenn L4 über der Grenze liegt |
+| K5 | **Entfällt, L4 liegt unter der Grenze (01.01.2027).** Abstandssuche billiger: je Takt nur ein Viertel der Pausierten | nur wenn L4 über der Grenze liegt |
 | K6 | **Pause mitspeichern:** ein eigener Eintrag im Spielstand je Figur, angewendet, nachdem die Gruppe ihre KI eingeschaltet hat. Neue Funktion mit eigenem Plan, nach ACE und dem Spiel machbar, aber nicht klein | entscheidet der Nutzer zu Stopp 2, wenn S1 bis S7 zeigen, was das Spiel selbst zurückbringt |
 
 Dazu der Kommentar `FE`:38: Er nennt nur "ohne Server", es gilt auch für den Gastgeber.
@@ -67,12 +67,15 @@ Diag und normale Ausgabe verbinden sich nicht. Mitspieler können also nie Teil 
 |---|---|
 | `mod/Scripts/Game/EV/Ace/EV_Schadensverwaltung.c` | K1 |
 | `mod/Scripts/Game/EV/Editor/EV_Fenster.c` | nur der Kommentar |
-| `mod-test/Scripts/Game/EV_Test/EV_Netzlauf.c` | Server baut die Fälle auf und schreibt ihre Werte. Jeder Client schreibt im selben Takt, was er von denselben Figuren sieht |
+| `mod-test/Scripts/Game/EV_Test/EV_Netzlauf.c` | Rahmen aller Läufe und die Probe: Uhr, Figuren, Anfang und Ende. Der Server schreibt die Werte der Figuren, jeder Client, was er von denselben Figuren sieht |
+| `.../EV_Lauf.c` | Grundlage eines Laufs: Zeitmarken, Prüfungen (`PRUEF` im Log), Behandeln, Kontrollfigur, Bildzähler |
+| `.../EV_LaufNetz.c` | 6.1. Die Nachholliste läuft daneben mit, sie braucht keinen Spieler |
+| `.../EV_LaufFern.c`, Welt `EV_Fernwelt.ent` auf Arland mit Kopf | N6, denn die flache Testkarte ist nur 200 m breit |
 | `mod-test/Scripts/Game/EV_Test/EV_TestEinstellungen.c` | Den Ersatzkopf bekommt ACE nur noch in der Workbench. Auf einem Server hätte er den Kopf aus `-MissionHeader` verdrängt und E6 verfälscht |
-| `.../EV_Handgriffe.c` | Reihe pausierter Figuren mit Abstand 0 und Schild. Schreibt, wer wann wodurch geweckt wurde |
-| `.../EV_Spielstandlauf.c` | baut auf, speichert per `SaveGameManager.RequestSavePoint(ESaveGameType type, string displayName, ESaveGameRequestFlags flags, SaveGameOperationCallback callback)` (`SaveGameManager.c`:42), vergleicht nach dem Laden |
-| `.../EV_Leistungslauf.c` | Bildzeiten je Abschnitt, Kosten einzelner Aufrufe |
-| `.../EV_Nachholliste.c` | die Einzelfälle aus 6.6 |
+| `.../EV_Handgriffe.c` (noch nicht geschrieben, Lauf 2) | Reihe pausierter Figuren mit Abstand 0 und Schild. Schreibt, wer wann wodurch geweckt wurde |
+| `.../EV_LaufSpielstand.c`, Welt `EV_Markerwelt.ent` mit Kopf | baut auf, speichert per `SaveGameManager.RequestSavePoint(ESaveGameType type, string displayName, ESaveGameRequestFlags flags, SaveGameOperationCallback callback)` (`SaveGameManager.c`:42), vergleicht nach dem Laden |
+| `.../EV_LaufLeistung.c` | Bildzeiten je Abschnitt, Kosten einzelner Aufrufe, erste Figur (L5), Massenlage 100 (L8) |
+| `.../EV_LaufNachhol.c` | die Einzelfälle aus 6.6, dazu K1 und der Lauf mit Herzstillstand für KI (E6) |
 | `mod-test/Worlds/EV/EV_Netzwelt.ent`, `mod-test/Missions/EV_Netzwelt.conf`, `EV_Netzwelt_Herz.conf` | eine Welt für alle Läufe, welcher läuft, sagt ein eigener Startparameter (`System.GetCLIParam(string param, out string val)`, `System.c`:33). Der zweite Kopf hat `m_bCardiacArrestForAIEnabled 1` |
 | `werkzeug/netz.mjs`, `ev netz start / stop / log / vergleich`, Gegenprobe in `werkzeug/test/` | eigenen Server und Clients starten und nur diese beenden, Logs je Programm lesen, Server und Client nebeneinanderstellen. Der Server ist im eigenen Netz erreichbar (`-bindIP` wirkt nicht), `--clients=0` lässt den Gastgeber selbst spielen, die Profile liegen in `.wz/netz/`. Ohne `--ruhig` (Ja des Nutzers) startet nichts, neben einer Workbench nur mit `--daneben` |
 
@@ -92,11 +95,11 @@ Auf dem Server und auf dem Client schreibt je ein Messhelfer. Zugeordnet wird ü
 |---|---|---|---|---|---|
 | N0 | Server ohne unsere Figuren | System der Mod an oder aus | aus (`VS`:50-53, 160-161) | keine | 10 s |
 | N1 | `T1_Oberschenkel` pausiert, Client ist schon da | Faktor, eingefroren, Blut, Zustand auf beiden Seiten | 0 / ja / 75 % / wach, auf dem Client wie auf dem Server. Über 3 min unverändert | Blut Server ±0,1 Punkte, Client ±2 Punkte (die Engine sichert Trefferzonen dort nicht zu, `HitZone.c`:50-53) | 3 min |
-| N2 | dieselbe Figur, zweiter Client tritt erst nach 4 min bei | wie N1, 10 s nach dem Beitritt | wie N1 (`RplProp`) | wie N1 | läuft mit |
+| N2 | dieselbe Figur, der Client tritt erst nach 4 min bei (ein zweiter geht auf einem PC nicht, dasselbe Steam-Konto) | wie N1, 10 s nach dem Beitritt | wie N1 (`RplProp`) | wie N1 | läuft mit |
 | N3 | Spielerfigur des Clients wird auf 4,5 m gestellt | wann der Server weckt, wann der Client Faktor 1 meldet, Tod | sofort geweckt (Takt 0,25 s, `VS`:8), tot nach 1:22 (Schritt 2) | wecken ≤ 1 s, Client ≤ 1 s später, Tod ±5 s | 2 min |
 | N4 | `T3_Unterarm` verlangsamt | Faktor auf dem Client, Blutverlust in 2 min | 0,1, ein Zehntel von `K` (Schritt 1) | ±10 % | 2 min |
 | N5 | `K` mit den Wunden von `T1_Oberschenkel` | Faktor, Tod | überall 1, tot wie in Schritt 2 gemessen | ±5 s | 2 min |
-| N6 | `T1_Bauch` pausiert, 3 km entfernt. Client wird danach auf 50 m gebracht | sieht der Client die Figur vorher, und was danach | vorher nicht da, danach wie N1. Entfernen und Neuanlegen macht die Engine, nur vermutet | wie N1 | 1 min |
+| N6 | `T1_Bauch` pausiert, 2,8 km entfernt (Arland, eigener Lauf `fern`). Client wird danach auf 50 m gebracht | sieht der Client die Figur vorher, und was danach | vorher nicht da, danach wie N1. Entfernen und Neuanlegen macht die Engine, nur vermutet | wie N1 | 1 min |
 | N7 | Blick auf N1 mit Client 1 und Client 2 | Blut auf Kleidung, Blutpartikel, Lage | Client 2 sieht weniger oder kein Blut auf der Kleidung (`SV`:857-863), sonst gleich | nur Optik, Bild je Client | Blick des Nutzers, 1 min |
 | N8 | Massenlage 25, **bevor** jemand beitritt | Zahl und Klassen | 25 nach 25 bis 28 s, 4 / 6 / 10 / 2 / 3 (Schritt 4) | keine | 30 s |
 | N9 | Client tritt bei, während eine Figur noch einrechnet | Faktor, eingefroren | 0 / nein, nach dem Ende 0 / ja (`SV`:667-675) | ≤ 1 s | 1 min |
@@ -174,7 +177,7 @@ Ein Pausierter müsste billiger sein als ein gesunder NPC, weil seine KI aus ist
 | L8 | Massenlage 100 entsteht, Client schaut hin | längstes Bild auf dem Client, Anzahl, Klassen | 100 nach 100 bis 105 s, eine je Sekunde, 16 / 24 / 40 / 8 / 12 (Anteile 4 / 6 / 10 / 2 / 3) | wie L5 |
 | L9 | eine Figur bleibt die ganze Zeit pausiert, abseits | Blut, Speicher des Servers (`-logStats`) | unverändert nach 30 min, Speicher wächst nicht weiter | ±0,1 Punkte |
 
-Jeder Abschnitt dauert 60 s, L1 bis L3 laufen zweimal. Uhr ist `System.GetTickCount()`, denn die Zeitscheibe des Spiels endet bei 0,1 s (Fehlerkatalog V29). Der Server läuft bei L1 bis L3 ohne Bildgrenze, sonst sähe man die Last nicht. Zusammen rund 50 min ohne den Nutzer, der PC muss dabei in Ruhe gelassen werden.
+Jeder Abschnitt dauert 20 s und kommt viermal, im Wechsel gesund, pausiert, wach und `K` (geplant waren 60 s zweimal): Kurz und oft zeigt besser, ob der Rechner zwischendurch langsamer wird, und ist eher fertig. Server und Client werden in einem Lauf gemessen, L1 bis L3 und L6 also zugleich. `K` liegt dabei wie die Verwundeten und hat wie sie keine KI, sonst vergliche man die KI mit. Uhr ist `System.GetTickCount()`, denn die Zeitscheibe des Spiels endet bei 0,1 s (Fehlerkatalog V29). Server und Client laufen dabei ohne Bildgrenze, sonst sähe man die Last nicht. Zusammen rund 30 min ohne den Nutzer, der PC muss dabei in Ruhe gelassen werden.
 Absolut gelten die Zahlen nur für diesen PC, auf dem Server und Client zugleich laufen. Der Vergleich gilt auch anderswo. Eine Zahl für die Netzlast gibt das Spiel nicht her, sie ist oben nur gerechnet.
 
 ### 6.6 Nachholliste (Lauf 5, allein, kein Mitspieler)
@@ -187,8 +190,8 @@ Alles, was in `docs/grenzen.md` unter "Nicht geprüft" steht und kein Netz brauc
 | E2 | `Wecke` und Verband 20 s nach `Setze` | bricht das Einrechnen ab, tot 1:22 nach dem Wecken (`docs/skript.md`, "Was nach Setze geschieht") | ±10 s | 2 min |
 | E3 | Pausierter bekommt einen zweiten Fall mit `m_bPause` aus | läuft nach 5 s ohne Pause | ±1 s | 1 min |
 | E4 | Szenario-Aktion auf einen Layer mit drei Slots und auf eine Liste | alle drei verwundet, im Skript so gelesen | keine | 1 min |
-| E5 | `m_fEinrechnenS` 20 und 120, Tempo 0,25 | Ende nach 20 und 120 s, ein Viertel des Blutverlusts von `K` | ±1 s, ±10 % | 3 min |
-| E6 | Kopf `EV_Netzwelt_Herz.conf`: NPC mit Herzstillstand für KI, `T1_Oberschenkel` | wie ein Spieler: Herzstillstand 1:23, tot 2:03 (übertragen von P1). Mit Wiederbelebung später | ±5 s / ±10 s | 4 min |
+| E5 | `m_fEinrechnenS` 20 und 120, Tempo 0,25 | Ende nach 20 und 120 s, ein Viertel des Blutverlusts von `K` | 0 bis +2 s (ACE rechnet jede Figur nur einmal je Sekunde), ±10 % | 3 min |
+| E6 | Kopf `EV_Netzwelt_Herz.conf`: NPC mit Herzstillstand für KI, `T1_Oberschenkel` | wie ein Spieler: Herzstillstand 1:23, tot 2:03 (übertragen von P1). Mit Tourniquet, Kochsalz und Wiederbelebung (sechs Figuren, ACE würfelt) überlebt ein Teil | ±5 s / ±10 s | 4 min |
 | E7 | Server nur mit `mod/`, ohne ACE Medical Hitzones, Fall von Hand gesetzt | keine Fehlerzeile. Die Zeit ist nicht gerechnet, sie muss über 45 s liegen | - | 5 min, Nutzer |
 | E8 | kleine Mod in `.wz/`, die `Vorlagen.conf` überschreibt | Liste im Fenster und am Marker ist die neue | keine | 3 min |
 | E9 | Server startet zusätzlich mit GameMasterEnhanced, NIRE Advanced GM und Advanced Medical Interface, ein Fall wird gesetzt und geweckt | keine Fehlerzeile mit `EV_`, Werte wie ohne diese Mods (Abschnitt 2, "Andere Mods") | wie N3 | 3 min |
@@ -226,8 +229,8 @@ Nicht Teil dieses Schritts. Bis der Nutzer davon berichtet, steht es in der Doku
 | Probe | das Unsicherste: startet ein Server, kommen ein und zwei Clients hinein, laden Spielstand und Messhelfer | 15 min | 10 min, Meldung der Windows-Firewall bestätigen | 0 |
 | 1 Netz | 6.1 | 12 min | 1 min für N7 | 0 |
 | 2 Hand | 6.2 und 6.3, der Verlauf für G3 entsteht nebenher | 35 min | 35 min am Client | 0 |
-| 3 Spielstand | 6.4 | 16 min | - | 0 |
-| 4 Leistung | 6.5 | 50 min | -, PC in Ruhe lassen | 0 |
+| 3 Spielstand | 6.4 | 14 min, gemessen | - | 0 |
+| 4 Leistung | 6.5 | 2 mal 17 min, L5 und L8 11 min, L9 30 min, gemessen | -, PC in Ruhe lassen | 0 |
 | 5 Nachholliste | 6.6 | 23 min | 5 min für E7 | 0 |
 | Nachtlauf | x10-Zeiten | 2:50 h | - | 0 |
 

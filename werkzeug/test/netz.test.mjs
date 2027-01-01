@@ -1,6 +1,6 @@
 // Gegenproben zu ev netz: nichts Fremdes beenden, nicht ungefragt starten, Abweichungen zwischen Server und Client finden
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { parameter, ausProzessen, netzGrund, messzeilen, vergleiche, profil, urteil, programm } from '../netz.mjs';
+import { parameter, ausProzessen, netzGrund, messzeilen, vergleiche, profil, urteil, programm, pruefungen, stoerung } from '../netz.mjs';
 
 const zeile = r => `"x.exe" -client 127.0.0.1 -profile ${profil(r)} -evLauf probe`, P = L => JSON.stringify(L);
 test('eigen nur mit passender Nummer und passendem Profilordner', () => {
@@ -53,3 +53,21 @@ test('Urteil: Ende allein ist kein Erfolg', () => {
   const B = M('10:00:00.000', 'NETZ_BEREIT lauf=probe'), E = M('10:01:00.000', 'NETZ_ENDE'), F = M('10:00:59.000', 'FEHLER NAH nicht geweckt'); assert.equal(urteil([B, E].join('\n')), null);
   assert.match(urteil([B, F, E].join('\n')), /meldet: FEHLER NAH nicht geweckt$/); assert.match(urteil([B, F, E].join('\n')), /FEHLER/); assert.match(urteil(B), /nicht bis zum Ende/); assert.match(urteil(''), /nie bereit/);
 });
+test('Reiner Server ohne Client nur mit --rein', () => {
+  assert.match(programm({ rolle: 'server', clients: 0, rein: true }), /ArmaReforgerServerDiag\.exe$/); const p = parameter({ rolle: 'server', lauf: 'nachhol', clients: 0, rein: true }); assert.ok(!p.includes('-window')); assert.equal(p[p.indexOf('-evClients') + 1], '0');
+});
+test('Bildgrenze: nur wo Bildzeiten gemessen werden, läuft alles ohne', () => {
+  for (const rolle of ['server', 'client1']) { assert.ok(parameter({ rolle, lauf: 'netz' }).includes('-maxFPS')); assert.ok(!parameter({ rolle, lauf: 'leistung' }).includes('-maxFPS')); }
+});
+test('Zusätzliche Mods und Variante', () => {
+  const p = parameter({ rolle: 'server', lauf: 'erste', fall: 'mod', dazu: 'AAAA,BBBB' }), nach = n => p[p.indexOf(n) + 1]; assert.match(nach('-addons'), /^[0-9A-F]{16},AAAA,BBBB$/); assert.equal(nach('-evFall'), 'mod'); assert.match(nach('-addonsDir'), /\.wz$/);
+  const ohne = parameter({ rolle: 'server', lauf: 'netz' }); assert.ok(!ohne.includes('-evFall')); assert.match(ohne[ohne.indexOf('-addons') + 1], /^[0-9A-F]{16}$/); assert.doesNotMatch(ohne[ohne.indexOf('-addonsDir') + 1], /\.wz/);
+});
+test('Prüfungen: schlechte werden genannt, auch ohne Feld gut', () => {
+  const r = pruefungen([M('10:00:00.000', 'PRUEF fall=N3 was=tod_s ist=82.1 soll=82 erlaubt=5 gut=1'), M('10:00:01.000', 'PRUEF fall=N8 was=anzahl ist=24 soll=25 erlaubt=0 gut=0'), M('10:00:02.000', 'PRUEF fall=N9 was=x ist=1')].join('\n'));
+  assert.equal(r.gut, 1); assert.equal(r.schlecht.length, 2); assert.match(r.schlecht[0], /^N8 anzahl: 24, erwartet 25$/);
+});
+test('Skriptfehler beendet den Lauf, auch wenn das Ende noch kommt', () => {
+  const B = M('10:00:00.000', 'NETZ_BEREIT lauf=herz'), E = M('10:01:00.000', 'NETZ_ENDE'), V = '10:00:30.000   SCRIPT    (E): Virtual Machine Exception\r\n\r\nReason: salineBagSlot already contained some item\r\n'; assert.match(urteil([B, V, E].join('\n')), /Skriptfehler.*salineBagSlot/); assert.equal(urteil([B, E].join('\n')), null);
+});
+test('Bildschirm aus oder an wird nach einem Leistungslauf gemeldet', () => { assert.match(stoerung('22:44:45\r\n23:19:43\r\n'), /22:44:45, 23:19:43/); assert.equal(stoerung(''), null); assert.equal(stoerung('Get-WinEvent : nichts'), null); });
