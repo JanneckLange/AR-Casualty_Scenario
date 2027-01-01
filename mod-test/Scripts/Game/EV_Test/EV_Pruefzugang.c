@@ -139,6 +139,26 @@ modded class EV_Ueberblick
 	}
 	
 	//------------------------------------------------------------------------------------------------
+	//! Was zu lesen ist, damit Marken und Zeilen ohne Bild zu prüfen sind
+	string EV_GetTexte()
+	{
+		string liste;
+		foreach (string name, TextWidget text : m_mTexte)
+		{
+			if (m_Benutzt.Contains(name))
+				liste += text.GetText() + " | ";
+		}
+		
+		return liste;
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	static string EV_GetStufe(notnull EV_Massnahme massnahme)
+	{
+		return GetWirkstufe(massnahme);
+	}
+	
+	//------------------------------------------------------------------------------------------------
 	//! \return null bis zur ersten Antwort des Servers
 	EV_Lage EV_GetLage()
 	{

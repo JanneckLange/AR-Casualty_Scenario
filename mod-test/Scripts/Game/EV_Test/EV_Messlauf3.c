@@ -14,7 +14,6 @@ class EV_Messlauf3 : EV_Messlauf2
 	protected static const ResourceName RIECHSALZ = "{58CF3AB87C441295}Prefabs/Items/Medicine/AmmoniumCarbonatePackage/ACE_Medical_AmmoniumCarbonatePackage.et";
 	protected static const ResourceName EPINEPHRIN = "{5B2FD067D70C1E8F}Prefabs/Items/Medicine/EpinephrineInjection/ACE_Medical_EpinephrineInjection.et";
 	protected static const ResourceName PHENYLEPHRIN = "{9BBA766CD869002C}Prefabs/Items/Medicine/PhenylephrineInjection/ACE_Medical_PhenylephrineInjection.et";
-	protected static const float PROBE_S = 305;
 	
 	[Attribute("0", UIWidgets.CheckBox, "An: Messlauf, Fenster und Überblick gehen von selbst auf. Aus: Figuren zum Ausprobieren von Hand")]
 	protected bool m_bVonSelbst;
@@ -33,7 +32,14 @@ class EV_Messlauf3 : EV_Messlauf2
 	//------------------------------------------------------------------------------------------------
 	override protected float GetWartezeitS()
 	{
-		return PROBE_S;
+		return GetMessungS();
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! So lange bedient der Lauf sich selbst
+	protected float GetMessungS()
+	{
+		return 305;
 	}
 	
 	//------------------------------------------------------------------------------------------------
@@ -116,38 +122,63 @@ class EV_Messlauf3 : EV_Messlauf2
 		NeuVonHand("Mehrfach", EV_Verwundung.AusVorlage("T4_Mehrfach"));
 		NeuVonHand("Tot", EV_Verwundung.AusVorlage("Tot"));
 		
-		fall = new EV_Verwundung();
-		fall.m_fSchmerz = 0.4;
-		fall.m_fEinrechnenS = 5;
-		NeuVonHand("Schmerz", fall);
+		NeuVonHand("Schmerz", Kurz(NurSchmerz()));
 		
 		// Zweite Reihe: einer wird von selbst versorgt, einer stirbt ohne Hilfe
-		fall = new EV_Verwundung();
-		fall.SetzeWunde("LThigh", EV_Verwundung.WUNDE_SCHWER);
-		fall.SetzeWunde("RForearm", EV_Verwundung.WUNDE_MITTEL);
-		fall.SetzeWunde("LForearm", EV_Verwundung.WUNDE_MITTEL);
-		fall.m_bBewusstlos = true;
-		NeuVonHand("Versorgt", fall);
-		
-		fall = EV_Verwundung.AusVorlage("T1_Oberschenkel");
-		fall.m_bPause = false;
-		fall.m_fEinrechnenS = 5;
-		NeuVonHand("Stirbt", fall);
+		NeuVonHand("Versorgt", DreiWunden());
+		NeuVonHand("Stirbt", Kurz(Vorlage("T1_Oberschenkel", false)));
 		
 		// Zum Beispiel für die Mehrfachauswahl. Der erste bekommt Morphin, K2 kommt in eine Gruppe
 		Gesund("Gesund2");
 		Gesund("Gesund3");
 		Gesund("K2");
 		
-		// Nur eine kleine Wunde, damit er alle 20 Behandlungen erlebt
-		fall = new EV_Verwundung();
-		fall.SetzeWunde("LForearm", EV_Verwundung.WUNDE_LEICHT);
-		fall.m_fEinrechnenS = 5;
-		NeuVonHand("Liste", fall);
-		
+		NeuVonHand("Liste", Kurz(KleineWunde()));
+		NimmHelfer();
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	protected void NimmHelfer()
+	{
 		m_Helfer = Neu("Helfer");
 		m_Helfer.m_sPrefab = SANITAETER;
 		m_Helfer.SetzePlatz(-10, -20);
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	protected EV_Verwundung NurSchmerz()
+	{
+		EV_Verwundung fall = new EV_Verwundung();
+		fall.m_fSchmerz = 0.4;
+		return fall;
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	protected EV_Verwundung DreiWunden()
+	{
+		EV_Verwundung fall = new EV_Verwundung();
+		fall.SetzeWunde("LThigh", EV_Verwundung.WUNDE_SCHWER);
+		fall.SetzeWunde("RForearm", EV_Verwundung.WUNDE_MITTEL);
+		fall.SetzeWunde("LForearm", EV_Verwundung.WUNDE_MITTEL);
+		fall.m_bBewusstlos = true;
+		return fall;
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! Nur eine kleine Wunde, damit er alle 20 Behandlungen erlebt
+	protected EV_Verwundung KleineWunde()
+	{
+		EV_Verwundung fall = new EV_Verwundung();
+		fall.SetzeWunde("LForearm", EV_Verwundung.WUNDE_LEICHT);
+		return fall;
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! Das kürzeste Einrechnen
+	protected EV_Verwundung Kurz(notnull EV_Verwundung fall)
+	{
+		fall.m_fEinrechnenS = 5;
+		return fall;
 	}
 	
 	//------------------------------------------------------------------------------------------------
@@ -297,6 +328,12 @@ class EV_Messlauf3 : EV_Messlauf2
 		Verwunde("M2c", "Chest", 0.6);
 		
 		SchreibeBlutschwellen();
+		Plane();
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	protected void Plane()
+	{
 		PlaneProbe1();
 	}
 	
@@ -364,8 +401,8 @@ class EV_Messlauf3 : EV_Messlauf2
 		Fenster(100, "F7", "F7");
 		
 		// U3 ist ab rund 63 s fertig eingerechnet. Der Game Master hat hier noch keine eigene Figur
-		spaeter.CallLater(UebernimmU3, 106000);
-		spaeter.CallLater(GibU3Frei, 126000);
+		spaeter.CallLater(Uebernimm, 106000, false, "U3");
+		spaeter.CallLater(GibFrei, 126000, false, "U3");
 		
 		// F1 ist bei rund 91 s eingerechnet, der Verlauf beginnt mit dem Wecken
 		Zeige(130, "F1");
@@ -374,7 +411,7 @@ class EV_Messlauf3 : EV_Messlauf2
 		Zeige(142, "Fahrzeug");
 		Fenster(146, "F1Wecken", "F1");
 		
-		spaeter.CallLater(MachP1ZumSpieler, 150000);
+		spaeter.CallLater(MachZumSpieler, 150000, false, "P1");
 		Fenster(152, "P1", "");
 		
 		// Nur das Blut geändert: Die Pause bleibt
@@ -393,7 +430,7 @@ class EV_Messlauf3 : EV_Messlauf2
 		spaeter.CallLater(SchreibeAlle, 104500);
 		spaeter.CallLater(SchreibeAlle, 140000);
 		spaeter.CallLater(SchreibeAlle, 164000);
-		spaeter.CallLater(SchreibeAlle, (PROBE_S - 5) * 1000);
+		spaeter.CallLater(SchreibeAlle, 300000);
 	}
 	
 	//------------------------------------------------------------------------------------------------
@@ -442,15 +479,21 @@ class EV_Messlauf3 : EV_Messlauf2
 				return GetGame().GetGameMode();
 			
 			case "P1":
-			{
-				// Wie aus der Spielerliste
-				SCR_PlayerDelegateEditorComponent spieler = SCR_PlayerDelegateEditorComponent.Cast(SCR_PlayerDelegateEditorComponent.GetInstance(SCR_PlayerDelegateEditorComponent));
-				if (spieler)
-					return spieler.GetDelegate(m_iSpielerNummer);
-			}
+				return GetStellvertreter();
 		}
 		
 		return null;
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! Der Eintrag in der Spielerliste
+	protected SCR_EditablePlayerDelegateComponent GetStellvertreter()
+	{
+		SCR_PlayerDelegateEditorComponent spieler = SCR_PlayerDelegateEditorComponent.Cast(SCR_PlayerDelegateEditorComponent.GetInstance(SCR_PlayerDelegateEditorComponent));
+		if (!spieler)
+			return null;
+		
+		return SCR_EditablePlayerDelegateComponent.Cast(spieler.GetDelegate(m_iSpielerNummer));
 	}
 	
 	//------------------------------------------------------------------------------------------------
@@ -467,7 +510,7 @@ class EV_Messlauf3 : EV_Messlauf2
 		}
 		
 		array<Managed> eintraege = {};
-		if (figuren.IsEmpty() && GetGegenstand(name))
+		if (GetGegenstand(name))
 			eintraege.Insert(GetGegenstand(name));
 		
 		foreach (string figur : figuren)
@@ -805,46 +848,47 @@ class EV_Messlauf3 : EV_Messlauf2
 	}
 	
 	//------------------------------------------------------------------------------------------------
-	protected void UebernimmU3()
+	protected void Uebernimm(string name)
 	{
 		SCR_PlayerController steuerung = SCR_PlayerController.Cast(GetGame().GetPlayerController());
-		if (!steuerung)
+		EV_Messfigur figur = FindeFigur(name);
+		if (!steuerung || !figur.m_Figur)
 			return;
 		
-		EV_Mess.Schreibe(string.Format("UEBERNEHMEN U3 eigeneFigur=%1 zeit=%2", steuerung.GetMainEntity() != null, GetZeit()));
-		steuerung.SetPossessedEntity(FindeFigur("U3").m_Figur);
-		SchreibeZusatz(FindeFigur("U3"), "UEBERNOMMEN", GetZeit());
+		EV_Mess.Schreibe(string.Format("UEBERNEHMEN %1 eigeneFigur=%2 zeit=%3", name, steuerung.GetMainEntity() != null, GetZeit()));
+		steuerung.SetPossessedEntity(figur.m_Figur);
+		SchreibeZusatz(figur, "UEBERNOMMEN", GetZeit());
 	}
 	
 	//------------------------------------------------------------------------------------------------
-	protected void GibU3Frei()
+	protected void GibFrei(string name)
 	{
 		SCR_PlayerController steuerung = SCR_PlayerController.Cast(GetGame().GetPlayerController());
-		if (!steuerung)
+		EV_Messfigur figur = FindeFigur(name);
+		if (!steuerung || !figur.m_Figur)
 			return;
 		
-		EV_Messfigur figur = FindeFigur("U3");
 		SchreibeZusatz(figur, "VOR_FREIGABE", GetZeit());
 		steuerung.SetPossessedEntity(null);
-		EV_Mess.Schreibe(string.Format("FREIGEGEBEN U3 haengtNoch=%1 zeit=%2", steuerung.GetControlledEntity() == figur.m_Figur, GetZeit()));
+		EV_Mess.Schreibe(string.Format("FREIGEGEBEN %1 haengtNoch=%2 zeit=%3", name, steuerung.GetControlledEntity() == figur.m_Figur, GetZeit()));
 	}
 	
 	//------------------------------------------------------------------------------------------------
-	protected void MachP1ZumSpieler()
+	protected void MachZumSpieler(string name)
 	{
 		SCR_PlayerController steuerung = SCR_PlayerController.Cast(GetGame().GetPlayerController());
-		IEntity figur = FindeFigur("P1").m_Figur;
+		IEntity figur = FindeFigur(name).m_Figur;
 		if (!steuerung || !figur)
 			return;
 		
 		steuerung.SetInitialMainEntity(figur);
 		
 		// Nach einem echten Einstieg erfährt der Stellvertreter es über OnSpawnServer, hier nicht
-		SCR_EditablePlayerDelegateComponent stellvertreter = SCR_EditablePlayerDelegateComponent.Cast(GetGegenstand("P1"));
+		SCR_EditablePlayerDelegateComponent stellvertreter = GetStellvertreter();
 		if (stellvertreter)
 			stellvertreter.SetControlledEntity(figur);
 		
-		EV_Mess.Schreibe(string.Format("SPIELERFIGUR P1 ace=%1 gesteuert=%2 zeit=%3", ACE_EntityUtils.IsPlayer(figur), steuerung.GetControlledEntity() == figur, GetZeit()));
+		EV_Mess.Schreibe(string.Format("SPIELERFIGUR %1 ace=%2 gesteuert=%3 zeit=%4", name, ACE_EntityUtils.IsPlayer(figur), steuerung.GetControlledEntity() == figur, GetZeit()));
 	}
 	
 	//------------------------------------------------------------------------------------------------
@@ -895,6 +939,7 @@ class EV_Messlauf3 : EV_Messlauf2
 		EV_Mess.Schreibe(string.Format("ANORDNUNG %1 %2 zuBreit=%3", name, panel.EV_GetAnordnung(), ueberblick.EV_GetZuBreite()));
 		EV_Mess.Schreibe(string.Format("UEBERBLICK_IST %1 %2", name, LageAlsText(lage)));
 		EV_Mess.Schreibe(string.Format("UEBERBLICK_SOLL %1 %2", name, LageAlsText(soll)));
+		EV_Mess.Schreibe(string.Format("TEXTE %1 %2", name, ueberblick.EV_GetTexte()));
 		panel.ResetInfo();
 	}
 	
@@ -943,8 +988,9 @@ class EV_Messlauf3 : EV_Messlauf2
 			
 			string zeile = string.Format("WERTE_%1 %2 figur=%3 eintrag=%4 pause=%5 abstand=%6 faktor=%7 blut=%8", art, anlass, name, verwaltung.EV_IstVerwundeter(), verwaltung.EV_BleibtPausiert(), verwaltung.EV_GetWeckRadius(),
 				verwaltung.EV_GetZeitfaktorWach(), verwaltung.GetBloodHitZone().GetHealthScaled().ToString(-1, 4));
-			zeile += string.Format(" ptx=%1 span=%2 zunge=%3 erbr=%4 bewusstlos=%5 schmerz=%6 zonen=", verwaltung.EV_GetPneumothorax(), verwaltung.EV_HatSpannungspneumothorax(), verwaltung.EV_IstZungeVerlegt(), verwaltung.EV_HatErbrochen(),
+			zeile += string.Format(" ptx=%1 span=%2 zunge=%3 erbr=%4 bewusstlos=%5 schmerz=%6", verwaltung.EV_GetPneumothorax(), verwaltung.EV_HatSpannungspneumothorax(), verwaltung.EV_IstZungeVerlegt(), verwaltung.EV_HatErbrochen(),
 				verwaltung.EV_IstBewusstlos(), verwaltung.EV_GetSchmerz().ToString(-1, 3));
+			zeile += string.Format(" blutung=%1 tot=%2 zonen=", verwaltung.GetBloodHitZone().GetTotalBleedingAmount().ToString(-1, 2), verwaltung.GetState() == EDamageState.DESTROYED);
 			
 			foreach (string zone : EV_Fensterwerte.ZONEN)
 			{
@@ -975,7 +1021,7 @@ class EV_Messlauf3 : EV_Messlauf2
 	{
 		super.Messe(jetzt);
 		
-		if (m_bProbeGemeldet || jetzt - m_fBeginn < PROBE_S)
+		if (m_bProbeGemeldet || jetzt - m_fBeginn < GetMessungS())
 			return;
 		
 		m_bProbeGemeldet = true;

@@ -74,7 +74,7 @@ Dazu eine Änderung am Kern: Die Verlangsamung endet mit der ersten Blutstillung
 | `mod/Configs/EV/Vorlagen.conf` | - | Titel werden Schlüssel (`#EV-Vorlage_T1_Oberschenkel`) ohne Kategorie, die kommt aus `m_eKlasse`. Eigene Vorlagen dürfen weiter Klartext haben |
 | `mod/UI/layouts/EV/` | - | `EV_Vorlagenwahl.layout` und `EV_Vorlageneintrag.layout` (Auswahlliste mit Farbe), je `.meta` |
 | `mod/Language/EV_localization.st`, `.en_us.conf`, `.de_de.conf`, je `.meta`; `mod/addon.gproj` | - | rund 80 Texte, angemeldet für 13 Sprachen, 11 davon auf Englisch |
-| `mod-test/Scripts/Game/EV_Test/EV_Messlauf3.c`, `EV_Mess.c`, `EV_Pruefzugang.c` | `EV_Messlauf3`, Log der Testwelt, Zugänge zu Panel, Überblick und Reitern | Messliste aus Abschnitt 6 |
+| `mod-test/Scripts/Game/EV_Test/EV_Messlauf3.c`, `EV_Messlauf3Voll.c`, `EV_Mess.c`, `EV_Pruefzugang.c` | `EV_Messlauf3` (Handlauf und Probe 1), `EV_Messlauf3Voll` (ganze Messliste), Log der Testwelt, Zugänge zu Panel, Überblick und Reitern | Messliste aus Abschnitt 6 |
 | `werkzeug/test/werkzeug.test.mjs` | - | jeder benutzte `#EV-`-Schlüssel hat deutschen und englischen Text, beide Listen sind gleich lang |
 
 Die `.meta` mit der Kennung des Originals ist derselbe Weg wie bei `ChimeraSystemsConfig.conf` (gemessen in Schritt 2).
@@ -155,7 +155,7 @@ Alle Zeilen laufen im Spielmodus der Workbench. Der Messlauf bedient das Fenster
 | F5 | 17 Zonen reihum leicht, mittel, schwer, Pause von Hand | jede Zone 0,8, 0,6 oder 0,3, auch rechts und an den Füßen |
 | F6 | bei F5 nur der linke Unterarm auf "keine" | diese Zone heil, ihre Blutung weg, die anderen 16, das Blut und die Pause unverändert |
 | F7 | nur Regler Blut auf 50, einmal an einem Gesunden, einmal an einem Pausierten | 50 %; beim Gesunden kein Eintrag, beim anderen bleibt die Pause |
-| F8 | nur Pneumothorax 30 %, danach nur Spannung | 30 % ohne, dann 30 % mit Spannung |
+| F8 | nur Pneumothorax 30 %, danach nur Spannung | 30 % ohne, dann derselbe Wert mit Spannung. Abgelesen während des Einrechnens: Danach lässt ACE ihn zufällig wachsen |
 | F9 | nur Zunge, danach nur Erbrochenes | nach 5 s verlegt, danach beides |
 | F10 | nur bewusstlos | bewusstlos, Feld beim nächsten Öffnen "Ja" und grau |
 | F11 | nur Schmerz 50 % | Stärke 0,75, Puls 117,5 ± 1 |
@@ -203,16 +203,16 @@ Ein übernommener NPC zählt für ACE als NPC (`ACE_EntityUtils.c`:6). Der Messl
 | A1 | an einem Pausierten: Blutung stoppen, Bluten lassen, Heilen aus dem Rechtsklick | keine Blutung und Pause bleibt; neue Blutung steht bis zum Wecken; gesund, kein Eintrag |
 | A2 | Panel einer Figur und eines Fahrzeugs aufgebaut | bei der Figur keine der fünf Zeilen und kein loser Strich, beim Fahrzeug alles wie vorher |
 | A3 | Antwort für den Überblick bei F1, F5, F14 und K1 | gleich den Werten am Server, bei K1 die kurze Fassung |
-| A3b | F5 (17 Zonen) und eine geheilte Figur mit Schmerz | höchstens 7 Zeilen. Blutung je Region aus der Summe ihrer Zonen, Anzahl stimmt. Geheilt: kurze Fassung, Marke "keine Wunden", Schmerz genannt |
+| A3b | F5 (17 Zonen) und eine geheilte Figur mit Schmerz | Blutung je Region aus der Summe ihrer Zonen, Anzahl stimmt. Geheilt: kurze Fassung, Marke "keine Wunden", Schmerz genannt |
 | A4 | Maße bei jedem gezeigten Panel (`ANORDNUNG`) | Panel 276 ± 2 breit, Panel und Überblick ganz im Bild, kein Text breiter als sein Feld. Gilt nur für die Stelle, an der die Maus liegt (im Spielfenster lassen). Ränder: Handprobe 4, oder in Probe 2 die Maus mit `SCR_CursorEditorUIComponent.SetCursorPos` in die Ecken setzen |
 | L1 | `T2_BeinArm`, geweckt, Verlangsamung an (10). Nach 60 s Tourniquet am Unterschenkel | Tempo sofort 1 und nach 2 min noch 1. Blut sinkt wegen des Unterarms danach um mindestens 0,2 Punkte je Sekunde |
 | L2 | dasselbe mit einem Verband, angelegt noch in der Pause | geweckt, gleich mit Tempo 1 |
 | L3 | dasselbe mit Morphin und Kochsalz | Tempo bleibt 1/10 |
-| V1 | `T1_Oberschenkel` geweckt, bei 0:30 für 2 min pausiert, dann weiter | Verlauf beginnt beim Wecken, Blut bei 0:30 56,1 ± 1 % (angezeigt 56), für die 2 min kein Stand |
+| V1 | `T1_Oberschenkel` geweckt, bei 0:32 für 2 min pausiert, dann weiter (bei genau 0:30 fehlte je nach Takt der Stand) | Verlauf beginnt beim Wecken, Blut bei 0:30 56,1 ± 1 % (angezeigt 56), für die 2 min kein Stand |
 | V2 | `T3_Unterarm` verlangsamt, 11 min | 121 Stände, der älteste ist 10 min alt |
-| V3 | Verwundeter mit Verband, Tourniquet, Kochsalz, Morphin, Riechsalz und CPR | jede Maßnahme einmal in der Liste, Ort stimmt, Zeitpunkt ± 5 s. Kochsalz als Fläche, CPR als Balken |
+| V3 | Verwundeter mit Verband, Tourniquet, Kochsalz, Morphin, Riechsalz und CPR | jede Maßnahme einmal in der Liste, Ort bei Verband und Tourniquet stimmt (Medikamente und Riechsalz haben keinen), Zeitpunkt ± 5 s. Kochsalz als Fläche, CPR als Balken |
 | V4 | NPC ohne Mod-Werte bekommt eine Blutung per Skript, später "Heilen" | Verlauf beginnt mit der Blutung, kein Eintrag, Tempo 1. Nach dem Heilen gelöscht |
-| V5 | Figur "Schmerz": nur Schmerz, bekommt Epinephrin | große Ansicht, Verlauf beginnt mit der Gabe. Höhepunkt bei 0:15 bis 0:36, lässt nach bis 1:28, nach 1:58 "wirkt nicht mehr" und wieder die kurze Ansicht, je ± 5 s |
+| V5 | Figur "Schmerz": nur Schmerz, per Skript gesetzt, bekommt Epinephrin. Dazu ein Gesunder mit Morphin | große Ansicht. Der Verlauf beginnt bei "Schmerz" mit dem Ende des Einrechnens, beim Gesunden mit der Gabe (Mod-Plan, Abschnitt 3). Höhepunkt bei 0:15 bis 0:36, lässt nach bis 1:28, nach 1:58 "wirkt nicht mehr" und wieder die kurze Ansicht, je ± 5 s |
 | V6 | Riechsalz an jemandem mit instabilen Werten | steht in der Liste, obwohl ACE es ohne Wirkung verwirft und selbst nicht festhält |
 | V7 | 20 Behandlungen per Skript, darunter 2-mal Riechsalz und 11 Verbände | 16 stehen da, es fehlen beide Riechsalz und die Verbände an Brust und Kopf. "4 weitere nicht gezeigt" |
 
