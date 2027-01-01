@@ -2,7 +2,7 @@
 
 Arma Reforger mod for mass casualty training with ACE Medical. The goal: Game Masters and mission makers prepare casualties of different triage categories, and their condition is held until the responders arrive.
 
-> **Status: in development, no release yet.** The features under "What works" have been measured in the Workbench, not yet in multiplayer. What is untested is listed in [docs/grenzen.md](docs/grenzen.md) (German). The full design is in [plan/mod-plan.md](plan/mod-plan.md) (German).
+> **Status: version 0.9.0, a test version.** The features under "What works" have been measured in the Workbench with one player. Multiplayer, dedicated servers, and saving and loading have not been tested yet. What is untested is listed in [docs/grenzen.md](docs/grenzen.md) (German). The full design is in [plan/mod-plan.md](plan/mod-plan.md) (German).
 
 ## What works
 
@@ -67,7 +67,7 @@ The tools expect Windows, Node 18 and the Arma Reforger Tools. Paths are defined
 
 ## Deutsch
 
-Mod für Arma Reforger mit ACE Medical. Das Ziel: Game Master und Missionen stellen Verletzte verschiedener Klassen bereit, deren Zustand stehen bleibt, bis die Truppe eintrifft. Fertig und gemessen sind zwölf [Vorlagen](docs/vorlagen.md), eigene Fälle, Pause und Verlangsamung, bedienbar vom [Game Master](docs/game-master.md), über Marker in der [Mission](docs/mission.md) und [per Skript](docs/skript.md). Ganze Massenlagen mit einstellbarer Verteilung gehen auch ohne Game Master. Ein medizinischer Überblick zeigt dem Game Master Wunden, Werte und Behandlungen jeder Figur. Die Mod legt nur Verletzungen fest, den Rest rechnet ACE. Eine Version gibt es noch nicht.
+Mod für Arma Reforger mit ACE Medical. Das Ziel: Game Master und Missionen stellen Verletzte verschiedener Klassen bereit, deren Zustand stehen bleibt, bis die Truppe eintrifft. Fertig und gemessen sind zwölf [Vorlagen](docs/vorlagen.md), eigene Fälle, Pause und Verlangsamung, bedienbar vom [Game Master](docs/game-master.md), über Marker in der [Mission](docs/mission.md) und [per Skript](docs/skript.md). Ganze Massenlagen mit einstellbarer Verteilung gehen auch ohne Game Master. Ein medizinischer Überblick zeigt dem Game Master Wunden, Werte und Behandlungen jeder Figur. Die Mod legt nur Verletzungen fest, den Rest rechnet ACE. Version 0.9.0 ist eine Testversion, gemessen in der Workbench mit einem Spieler. Mehrspieler, eigene Server sowie Speichern und Laden sind noch nicht geprüft.
 
 **Herzstillstand bei KI:** Ein NPC stirbt in ACE sofort, wenn sein Herz stehen bleibt. Mit `"m_bCardiacArrestForAIEnabled": 1` unter `m_ACE_Medical_Circulation` im Missionskopf geht er wie ein Spieler in den Herzstillstand und kann wiederbelebt werden (noch nicht geprüft). Das gilt für alle NPC der Mission, auch für Gegner. Ohne Hilfe stirbt er trotzdem, nur später. Eine Wiederbelebung gelingt erst mit mehr als 20 % Blut, also zuerst die Blutung stillen und Infusionen geben. Einzelheiten stehen oben im englischen Abschnitt.
 

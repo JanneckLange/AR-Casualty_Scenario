@@ -1,3 +1,8 @@
+// Casualty Scenario, Copyright (C) 2026-2027 JanneckLange (github.com/JanneckLange)
+// This mod is free software: you can redistribute it and/or modify it under the terms of the
+// GNU General Public License, version 2, as published by the Free Software Foundation.
+// It is distributed without any warranty. License text: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
+
 //------------------------------------------------------------------------------------------------
 //! Aufrufe für Skripte und Missionen. Alle wirken nur auf dem Server und nur auf lebende Figuren.
 class EV_Verwundete

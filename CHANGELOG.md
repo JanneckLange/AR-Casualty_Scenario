@@ -4,14 +4,18 @@ Aus Sicht dessen, der die Mod benutzt. Neues kommt unter "Unveröffentlicht" und
 
 ## Unveröffentlicht
 
+## 0.9.0 (Testversion)
+
+Die erste Version. Gemessen in der Workbench mit einem Spieler, noch nicht im Mehrspieler, nicht auf einem eigenen Server und nicht nach Speichern und Laden.
+
 - Game Master: drei neue Reiter in "Eigenschaften bearbeiten" für Vorlagen, Wunden, Atmung, Bewusstlosigkeit, Schmerz, Pause und Verlangsamung, bei NPC und Spielern, auch bei mehreren zugleich
 - Game Master: medizinischer Überblick beim Überfahren einer Figur mit Körperbild, Werten, Verlauf der letzten 10 Minuten und Behandlungen. Er ersetzt fünf Zeilen im Panel des Spiels
 - Game Master: "Gemischt" verteilt eine Mischung aus Fällen und Toten auf alle ausgewählten NPC
-- Marker "Massenlage" für die Workbench: bis zu 100 Verwundete im Umkreis, mit einstellbarer Verteilung nach Sichtungskategorie, einzelnen Fällen und Toten. Die Figuren entstehen nacheinander auf freien Plätzen
+- Marker "Massenlage" für die Workbench: bis zu 100 Verwundete im Umkreis (gemessen bis 25), mit einstellbarer Verteilung nach Sichtungskategorie, einzelnen Fällen und Toten. Die Figuren entstehen nacheinander auf freien Plätzen
 - Marker "Verwundeter": eine neue oder eine schon vorhandene Figur, mit Vorlage oder eigenem Fall
 - Scenario Framework: zwei Aktionen, um Figuren zu verwunden und zu wecken
 - Skripte: neue Verwundete und ganze Massenlagen erzeugen
-- Texte auf Deutsch und Englisch
+- Texte im Spiel auf Deutsch und Englisch, Feldbeschreibungen in der Workbench nur auf Deutsch
 - Zwölf fertige Fälle von der leichten Handwunde bis zum Toten, für Game Master, Marker und Skripte
 - Eigene Fälle per Skript: Wunden, Blut, Pneumothorax, Atemweg, Schmerz, Bewusstlosigkeit und Tote
 - Pause: Der Zustand einer Figur bleibt stehen, auch Medikamente und Blut auf der Kleidung. Sie endet, wenn ein Spieler nahe kommt, jemand die Figur behandelt, sie Schaden nimmt oder ein Skript sie weckt

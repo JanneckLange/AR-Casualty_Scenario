@@ -81,4 +81,5 @@ Spiel und Tools: `D:\SteamLibrary\steamapps\common\`. Installierte Mods: `Docume
 ## Stand (01.01.2027)
 
 - **Schritt 1 bis 4 sind fertig** (`1_kern`, `2_faelle`, `3_oberflaeche`, `4_mission`): gebaut, gemessen (`messung.md`), Stopp 2 freigegeben, dokumentiert (`docs/`). Es fehlt Schritt 5 (`5_mehrspieler`), er braucht den Nutzer und einen zweiten Spieler.
-- `ev wb start` ist erprobt und lädt ACE Dev, `mod/` und `mod-test/`. Nicht geprüft: `ev packen` und `ev release hochladen` gegen die echte Workbench.
+- `ev wb start` ist erprobt und lädt ACE Dev, `mod/` und `mod-test/`. `ev packen` ebenso. Nicht geprüft: `ev release hochladen` gegen die echte Workbench.
+- **Version 0.9.0** ist eine Testversion (Nutzer, 01.01.2027: "auf test v0.9.0 veröffentlichen"). Auf GitHub liegt sie als `v0.9.0`, das Repo ist privat, die Website gibt es noch nicht. In den Workshop lädt sie der Nutzer im Dialog hoch.

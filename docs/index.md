@@ -2,7 +2,7 @@
 
 Mod für Arma Reforger mit ACE Medical: Verletzte für die Massenlage, deren Zustand stehen bleibt, bis die Truppe eintrifft. Die Mod legt nur Verletzungen und diese Pause fest. Wie es ausgeht, entscheiden ACE und die Helfer. Für Spieler ändert sich nichts an Anzeige, Behandlung und Bedienung.
 
-**Es gibt noch keine Version.** Fertig und gemessen sind zwölf [Vorlagen](vorlagen.md), von der leichten Handwunde bis zum Toten, dazu eigene Fälle, Pause, Verlangsamung und ganze Massenlagen. Bedient wird das vom [Game Master](game-master.md), über Marker in der [Mission](mission.md) oder [per Skript](skript.md).
+**Version 0.9.0, eine Testversion.** Mehrspieler, eigene Server sowie Speichern und Laden sind noch nicht geprüft, siehe [Grenzen](grenzen.md). Fertig und in der Workbench gemessen sind zwölf [Vorlagen](vorlagen.md), von der leichten Handwunde bis zum Toten, dazu eigene Fälle, Pause, Verlangsamung und ganze Massenlagen. Bedient wird das vom [Game Master](game-master.md), über Marker in der [Mission](mission.md) oder [per Skript](skript.md).
 
 ## So läuft es ab
 
