@@ -4,7 +4,9 @@ Aus Sicht dessen, der die Mod benutzt. Neues kommt unter "Unveröffentlicht" und
 
 ## Unveröffentlicht
 
-Gemessen zusätzlich auf einem eigenen Server mit einem Spieler und ohne ACE Medical Hitzones. Was ein geladener Spielstand verliert und was offen ist, steht im Handbuch unter "Grenzen".
+## 0.9.1 (Testversion)
+
+Korrekturen für eigene Server. Gemessen zusätzlich auf einem eigenen Server mit einem Spieler und ohne ACE Medical Hitzones. Was ein geladener Spielstand verliert und was offen ist, steht im Handbuch unter "Grenzen".
 
 - Behoben: Auf einem eigenen Server weckte ein angelegtes Tourniquet den Verwundeten nicht, er blieb pausiert
 - Behoben: Auf einem eigenen Server blieb ein Verwundeter stehen, nachdem der Game Master ihn übernommen und wieder freigegeben hatte. Jetzt legt er sich wieder hin

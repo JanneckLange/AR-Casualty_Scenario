@@ -81,7 +81,7 @@ Spiel und Tools: `D:\SteamLibrary\steamapps\common\`. Installierte Mods: `Docume
 ## Stand (02.01.2027)
 
 - **Alle fünf Schritte sind fertig** (`1_kern` bis `5_mehrspieler`): gebaut, gemessen (`messung.md`), Stopp 2 freigegeben, dokumentiert (`docs/`). Mitspieler und die ganze Mod-Liste prüft der Nutzer selbst mit seiner Mission (01.01.2027). Was offen ist: Mod-Plan, Abschnitt 15.
-- **Seit 0.9.0 behoben, noch in keiner Version:** Tourniquet und Freigeben auf einem eigenen Server (K1, K7, K8, `CHANGELOG.md`). `index.md`, `README.md` und `workshop/TEXTE.md` nennen den Stand von 0.9.0 und gehören mit der nächsten Version angepasst.
+- **Version 0.9.1 ist vorbereitet** (Nutzer, 02.01.2027: "Ja, 0.9.1", zum Vorbereiten). Sie behebt Tourniquet und Freigeben auf einem eigenen Server (K1, K7, K8). Hochgeladen wird erst nach Stopp 3, auch der Commit: Eine neue `version.json` auf `main` baut die Website sofort.
 - `ev netz start <lauf> --ruhig` startet einen eigenen Server mit einem Client auf diesem PC, nur wenn der Nutzer den PC freigibt.
 - `ev wb start` ist erprobt und lädt ACE Dev, `mod/` und `mod-test/`. `ev packen` ebenso. Nicht geprüft: `ev release hochladen` gegen die echte Workbench.
 - **Version 0.9.0** ist eine Testversion (Nutzer, 01.01.2027: "auf test v0.9.0 veröffentlichen"). Auf GitHub liegt sie als `v0.9.0`, die Website ist online, in den Workshop hat sie der Nutzer im Dialog hochgeladen.

@@ -142,4 +142,4 @@ Der Game Master sieht diese Figuren wie jede andere und kann sie ändern, wecken
 
 Wer geheilt wird, steht auf, und seine KI läuft wieder.
 
-**Lade keinen Spielstand, in dem Verwundete warten.** Danach ist ihre Pause weg, niemand blutet mehr, und wer wach war, steht auf. Starte die Mission lieber neu. Einzelheiten stehen unter [Grenzen](grenzen.md#beim-laden-eines-spielstands).
+**Lade keinen Spielstand, in dem Verwundete warten.** Danach ist ihre Pause weg, niemand blutet mehr, und wache Verwundete aus Markern stehen auf. Starte die Mission lieber neu. Einzelheiten stehen unter [Grenzen](grenzen.md#beim-laden-eines-spielstands).

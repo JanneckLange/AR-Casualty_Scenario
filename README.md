@@ -2,7 +2,7 @@
 
 Arma Reforger mod for mass casualty training with ACE Medical. The goal: Game Masters and mission makers prepare casualties of different triage categories, and their condition is held until the responders arrive.
 
-> **Status: version 0.9.0, a test version.** The features under "What works" have been measured in the Workbench. The main ones have also been measured on a dedicated server with one player. Two bugs found there are fixed in this repository, but not in 0.9.0, see [CHANGELOG.md](CHANGELOG.md) (German). Several players at once have not been tested. What is untested is listed in [docs/grenzen.md](docs/grenzen.md) (German). The full design is in [plan/mod-plan.md](plan/mod-plan.md) (German).
+> **Status: version 0.9.1, a test version.** The features under "What works" have been measured in the Workbench. The main ones have also been measured on a dedicated server with one player. Several players at once have not been tested. What is untested is listed in [docs/grenzen.md](docs/grenzen.md) (German). The full design is in [plan/mod-plan.md](plan/mod-plan.md) (German).
 
 ## What works
 
@@ -16,7 +16,7 @@ Arma Reforger mod for mass casualty training with ACE Medical. The goal: Game Ma
 - The mod only sets injuries. ACE calculates the rest. Apart from those placed as dead, no casualty has a scripted outcome. Left untreated, none of the ready-made casualties died earlier than 45 seconds after the freeze ended.
 - **Performance:** on a dedicated server with one player, 25 and 75 casualties cost as much frame time as the same number of equally wounded characters without the mod. Frozen ones cost the server less.
 
-**Do not load a save game with waiting casualties in it.** The freeze is lost, nobody bleeds any more, and those who were awake get up. A normal mission start is not affected.
+**Do not load a save game with waiting casualties in it.** The freeze is lost, nobody bleeds any more, and awake casualties created by markers get up. A normal mission start is not affected.
 
 ## Requirements
 
@@ -70,7 +70,7 @@ The tools expect Windows, Node 18 and the Arma Reforger Tools. Paths are defined
 
 ## Deutsch
 
-Mod für Arma Reforger mit ACE Medical. Das Ziel: Game Master und Missionen stellen Verletzte verschiedener Klassen bereit, deren Zustand stehen bleibt, bis die Truppe eintrifft. Fertig und gemessen sind zwölf [Vorlagen](docs/vorlagen.md), eigene Fälle, Pause und Verlangsamung, bedienbar vom [Game Master](docs/game-master.md), über Marker in der [Mission](docs/mission.md) und [per Skript](docs/skript.md). Ganze Massenlagen mit einstellbarer Verteilung gehen auch ohne Game Master. Ein medizinischer Überblick zeigt dem Game Master Wunden, Werte und Behandlungen jeder Figur. Die Mod legt nur Verletzungen fest, den Rest rechnet ACE. Version 0.9.0 ist eine Testversion, gemessen in der Workbench und in den wichtigsten Abläufen auf einem eigenen Server mit einem Spieler. Zwei dort gefundene Fehler sind hier im Repo behoben, in 0.9.0 noch nicht, siehe [Änderungen](CHANGELOG.md). Mehrere Spieler zugleich sind nicht geprüft. Ein geladener Spielstand verliert die Pause, siehe [Grenzen](docs/grenzen.md).
+Mod für Arma Reforger mit ACE Medical. Das Ziel: Game Master und Missionen stellen Verletzte verschiedener Klassen bereit, deren Zustand stehen bleibt, bis die Truppe eintrifft. Fertig und gemessen sind zwölf [Vorlagen](docs/vorlagen.md), eigene Fälle, Pause und Verlangsamung, bedienbar vom [Game Master](docs/game-master.md), über Marker in der [Mission](docs/mission.md) und [per Skript](docs/skript.md). Ganze Massenlagen mit einstellbarer Verteilung gehen auch ohne Game Master. Ein medizinischer Überblick zeigt dem Game Master Wunden, Werte und Behandlungen jeder Figur. Die Mod legt nur Verletzungen fest, den Rest rechnet ACE. Version 0.9.1 ist eine Testversion, gemessen in der Workbench und in den wichtigsten Abläufen auf einem eigenen Server mit einem Spieler. Mehrere Spieler zugleich sind nicht geprüft. In einem geladenen Spielstand ist die Pause weg, und niemand blutet mehr, siehe [Grenzen](docs/grenzen.md).
 
 **Herzstillstand bei KI:** Ein NPC stirbt in ACE sofort, wenn sein Herz stehen bleibt. Mit `"m_bCardiacArrestForAIEnabled": 1` unter `m_ACE_Medical_Circulation` im Missionskopf geht er wie ein Spieler in den Herzstillstand und kann wiederbelebt werden (gemessen mit `T1_Oberschenkel`, die Herzdruckmassage setzte ein Skript). Das gilt für alle NPC der Mission, auch für Gegner. Ohne Hilfe stirbt er trotzdem, nur später. Eine Wiederbelebung gelingt erst mit mehr als 20 % Blut, also zuerst die Blutung stillen und Infusionen geben. Einzelheiten stehen oben im englischen Abschnitt.
 

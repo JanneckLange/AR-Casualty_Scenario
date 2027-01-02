@@ -35,4 +35,4 @@ Nächster Schritt: -
 - Für Phase 4 vormerken: In `docs/grenzen.md` und `docs/index.md` steht, der Betrieb ohne Hitzones sei nicht geprüft, das stimmt nicht mehr. Dazu die Grenze, wenn die eigene Figur während der Übernahme stirbt.
 - Für Phase 4 vormerken: Hinweis zum Spielstand in `docs/grenzen.md` und `docs/mission.md`, die Liste "Nicht geprüft" kürzen, Mod-Plan Abschnitt 15.
 - 02.01.2027: Stopp 2 freigegeben. Alles oben Vorgemerkte steht in `docs/`, README, Änderungsliste und Mod-Plan, vom Agenten `doku-pruefer` gegengelesen.
-- Für Phase 5 vormerken: `workshop/TEXTE.md`, README und `docs/index.md` nennen noch 0.9.0, README und `docs/index.md` dazu die zwei Fehler, die erst danach behoben sind. In `workshop/TEXTE.md` steht außerdem, eigene Server und Spielstände seien nicht geprüft.
+- 02.01.2027: 0.9.1 vorbereitet, mit K1, K7 und K8. Workshop-Text, README und `docs/index.md` nennen den neuen Stand.

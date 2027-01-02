@@ -6,7 +6,7 @@ Ist Summary oder Description neu, lädt der Nutzer im Dialog hoch: Die Befehlsze
 | Feld | Wert |
 |---|---|
 | Project Name | Casualty Scenario |
-| Version | 0.9.0 |
+| Version | 0.9.1 |
 | License | GPL-2.0, im Dialog als eigene Lizenz (`mod/license.txt`). APL-SA verträgt sich nicht mit der GPL von ACE |
 | Category | SYSTEMS, wie ACE Medical |
 | Tags | ACE MEDICAL MEDIC MASCAL TRIAGE CASUALTY GAMEMASTER TRAINING |
@@ -28,26 +28,25 @@ Game Masters set casualties in "Edit properties": twelve ready-made cases or you
 
 Requires ACE Dev (Core, Medical Core, Circulation, Breathing).
 
-Test version: measured in the Workbench with one player. Multiplayer, dedicated servers, and saving and loading have not been tested yet.
+Test version: measured in the Workbench, the main features also on a dedicated server with one player. Several players at once have not been tested yet. Do not load a save game with waiting casualties in it: the freeze is lost, nobody bleeds any more, and awake casualties created by markers get up.
 
 Documentation: https://jannecklange.github.io/AR-Casualty_Scenario/
 License: GPL-2.0
 
-Deutsch: Verletzte verschiedener Klassen für ACE Medical. Ihr Zustand bleibt stehen, bis die Truppe eintrifft: Er läuft weiter, sobald ein Spieler nahe kommt, sie behandelt oder sie Schaden nehmen. Die Mod legt nur Verletzungen fest, den Rest rechnet ACE. Game Master setzen sie in "Eigenschaften bearbeiten", mit zwölf fertigen Fällen oder eigenen Verletzungen. Beim Überfahren einer Figur zeigt ein medizinischer Überblick Wunden, Werte und Behandlungen. Missionsbauer setzen Marker für einzelne Verletzte oder eine ganze Massenlage mit einstellbarer Verteilung, auch ohne Game Master. Auch Aktionen im Scenario Framework und Skripte können Verletzte setzen. Nötig ist ACE Dev (Core, Medical Core, Circulation, Breathing), nicht die Release-Ausgabe. Testversion: gemessen in der Workbench mit einem Spieler. Mehrspieler, eigene Server sowie Speichern und Laden sind noch nicht geprüft.
+Deutsch: Verletzte verschiedener Klassen für ACE Medical. Ihr Zustand bleibt stehen, bis die Truppe eintrifft: Er läuft weiter, sobald ein Spieler nahe kommt, sie behandelt oder sie Schaden nehmen. Die Mod legt nur Verletzungen fest, den Rest rechnet ACE. Game Master setzen sie in "Eigenschaften bearbeiten", mit zwölf fertigen Fällen oder eigenen Verletzungen. Beim Überfahren einer Figur zeigt ein medizinischer Überblick Wunden, Werte und Behandlungen. Missionsbauer setzen Marker für einzelne Verletzte oder eine ganze Massenlage mit einstellbarer Verteilung, auch ohne Game Master. Auch Aktionen im Scenario Framework und Skripte können Verletzte setzen. Nötig ist ACE Dev (Core, Medical Core, Circulation, Breathing), nicht die Release-Ausgabe. Testversion: gemessen in der Workbench, die wichtigsten Abläufe auch auf einem eigenen Server mit einem Spieler. Mehrere Spieler zugleich sind noch nicht geprüft. Lade keinen Spielstand, in dem Verwundete warten: Die Pause geht verloren, niemand blutet mehr, und wache Verwundete aus Markern stehen auf.
 ```
 
-## Changelog 0.9.0
+## Changelog 0.9.1
 
 ```text
-First test version.
+Fixes for dedicated servers. Still a test version.
 
-- Game Master: wounds, breathing, consciousness, pain, freeze and slow deterioration in "Edit properties", twelve ready-made cases, and a mix spread across all selected NPCs
-- Game Master: medical overview when hovering over a character
-- Mission makers: markers for a single casualty and for a mass casualty scene, two Scenario Framework actions
-- Scripts: set, freeze, wake and create casualties
-- In-game texts in English and German
+- Fixed: on a dedicated server, applying a tourniquet did not end the freeze
+- Fixed: on a dedicated server, a casualty stayed on their feet after the Game Master had controlled and released them. They lie down again now
+- Removing a tourniquet ends the freeze, too. On dedicated servers the game does not let players remove one from a living character, scripts can
 
-Not tested yet: multiplayer, dedicated servers, saving and loading.
+Measured on a dedicated server with one player, and without ACE Medical Hitzones.
+Not tested yet: several players at once.
 ```
 
 ## Bilder
