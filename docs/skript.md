@@ -95,6 +95,7 @@ if (marker)
 | `EV_Verwundete.SetzeZeitfaktor(figur, faktor)` | 1 = normal, 0.1 = zehnmal langsamer. Weckt eine pausierte Figur nicht |
 | `EV_Verwundete.IstPausiert(figur)` | `true`, solange sie steht, auch in der ersten Minute nach `Setze` ([Ablauf](#was-nach-setze-geschieht)) |
 | `EV_Verwundete.IstVerwundeter(figur)` | `true`, sobald ein Fall gesetzt oder die Figur pausiert wurde, bis sie geheilt wird oder stirbt |
+| `EV_Verwundete.IstAmLeben(figur)` | `true`, solange die Figur lebt, auch bewusstlos |
 
 `Setze`, `Pausiere`, `Wecke` und `SetzeZeitfaktor` geben `false` zurück, wenn der Aufruf abgelehnt wurde: Die Figur ist tot, es ist keine Figur, oder er kam nicht vom Server. `Setze` lehnt auch Figuren ohne ACE Medical ab und meldet `false`, wenn eine Figur mit `m_bTot` nicht stirbt, weil die Mission sie unsterblich macht. `SetzeZeitfaktor` lehnt jeden Wert ab, der nicht über 0 und höchstens 1 ist.
 
@@ -124,7 +125,7 @@ Was du hier nicht angibst, bleibt an der Figur, wie es ist. Einzige Ausnahme: We
 | `m_bAtemwegSetzen` | `false` | muss `true` sein, damit die beiden nächsten Felder gelten |
 | `m_bZungeVerlegt` | `false` | Atemweg durch die Zunge verlegt |
 | `m_bErbrochenes` | `false` | Atemweg durch Erbrochenes verlegt |
-| `m_bVorherHeilen` | `false` | heilt die Figur vollständig, bevor der Fall gesetzt wird. Auch eine laufende Infusion endet |
+| `m_bVorherHeilen` | `false` | heilt die Figur vollständig, bevor der Fall gesetzt wird. Auch eine laufende Infusion endet, ein Tourniquet bleibt dran |
 | `m_bTot` | `false` | die Figur bekommt Wunden und Blutverlust und ist dann tot. Sie pausiert nicht und wird nicht weggeräumt |
 
 Für die Schwere einer Wunde gibt es drei feste Werte: `WUNDE_LEICHT` (0.8), `WUNDE_MITTEL` (0.6) und `WUNDE_SCHWER` (0.3). Unter 0.1 geht es nicht, denn eine zerstörte Zone an Kopf, Brust oder Bauch kann einen NPC sofort töten.
@@ -170,7 +171,7 @@ Blut, Puls, Blutdruck, Sättigung, Pneumothorax und Gehirn bleiben stehen. Niema
 Sie endet, sobald eines davon geschieht:
 
 - **Ein Spieler kommt näher** als der Weckradius. Er muss leben und wach sein. Wer selbst pausiert oder nach einem gesetzten Fall noch blutet, zählt nicht. NPC wecken durch Näherkommen nie.
-- **Jemand behandelt die Figur:** Verband, Tourniquet, Infusion, Injektor, Riechsalz, Brustpflaster, Nadel, Tubus, Maske, Koffer (Medical Kit), Heilstation, Wiederbelebung, Umlagern, Kopf überstrecken oder Erbrochenes entfernen. Untersuchen weckt nicht. Welche davon gemessen sind, steht unter [Grenzen](grenzen.md).
+- **Jemand behandelt die Figur:** Verband, Tourniquet (anlegen oder abnehmen), Infusion, Injektor, Riechsalz, Brustpflaster, Nadel, Tubus, Maske, Koffer (Medical Kit), Heilstation, Wiederbelebung, Umlagern, Kopf überstrecken oder Erbrochenes entfernen. Untersuchen weckt nicht. Alles davon ist auf einem eigenen Server gemessen, das Abnehmen des Tourniquets nur per Skript, siehe [Grenzen](grenzen.md#auf-eigenen-servern).
 - **Die Figur bekommt Schaden ab**, gleich von wem und auch ohne Spieler in der Nähe: Schuss, Splitter, Aufprall, Feuer. Ein Treffer, den die Weste abfängt, zählt mit. Nicht gezählt wird ein Aufprall in den ersten 5 Sekunden nach `Setze` und nach Beginn der Pause, denn da fällt die Figur gerade um. Auch das bloße Bewusstlosmachen per Skript zählt nicht.
 - Ein Skript ruft `Wecke` auf oder setzt einen neuen Fall ohne `m_bPause`.
 - Die Figur wird vollständig geheilt, zum Beispiel vom Game Master. Dann ist sie gesund, steht auf, und ihre KI läuft wieder.
@@ -202,7 +203,7 @@ void BeiGestorben(IEntity verwundeter)
 ```
 
 - Beide Aufrufe liefern `null` auf Clients und solange keine Welt läuft.
-- `wecker` ist `null` bei `Wecke`, bei einer Wiederbelebung und bei Schaden ohne Verursacher.
+- `wecker` ist `null` bei `Wecke`, bei einer Wiederbelebung, beim Abnehmen eines Tourniquets und bei Schaden ohne Verursacher. Auf einem eigenen Server ist er es auch, wenn ein Spieler ein Tourniquet anlegt.
 - Endet die Pause durch Heilen oder einen neuen Fall ohne Pause, kommt `GetOnGeweckt` nicht.
 - `GetOnGeweckt` kann mitten in einem Treffer kommen. Lösche oder töte die Figur darin nicht sofort, sondern mit `CallLater`.
 - Als Tote gesetzte Figuren lösen `GetOnGestorben` nicht aus.

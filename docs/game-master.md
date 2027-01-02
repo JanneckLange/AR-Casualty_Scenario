@@ -108,7 +108,7 @@ Aus der Spielerliste geöffnet fehlt der Regler "Blut". Die Blutmenge kommt dann
 
 ## Einen Verwundeten übernehmen
 
-Du kannst einen Verwundeten übernehmen und wieder freigeben. Seine Pause läuft dabei weiter. Nach dem Freigeben legt er sich wieder hin, seine KI bleibt aus.
+Du kannst einen Verwundeten übernehmen und wieder freigeben. Seine Pause läuft dabei weiter. Nach dem Freigeben legt er sich wieder hin, seine KI bleibt aus. Eine seltene Ausnahme auf eigenen Servern steht unter [Grenzen](grenzen.md#auf-eigenen-servern).
 
 ## Medizinischer Überblick
 

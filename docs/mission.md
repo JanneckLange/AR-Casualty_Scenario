@@ -30,6 +30,8 @@ Zu sehen sind die Marker nur in der Workbench: die Massenlage als Kreis, der ein
 
 **Ist zu wenig Platz**, entstehen weniger Figuren. Im Log steht dann, wie viele es sind, und die Verteilung gilt für die, die Platz haben. Wähle den Radius größer.
 
+**Wie viel Leistung** viele Verwundete kosten, steht unter [Grenzen](grenzen.md#leistung).
+
 ## Marker "Verwundeter"
 
 `Prefabs/EV/EV_Verwundeter.et`
@@ -86,7 +88,7 @@ Bei beiden Markern und bei der Aktion `EV_SzenarioVerwunde`:
 | `DISTANCE` | bis ein Spieler nah genug ist |
 | `TREATMENT` | bis zur ersten Behandlung, egal wie nah jemand ist |
 
-Behandlung, neuer Schaden, die Aktion `EV_SzenarioWecke` und Skripte beenden jede Pause, auch bei `DISTANCE`. Alles Weitere steht unter [Skript-Aufrufe](skript.md#pause). Spielerfiguren werden hier nie pausiert.
+Behandlung, neuer Schaden, die Aktion `EV_SzenarioWecke` und Skripte beenden jede Pause, auch bei `DISTANCE`. Auch die Aktion des Scenario Framework, die ein Tourniquet anlegt oder abnimmt, weckt (im Skript gelesen, nicht gemessen). Alles Weitere steht unter [Skript-Aufrufe](skript.md#pause). Spielerfiguren werden hier nie pausiert.
 
 ## Scenario Framework
 
@@ -99,7 +101,7 @@ Zwei Aktionen stehen neben denen des Spiels:
 
 | Feld | Aktion | Bedeutung |
 |---|---|---|
-| `m_Ziel` | beide | wen es trifft: Figur, Gruppe, Slot, Layer, einer der beiden Marker oder eine Liste davon. Layer und Listen sind nicht gemessen |
+| `m_Ziel` | beide | wen es trifft: Figur, Gruppe, Slot, Layer, einer der beiden Marker oder eine Liste davon |
 | `m_sVorlage` | Verwunde | Kennung des Falls, voreingestellt `T1_Oberschenkel` |
 | `m_EigenerFall` | Verwunde | gilt statt der Vorlage |
 | `m_Verteilung` | Verwunde | verteilt auf alle Figuren des Ziels, gilt statt Vorlage und eigenem Fall |
@@ -139,3 +141,5 @@ Eine Massenlage weckst du genauso, mit `EV_SzenarioWecke` und als Ziel `SCR_Scen
 Der Game Master sieht diese Figuren wie jede andere und kann sie ändern, wecken, wieder pausieren oder heilen. Skripte erreichen sie über den Marker, siehe [Skript-Aufrufe](skript.md#marker-ansprechen).
 
 Wer geheilt wird, steht auf, und seine KI läuft wieder.
+
+**Lade keinen Spielstand, in dem Verwundete warten.** Danach ist ihre Pause weg, niemand blutet mehr, und wer wach war, steht auf. Starte die Mission lieber neu. Einzelheiten stehen unter [Grenzen](grenzen.md#beim-laden-eines-spielstands).

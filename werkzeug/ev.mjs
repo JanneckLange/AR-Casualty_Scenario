@@ -5,6 +5,7 @@ import fs from 'fs'; import path from 'path'; import { spawnSync } from 'child_p
 async function stand() {
   const { workbenches, beschreibe } = await import('./workbench.mjs'), { version, mods } = await import('./pak.mjs');
   const L = schritte(), offen = L.find(s => s.nr < 6); for (const s of L) console.log(s === offen ? `-> Schritt ${s.name}: Phase ${s.phase} | als Nächstes: ${s.naechster}` : `   Schritt ${s.name}: ${/^wartet/.test(s.naechster) ? s.naechster : s.phase}`);
+  if (L.length && !offen) console.log('-> Alle Schritte fertig | neue Version: Skill `veroeffentlichen`, Korrektur: Skill `bauen`, neue Funktion: Skill `planen`');
   console.log('Mod: ' + (fs.existsSync(path.join(MOD, 'addon.gproj')) ? 'mod/ vorhanden' : 'noch nicht angelegt') + ' | Workbench: ' + beschreibe(workbenches()));
   const soll = JSON.parse(fs.readFileSync(path.join(WURZEL, 'werkzeug/ace_stand.json'), 'utf8')).gelesen, ab = Object.entries(soll).map(([o, v]) => [o, v, version(o)]).filter(([, v, ist]) => v !== ist);
   console.log(ab.length ? 'ACE HAT SICH GEÄNDERT, die Klassen aus Abschnitt 11 des Mod-Plans neu ansehen: ' + ab.map(([o, v, ist]) => `${o.split('_')[0]} ${v} -> ${ist || 'fehlt'}`).join(', ') : 'ACE: wie gelesen');

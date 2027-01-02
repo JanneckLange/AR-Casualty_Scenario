@@ -64,7 +64,7 @@ Kein Fall starb ohne Behandlung früher als 45 Sekunden nach dem Wecken. Neue Tr
 
 **Am Marker:** unter `m_EigenerFall`, mit den Feldern aus der Tabelle unten, siehe [Missionen bauen](mission.md).
 
-**In der Liste:** Alle Vorlagen stehen in `Configs/EV/Vorlagen.conf`. Ein eigenes Addon kann die Datei in der Workbench überschreiben (Rechtsklick im Resource Browser, "Override in ..."). Das ist der übliche Weg des Spiels, mit dieser Datei aber **nicht geprüft**.
+**In der Liste:** Alle Vorlagen stehen in `Configs/EV/Vorlagen.conf`. Ein eigenes Addon kann die Datei in der Workbench überschreiben (Rechtsklick im Resource Browser, "Override in ..."). Das ist der übliche Weg des Spiels. Auf einem eigenen Server galt im Test eine überschriebene Liste mit einem zusätzlichen Fall und einem geänderten Blutwert. Im Fenster des Game Masters ist das **nicht geprüft**.
 
 | Feld | Bedeutung |
 |---|---|

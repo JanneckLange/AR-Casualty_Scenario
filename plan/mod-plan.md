@@ -1,6 +1,6 @@
 # Mod-Plan: Casualty Scenario, Verwundete für die Massenlage (ACE)
 
-Stand 01.01.2027. Schritt 1 bis 4 (Kern, Fälle, Oberfläche, Mission) sind gebaut und in der Workbench gemessen. Mehrspieler, eigener Server, Spielstände und Leistung prüft Schritt 5.
+Stand 02.01.2027. Alle fünf Schritte sind fertig: gebaut, in der Workbench gemessen und in den wichtigsten Abläufen auf einem eigenen Server mit einem Client. Was offen ist, steht in Abschnitt 15.
 Grundlage: Skripte des Spiels, ACE Dev 1.5.44 (ACE Core Dev 1.5.45) und installierte Vorbilder auf diesem Rechner, dazu die ACE-Einstellungen der Missionen (`ace_einstellungen.txt`).
 Alle Zeiten gelten für diese Einstellungen. Was gemessen und was nur gerechnet ist, steht in Abschnitt 7 und in `schritte/*/messung.md`.
 
@@ -32,7 +32,7 @@ dass sie nur überleben, wenn sich sofort jemand ausschließlich um sie kümmert
 8. **Tote sind erlaubt, die Verteilung ist einstellbar.** Nutzer, 31.12.2026: "Die Mod darf auch tote spawnen. Es soll einstellbar sein wie die verteilung der unterschiedlichen verwundungen und tot ist."
 9. **Sichten muss möglich sein.** Die Klasse (T1 bis T4) steht nur an der Vorlage, als Auswahlhilfe. Die Figur trägt sie nicht: Wer sichtet, erkennt sie am Befund.
    Reihenfolge: T1 sofort, T2 dringend, T3 leicht, T4 kaum zu retten (bestätigt vom Nutzer, 01.01.2027: "nur intern relevant", "bleiben wie bisher"). In der Auswahl stehen die deutschen Sichtungskategorien mit Farbe, nicht T1 bis T4: "SK I: Oberschenkel, starke Blutung" mit rotem Punkt, SK II gelb, SK III grün, SK IV blau, Tote schwarz mit "Tot:" (Nutzer, 01.01.2027: "können wir mit Deutschen texten und farbe arbeiten", "[farbpunkt] SK I: (Verletzung)"). Die Bedeutung steht im Beschreibungstext darunter.
-10. **Keine Lags.** Nutzer, 01.01.2027: "Teste bitte auch noch mal was die Mod an perdormance vom server und vlient zieht. Es sollte zu keinen laggs kommen". Gemessen wird auf Server und Client, immer im Vergleich zu gleich vielen Figuren ohne unsere Werte (`schritte/5_mehrspieler/plan.md`, Leistung).
+10. **Keine Lags.** Nutzer, 01.01.2027: "Teste bitte auch noch mal was die Mod an perdormance vom server und vlient zieht. Es sollte zu keinen laggs kommen". Gemessen wird auf Server und Client, immer im Vergleich zu gleich vielen Figuren ohne unsere Werte. Ergebnis (`schritte/5_mehrspieler/messung.md`, Lauf 4): kein Unterschied zu gleich schwer Verwundeten ohne die Mod, Pausierte entlasten den Server.
 
 ## 3. Game Master
 
@@ -116,7 +116,7 @@ An der Figur ändert die Mod nur das Tempo, und nur wenn die Verlangsamung an is
 
 | Einstellung | Wert | Folge | Verlangsamung wirkt darauf |
 |---|---|---|---|
-| `m_bCardiacArrestForAIEnabled` | 0 | NPC stirbt sofort beim Herzstillstand, keine Wiederbelebung möglich. Ein NPC ist also nur vorher zu retten | nein |
+| `m_bCardiacArrestForAIEnabled` | 0 | NPC stirbt sofort beim Herzstillstand, keine Wiederbelebung möglich. Ein NPC ist also nur vorher zu retten. Mit 1 (gemessen 01.01.2027, Oberschenkel schwer): Herzstillstand nach 82 s, tot nach 123 s, mit Tourniquet, Kochsalz und Herzdruckmassage schlugen alle sechs Herzen wieder | nein |
 | `m_fBleedingRateScale` | 1,15 | 15 % schnellere Blutung | ja |
 | Pneumothorax je Minute | 70 %, Schritt 22 %, Ende bei 85 % | schneller als ACE-Standard | ja |
 | Gehirnschaden bei Herzstillstand | 0,333 je Sekunde nach 10 s | im Spiel wirkt die Hälfte, weil die Gehirnzone Hypoxie nur mit Faktor 0,5 annimmt (gemessen 31.12.2026): tot nach 10:11 min. Trifft nur Spieler und Missionen mit Herzstillstand für KI | ja |
@@ -207,7 +207,7 @@ Der Game Master sieht diese Figuren im Panel wie selbst gesetzte und kann sie ä
 | ACE Medical Circulation | 65AD7D4F994EA327 |
 | ACE Medical Breathing | 671F73D99978B4F2 |
 
-ACE Medical Hitzones (65B343F799FB521B) wird nicht gebraucht, seit es die offene Leistenschlagader nicht mehr gibt. Die Missionen laden es trotzdem, Tests laufen deshalb mit Hitzones.
+ACE Medical Hitzones (65B343F799FB521B) wird nicht gebraucht, seit es die offene Leistenschlagader nicht mehr gibt. Die Missionen laden es trotzdem, Tests laufen deshalb mit Hitzones. Ohne Hitzones gelten dieselben Zeiten (gemessen 02.01.2027, E7).
 Das sind die Ausgaben mit "Dev" im Namen. Entscheidung des Nutzers vom 31.12.2026: "wir nutzen dev". Die Release-Ausgabe hat andere Kennungen und wird nicht unterstützt.
 
 ```
@@ -271,13 +271,14 @@ Ohne Eintrag ist `f` = 1, und der ACE-Code läuft unverändert.
 - Das System muss zusätzlich in `Configs/Systems/ChimeraSystemsConfig.conf` stehen, mit der Kennung des Originals `{86E953538A28A98D}` in der `.meta`. So macht es ACE.
 - Behandlung weckt, immer vor dem `super`-Aufruf, sonst hält die Pause die neue Wirkung gleich wieder an:
   alle Verbrauchsgegenstände über `SCR_ConsumableItemComponent.ApplyItemEffect`, Medical Kit und Heilstationen über `SCR_HealSupportStationComponent.OnExecutedServer`, Wiederbelebung über `ACE_Medical_VitalsComponent.SetIsCPRPerformed(true)`, die drei Handgriffe am Atemweg über `PerformAction`.
+  Dazu `SCR_CharacterDamageManagerComponent.SetTourniquettedGroup`: Legt ein Client ein Tourniquet an, kommt auf dem Server nur das an, ohne den Helfer (gemessen 02.01.2027, K7). Dort weckt auch das Abnehmen (K1).
 - Schaden weckt: `SCR_CharacterDamageManagerComponent.OnDamage(damageContext)` für Treffer, Aufprall und Feuer, `ArmorHitEventDamage(type, damage, instigator)` für das, was die Weste abfängt (das Spiel meldet es nicht über `OnDamage`), `OnDamageEffectAdded` für anhaltendes Feuer und Gift.
   Nicht gezählt werden Blutung, Heilung, Erholung, Sauerstoffmangel, das Bewusstlosmachen per Skript (`TRUE` an der Resilienz) und der Aufprall in den ersten 5 s nach dem Setzen und nach Beginn der Pause.
 - Heilen (`FullHeal`) und Tod löschen den Eintrag, die Figur gehört dann wieder ganz dem Spiel.
 
 ## 12. Game-Master-Oberfläche
 
-Gebaut und im Spiel gemessen (01.01.2027, `schritte/3_oberflaeche/messung.md`), noch nicht auf einem echten Client. Signaturen und Fundstellen: `schritte/3_oberflaeche/plan.md`.
+Gebaut und im Spiel gemessen (01.01.2027, `schritte/3_oberflaeche/messung.md`), Vorlage setzen, Überblick und Übernahme auch auf einem echten Client (02.01.2027, `schritte/5_mehrspieler/messung.md`). Signaturen und Fundstellen: `schritte/3_oberflaeche/plan.md`.
 
 | Teil | Weg |
 |---|---|
@@ -290,7 +291,7 @@ Gebaut und im Spiel gemessen (01.01.2027, `schritte/3_oberflaeche/messung.md`), 
 | Überblick | `SCR_TooltipManagerEditorUIComponent`: ein zweites Widget neben dem ersten, weg in `ResetInfo`, aktualisieren in `OnMenuUpdate`. Gezeigt wird die Figur unter der Maus, denn das vorhandene Panel gehört bei Figuren in Gruppen der Gruppe. In das vorhandene Panel passt er nicht: Es ist 276 breit und darf höchstens 720 hoch werden. Kurven und Körperbild zeichnet ein `CanvasWidget` (Vorbilder im Spiel: `SCR_InputHelper.c`, `SCR_WaypointLinesEditorUIComponent.c`), eine fertige Silhouette gibt es nicht. |
 | Daten dafür | alles vom Server, nur solange die Maus darüber steht: beim Überfahren einmal der ganze Verlauf, danach jede Sekunde der neue Stand. So bekommt kein anderer Spieler etwas davon, und es gibt nur eine Quelle. Aufgezeichnet wird am Server alle 5 s, höchstens 121 Werte je Figur, in der Pause nicht. |
 | Rechte | Der Server prüft bei jeder Anfrage `GetManager().IsLimited()`. Das Spiel selbst prüft an diesen Stellen nicht. |
-| Übernahme | Gibt ein Game Master einen übernommenen Verwundeten frei, schaltet `SCR_PlayerController.SetPossessedEntity` dessen KI ein. Danach legt die Mod ihn wieder hin und schaltet sie ab. |
+| Übernahme | Gibt ein Game Master einen übernommenen Verwundeten frei, schaltet `SCR_PlayerController.SetPossessedEntity` dessen KI ein. Danach legt die Mod ihn wieder hin und schaltet sie ab. Auf einem eigenen Server wirkt das Hinlegen erst nach rund 0,3 s, vorher gehört die Figur noch dem Rechner des Game Masters. Der Befehl wird deshalb alle 0,5 s wiederholt, bis sie liegt, höchstens 5 s (K8). |
 | Fehler in ACE beim Übernehmen | ACE Dev bricht ab, wenn ein Game Master ohne eigene Figur einen Blutenden übernimmt: `SCR_BleedingScreenEffect` benutzt die Vitalwerte, bevor ACE sie setzt. Die Mod setzt sie vorher (Nutzer, 01.01.2027: "ACE Bug in der mod absichern"). Entfällt, sobald ACE es behebt. |
 | Spielerfiguren | Für ACE ist ein übernommener NPC weiter ein NPC (`ACE_EntityUtils.IsPlayer`). Ein echter Spieler stirbt beim Herzstillstand nicht sofort, er wird bewusstlos und blutet weiter. |
 | Texte | Sprachtabelle `Language/EV_localization`, angemeldet in der `addon.gproj`, deutsch und englisch. Die übrigen 11 Sprachen zeigen auf die englische. |
@@ -301,7 +302,8 @@ Damit sind Mehrfachauswahl, Gamepad und Netzwerk des Fensters schon vorhanden. `
 
 - Marker: unsichtbare Entity mit den Feldern aus 3.1, arbeitet beim Missionsstart auf dem Server. Symbol nur in der Workbench.
 - Spawnen: Figur stehend setzen, in eine eigene Gruppe aufnehmen, nach 1 s den Fall setzen. Hingelegt wird sie vom Fall selbst, ein Umwerfen vorher gibt es nicht (berichtigt 01.01.2027: `EV_Setze` setzt Wunden und legt hin in einem Aufruf). Nächste Figur nach 1 s. Liegend gespawnte Figuren hängen lange (Erfahrung aus MASCAS Trainer Plus).
-- In einem geladenen Spielstand legen die Marker nichts nach: Das Spiel speichert erzeugte Figuren selbst.
+- In einem geladenen Spielstand legen die Marker nichts nach: Das Spiel speichert erzeugte Figuren selbst (gemessen 01.01.2027). Die Marker kennen ihre Figuren danach nicht mehr, `Wecke()` wirkt nicht.
+- **Spielstände sind eine Grenze der Mod** (Stopp 2 von Schritt 5, 02.01.2027: Die Pause wird nicht mitgespeichert). Nach dem Laden fehlen Pause, Verlangsamung, Blutung, Pneumothorax und Tourniquets, Blut und Wunden bleiben. Blutungen verlieren auch Figuren ohne die Mod. Wache stehen auf, ihre KI ist an.
 - Szenario-Aktionen: abgeleitet von `SCR_ScenarioFrameworkActionBase` (berichtigt 01.01.2027: Die Sanitätsaktion des Spiels nimmt nur genau eine Figur und meldet bei Gruppen einen Fehler). Einzelheiten: `schritte/4_mission/plan.md`.
 - An einem Auslöser gehören die Aktionen in "Trigger Actions" und brauchen ein Ziel. "Activation Actions" laufen schon beim Laden (gemessen 01.01.2027).
 - KI: Bei Bewusstlosen schaltet das Spiel die KI selbst ab. Bei wachen Verwundeten `DeactivateAI()` und liegen lassen. Wacht jemand auf, schaltet das Spiel sie wieder ein (`SCR_ChimeraAIAgent.OnLifeStateChanged`): danach erneut abschalten.
@@ -316,29 +318,28 @@ Damit sind Mehrfachauswahl, Gamepad und Netzwerk des Fensters schon vorhanden. `
 | 2 Fälle (fertig) | alle Vorlagen, Tote, KI und Haltung, Wecken durch Abstand und Behandlung, Pause vollständig (Medikamente, Erbrechen, Kleidung), Felder zum Herzstillstand wieder ausbauen | jede Zeile aus Abschnitt 7 einmal gemessen, Tabelle berichtigt |
 | 3 Oberfläche (fertig) | Entwurf, Reiter in den Eigenschaften, medizinischer Überblick mit Verlauf, Ende der Verlangsamung | jede Einstellung aus 3.1 wirkt an NPC und Spieler, die fünf alten Werte sind aus dem Panel weg |
 | 4 Mission (fertig) | Marker, Szenario-Aktionen, "Gemischt", Beispielwelt mit 25 Verletzten (nur in `mod-test/`) | Welt läuft ohne Game Master, Eingriff geht |
-| 5 Mehrspieler | Spieler auf einem anderen Rechner, später Beitretende, Dedicated Server, Speichern und Laden, Leistung auf Server und Client | gemessen, was ohne Mitspieler geht. Mitspieler und ganze Mod-Liste prüft der Nutzer mit seiner Mission (01.01.2027) |
+| 5 Mehrspieler (fertig) | Spieler auf einem anderen Rechner, später Beitretende, Dedicated Server, Speichern und Laden, Leistung auf Server und Client | gemessen, was ohne Mitspieler geht. Mitspieler und ganze Mod-Liste prüft der Nutzer mit seiner Mission (01.01.2027) |
 
 Stimmt die Messung in Schritt 1 nicht mit der Rechnung überein, zuerst diesen Plan ändern.
 Hochgeladen wird nur mit dem Ja des Nutzers.
 
 ## 15. Noch nicht geprüft
 
-- Ob die Effekte auch auf Clients rechnen. In der Workbench wirken Pause und Verlangsamung wie gelesen (`schritte/1_kern/messung.md`).
-- Was später Beitretende sehen, auch beim Blut auf der Kleidung (Schritt 5). Nach dem Skript sehen sie in der Pause sauberere Kleidung als die anderen.
-- Fälle an echten Mitspielern (Missionstest des Nutzers). Die eigene Spielerfigur ist in der Workbench gemessen (Schritt 3).
-- Fenster, Panel und Übernahme auf einem echten Client: In der Workbench sind Server und Client dieselbe Instanz (Schritt 5, dort auch das Peer Tool erproben).
+- Mehrere Spieler oder Game Master zugleich, echte Leitung, ganze Mod-Liste: prüft der Nutzer mit seiner Mission (`schritte/5_mehrspieler/plan.md`, 6.7, Merkzettel `abend.md`). Zwei Clients mit einem Steam-Konto gehen auf diesem PC nicht.
+- Fälle an echten Mitspielern (Missionstest des Nutzers). Die eigene Spielerfigur ist in der Workbench und auf einem Client gemessen.
+- Blut auf der Kleidung bei später Beitretenden (N7). Nach dem Skript sehen sie in der Pause sauberere Kleidung als die anderen. Nur Optik.
+- Auf einem eigenen Server: einzelne Felder der drei Reiter, mehrere Figuren auf einmal, "Gemischt" und die Spielerliste. In der Workbench ging alles.
+- Freigeben eines Übernommenen bei hoher Verzögerung im Netz oder wenn der Game Master dabei die Verbindung verliert.
+- Tourniquet abnehmen an Bewusstlosen und an Spielern auf einem eigenen Server. An lebenden NPC scheitert es am Spiel, auch ohne unsere Werte (gemessen).
+- Wiederbelebung eines NPC mit Herzstillstand durch einen Spieler. Im Test setzte ein Skript die Herzdruckmassage.
 - x10-Zeiten von Atemweg, Pneumothorax, Unterarm und Hand: nur gerechnet. Der Langlauf von rund 3 h ist freiwillig.
-- Nadel, Brustpflaster, Umlagern und Koffer als erster Handgriff an einem Pausierten: nach dem Skript wecken sie. Gemessen sind Verband, Tourniquet, Infusion, Morphin, Wiederbelebung, Kopf überstrecken und Erbrochenes entfernen.
-- Die Aufrufe `IstPausiert`, `IstVerwundeter` und `IstGeweckt`.
-- Marker in einem geladenen Spielstand: Sie sollen nichts nachlegen, und ob die Wunden erzeugter Figuren mitgespeichert werden, ist offen (Schritt 5).
 - Warum gesunde Figuren aus einem Slot des Scenario Framework weglaufen (Fehlerkatalog V32). Unsere Mod ist nicht beteiligt.
-- Massenlagen mit mehr als 25 Figuren, mehr als 75 Verwundete zugleich, andere Karten als Arland.
-- Eigene Liste der Vorlagen in einem anderen Addon ("Override in ...").
-- Betrieb ohne ACE Medical Hitzones: In allen Tests war es geladen.
+- Mehr als 100 Verwundete zugleich, andere Karten als Arland.
+- Eigene Liste der Vorlagen in einem anderen Addon: gilt auf dem Server (gemessen), im Fenster nicht geprüft.
 - SpO2-Schwellen der Missionen (Abschnitt 6): Der Nutzer hat außer `ace_einstellungen.txt` keine weiteren Einstellungen (31.12.2026). Es ist also davon auszugehen, dass sie fehlen. Dann gelten sie als 0: Eine Figur mit verlegtem Atemweg blieb auch unter 65 % "stabil" (gemessen).
 - Defibrillator-Mod (`m_ACE_Medical_Defibrillation`): auf diesem Rechner nicht installiert, nicht gelesen. Betrifft Spieler, NPC nur in Missionen mit Herzstillstand für KI.
-- Zusammenspiel mit NIRE Advanced GM (greift in `HijackDamageHandling` ein, das brauchen wir nur im Ausweg) und Advanced Medical Interface.
-- Speichern und Laden einer Game-Master-Sitzung. Im Skript gelesen (01.01.2027): Die Figur kommt zurück, unsere Pause, der Abstand, das Tempo und der Verlauf nicht, und die KI wird eingeschaltet. Was mit Wunden und Blut geschieht, misst Schritt 5.
+- Die Fenster von NIRE Advanced GM, GameMasterEnhanced und Advanced Medical Interface neben unserem. Die Werte auf dem Server sind mit allen dreien dieselben (gemessen).
+- Spielstand mit Figuren, die der Game Master im Fenster verletzt hat. Vermutlich wie bei Markern (Abschnitt 13).
 - Nach jedem ACE-Update die Klassen aus Abschnitt 11 ansehen.
 
 Geklärt, aber nach einem ACE-Update neu anzusehen:

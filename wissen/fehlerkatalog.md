@@ -77,6 +77,7 @@ Reihenfolge der Mittel: **Gegenprobe oder Sperre im Werkzeug** (am besten) > **C
 | V47 | Befehl an eine Figur gleich nach `SetPossessedEntity(null)` bleibt auf einem eigenen Server ohne Wirkung, in der Workbench wirkt er | der Besitz kommt erst vom Rechner des Clients zurück | wiederholen, bis es wirkt (K8). Was mit Besitz zu tun hat, auf dem eigenen Server prüfen: `ev netz start koerper --fall=abgeben` |
 | V48 | Messung weicht um eine krumme Zeit ab, beide Abstände danach stimmen | die Marke "Beginn" galt dem ersten Setzen, der Fall kann während der Messung neu gesetzt werden | Messhelfer beginnen bei jedem Einrechnen neu (`EV_LaufMeister.c`, `PruefeG2`). Erst die eigene Messung prüfen, dann die Mod verdächtigen |
 | V49 | "SCR_RespawnSystemComponent is missing SCR_SpawnLogic!", danach NULL pointer | `modded class` einer Klasse, die in einer Konfiguration steht, ohne deren Kennzeichnung | `[BaseContainerProps(...)]` der Vorlage über die `modded class` schreiben |
+| V50 | `ev test` rot bei "Befehl: stand", sobald alle Schritte fertig sind | der Test verlangte einen offenen Schritt, `ev stand` nannte dann kein Weiter | `ev stand` zeigt "Alle Schritte fertig" mit dem nächsten Skill, der Test verlangt genau einen Pfeil |
 | F12 | Zustand gilt nur auf einem Rechner | `RplComponent` oder `RplProp` fehlt | Server setzt, Clients lesen; Agent `skript-pruefer` |
 
 ## C. Veröffentlichen
