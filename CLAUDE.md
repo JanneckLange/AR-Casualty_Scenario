@@ -81,7 +81,7 @@ Spiel und Tools: `D:\SteamLibrary\steamapps\common\`. Installierte Mods: `Docume
 ## Stand (02.01.2027)
 
 - **Alle fünf Schritte sind fertig** (`1_kern` bis `5_mehrspieler`): gebaut, gemessen (`messung.md`), Stopp 2 freigegeben, dokumentiert (`docs/`). Mitspieler und die ganze Mod-Liste prüft der Nutzer selbst mit seiner Mission (01.01.2027). Was offen ist: Mod-Plan, Abschnitt 15.
-- **Version 0.9.1** ist eine Testversion mit Korrekturen für eigene Server (K1, K7, K8; Nutzer, 02.01.2027: "0.9.1 veröffentlichen"). Auf GitHub liegt sie als `v0.9.1`, die Website zeigt sie. In den Workshop lädt sie der Nutzer im Dialog hoch, das ist noch nicht bestätigt. Die Workshop-Seite der Mod war am 02.01.2027 öffentlich nicht zu finden (404).
+- **Version 0.9.1** ist eine Testversion mit Korrekturen für eigene Server (K1, K7, K8; Nutzer, 02.01.2027: "0.9.1 veröffentlichen"). Auf GitHub liegt sie als `v0.9.1`, die Website zeigt sie. In den Workshop lädt sie der Nutzer im Dialog hoch, das ist noch nicht bestätigt. Es wird dort die erste Version: 0.9.0 hat der Workshop nie fertig verarbeitet (V51).
 - Eine neue `version.json` auf `main` baut die Website sofort: den Commit einer Version erst nach Stopp 3 hochladen.
 - `ev netz start <lauf> --ruhig` startet einen eigenen Server mit einem Client auf diesem PC, nur wenn der Nutzer den PC freigibt.
 - `ev wb start` ist erprobt und lädt ACE Dev, `mod/` und `mod-test/`. `ev packen` ebenso. Nicht geprüft: `ev release hochladen` gegen die echte Workbench.
