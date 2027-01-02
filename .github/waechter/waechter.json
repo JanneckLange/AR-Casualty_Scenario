@@ -1,0 +1,43 @@
+{
+  "mod": "Casualty Scenario",
+  "repo": "JanneckLange/AR-Casualty_Scenario",
+  "quellen": [
+    {
+      "name": "Arma Reforger",
+      "app": 1874880
+    },
+    {
+      "name": "Arma Reforger Server",
+      "app": 1874900
+    },
+    {
+      "name": "Arma Reforger Tools",
+      "app": 1874910
+    },
+    {
+      "name": "ACE Core Dev",
+      "guid": "65AD7D0D9941A380"
+    },
+    {
+      "name": "ACE Medical Core Dev",
+      "guid": "6586079789278413"
+    },
+    {
+      "name": "ACE Medical Circulation Dev",
+      "guid": "65AD7D4F994EA327"
+    },
+    {
+      "name": "ACE Medical Breathing Dev",
+      "guid": "671F73D99978B4F2"
+    }
+  ],
+  "zuletztGetestet": {
+    "Arma Reforger": null,
+    "Arma Reforger Server": null,
+    "Arma Reforger Tools": null,
+    "ACE Core Dev": null,
+    "ACE Medical Core Dev": null,
+    "ACE Medical Circulation Dev": null,
+    "ACE Medical Breathing Dev": null
+  }
+}
