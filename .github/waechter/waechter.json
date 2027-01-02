@@ -32,12 +32,12 @@
     }
   ],
   "zuletztGetestet": {
-    "Arma Reforger": null,
-    "Arma Reforger Server": null,
-    "Arma Reforger Tools": null,
-    "ACE Core Dev": null,
-    "ACE Medical Core Dev": null,
-    "ACE Medical Circulation Dev": null,
-    "ACE Medical Breathing Dev": null
+    "Arma Reforger": "26639613",
+    "Arma Reforger Server": "26634883",
+    "Arma Reforger Tools": "26634956",
+    "ACE Core Dev": "1.5.45",
+    "ACE Medical Core Dev": "1.5.44",
+    "ACE Medical Circulation Dev": "1.5.44",
+    "ACE Medical Breathing Dev": "1.5.44"
   }
 }
