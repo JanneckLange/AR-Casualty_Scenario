@@ -153,8 +153,15 @@ class EV_LaufMeister : EV_Lauf
 			ich = m_Rahmen.NimmAuf("ICH", figur);
 		}
 		
-		if (ich && Seit("ICH.da", 1) && ich.EV_GetZeitfaktor() == 1)
-			Merke("ICH.los");
+		// Setzt der Game Master den Fall noch einmal, beginnt alles von vorn
+		if (ich && ich.EV_IstBeimEinrechnen())
+		{
+			Vergiss("ICH.los");
+			Vergiss("ICH.stillstand");
+		}
+		
+		if (ich && Seit("ICH.da", 1) && ich.EV_GetZeitfaktor() == 1 && Einmal("ICH.los"))
+			SchreibeZustand("los", "ICH", ich);
 		
 		if (ich && ich.EV_IstEingefroren())
 			Merke("ICH.pausiert");

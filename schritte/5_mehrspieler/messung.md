@@ -1,6 +1,6 @@
 # Schritt 5: Messungen
 
-Gemessen sind die Probe, die Läufe ohne den Nutzer und seine Handgriffe (Lauf 2a). Lauf 2b (Messliste 6.3, N7, L7, E7) braucht ihn und ist offen.
+Gemessen sind alle Läufe der Messliste, auch die mit dem Nutzer (2a und 2b) und E7. Offen ist nur N7, der Blick auf das Blut an der Kleidung.
 
 ## Probe mit dem Gastgeber, 01.01.2027
 
@@ -110,7 +110,39 @@ K1 (Abnehmen weckt) ist damit nur über den Server selbst belegt (Lauf 5), ein S
 
 Die Einzelfälle aus Lauf 5 sind mit der Korrektur wiederholt: 48 Prüfungen, alle gut, darunter K1 und K7.
 
-## Lauf 2b: Game Master, nur vorgeprüft, 01.01.2027
+## Lauf 2b: Game Master, 02.01.2027
+
+Der Nutzer als Game Master an einem echten Client, eigener Server daneben (`ev netz start meister`).
+
+| Nr | Was | erwartet | gemessen | Urteil |
+|---|---|---|---|---|
+| G1 | Fall über das Fenster setzen | `T1_Oberschenkel`, pausiert | genau das | gut |
+| G2 | Fall an der eigenen Figur, über die Figur geöffnet | keine Pause, Herzstillstand 83 ± 5 s, tot 123 ± 10 s | keine Pause, 81,9 s und 122,9 s nach dem letzten Setzen | gut, siehe unten |
+| G3 | Überblick nach über 10 min | voller Verlauf kommt an | 121 Stände beim Client, 124 aufgezeichnet, Zeichnen höchstens 3 ms | gut |
+| G4 | Pausierten übernehmen, aufstehen, abgeben | liegt nach 2 s | **blieb stehen**, KI blieb aus | **Fehler der Mod, behoben (K8)** |
+| L7 | Maus über die Massenlage, Überblick offen | höchstens 2 ms mehr im Mittel, kein Bild über 50 ms | 6,58 ms statt 5,94 ms im Mittel, längstes Bild 12 ms | gut |
+
+**G2 im Einzelnen:** Der Messhelfer meldete zuerst 113 s und 154 s. Er zählte ab dem ersten Setzen. Der Verlauf im Überblick des Clients beginnt aber um 00:42:45 neu, das geschieht nur, wenn der Fall noch einmal gesetzt wird. Von dort an stimmen beide Zeiten. Wer oder was das zweite Setzen auslöste, steht in keinem Log. Der Nutzer hatte in der Zeit die Einstellungen des Spiels offen. Nachgestellt (Lauf `koerper`): Pausemenü und Einstellungen 32 s lang offen halten die Figur nicht an, das Blut sinkt im selben Tempo weiter. Der Messhelfer beginnt jetzt bei jedem Setzen neu.
+
+**Nicht geprüft:** dasselbe aus der Spielerliste (Modus "Admin") auf einem eigenen Server. In der Workbench ging es (Schritt 3).
+
+### Nachtrag: Abgeben und eigene Figur, ohne den Nutzer (Lauf `koerper`, 02.01.2027)
+
+| Fall | ohne K8 | mit K8 |
+|---|---|---|
+| Pausierter, Client steht mit ihm auf und gibt ihn ab | steht nach 12 s noch | liegt nach 0,5 s und bleibt liegen, KI aus, weiter pausiert |
+| Gesunder zur Kontrolle | - | das Spiel schaltet seine KI wieder ein, die Mod greift nicht ein |
+| Pausierter, Game Master ohne eigene Figur | - | liegt nach 0,5 s und bleibt liegen |
+| Pausierter, Gastgeber statt eigenem Server | - | liegt nach 0,3 s und bleibt liegen, auch ohne eigene Figur |
+| Eigene Figur des Clients, `T1_Oberschenkel` | - | 75 % Blut am Anfang, Herzstillstand 81,9 s und 82,7 s (zwei Läufe), tot beide Male 122,7 s |
+
+Ursache von G4, im Log zu sehen: Der Server besitzt die Figur erst 0,27 s nach dem Abgeben wieder, vorher verpufft der Befehl.
+
+**Grenze:** Verliert der Game Master seine eigene Figur, während er einen Verwundeten steuert, und stellt ihm das Spiel sofort eine neue hin, dann gibt das Spiel den Verwundeten nicht an den Server zurück. Er bleibt stehen, seine Pause läuft weiter. Zweimal gemessen, die eigene Figur wurde dafür gelöscht, nicht getötet. Dagegen tut die Mod nichts.
+
+Nicht geprüft: das Abgeben bei hoher Verzögerung im Netz, und wenn der Game Master dabei die Verbindung trennt.
+
+### Vorprüfung, 01.01.2027
 
 Beide Starts bauen sich auf, der Spieler bekommt die Gegenstände in den Rucksack und die Rechte eines Game Masters (`--fall=vorpruefung`). Dabei hat ein NPC auf dem Server alles angewendet, was über einen Gegenstand geht, dazu das Tourniquet abgenommen:
 
@@ -119,7 +151,24 @@ Beide Starts bauen sich auf, der Spieler bekommt die Gegenstände in den Rucksac
 | H1 Verband, H2 Tourniquet anlegen, H5 Morphin, H8 Riechsalz | ja | ja |
 | H3 Tourniquet abnehmen, H4 Kochsalz, H6 Brustpflaster, H7 Nadel, H9 Larynxtubus, H10 Maske | ja | wird dort nicht als Handgriff geführt |
 
-17 Verwundete blieben davor 30 s lang unverändert pausiert. **Nicht geprüft**, das macht der Nutzer: G1 bis G4, L7, N7 und E7.
+17 Verwundete blieben davor 30 s lang unverändert pausiert.
+
+## E7: Betrieb ohne ACE Medical Hitzones, 02.01.2027
+
+Server mit einer Kopie der Testwelt ohne diese Abhängigkeit. Geladen waren laut Log nur Core, Medical Core, Circulation, Breathing und die Mod. Zwei Läufe, alle Prüfungen gut (24 und 35), keine Skriptfehler, alle elf Vorlagen bluten, ein Pausierter blieb unverändert. Tot ohne Hilfe nach dem Wecken, erster Lauf, der zweite wich höchstens 0,8 s ab:
+
+| Vorlage | ohne Hitzones | gerechnet, mit Hitzones |
+|---|---|---|
+| `T4_Mehrfach` | 52,5 s | 0:52 |
+| `T1_BauchArm` | 53,6 s | 0:54 |
+| `T1_Huefte` | 58,9 s | 0:58 |
+| `T1_Oberschenkel` | 81,9 s | 1:22 |
+| `T1_Spannung` | 93,3 s | 1:34 |
+| `T1_Bauch` | 99,7 s | 1:40 |
+| `T2_BeinArm` | 120,8 s | 2:00 |
+| `T1_Atemweg`, `T2_Pneumothorax`, `T3_Unterarm`, `T3_Hand` | lebten nach 129 s noch | 6:35, 2:01 bis 4:18, 9:53, 16:27 |
+
+Die Mod läuft also auch ohne Hitzones, mit denselben Zeiten. Niemand starb früher als nach 45 s.
 
 ## Lauf 3: Speichern und Laden, 01.01.2027
 

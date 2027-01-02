@@ -6,6 +6,8 @@ modded class SCR_CharacterDamageManagerComponent
 	//! So lange braucht eine Figur mindestens zum Umfallen. ACE würfelt den Atemweg dabei neu, danach erst darf er gesetzt werden.
 	//! Der Aufprall in dieser Zeit ist kein zugefügter Schaden
 	protected static const float EV_EINRECHNEN_MINDESTENS_S = 5;
+	protected static const int EV_HINLEGEN_ALLE_MS = 500;
+	protected static const int EV_HINLEGEN_MAL = 10;
 	
 	[RplProp()]
 	protected float m_EV_fZeitfaktor = 1;
@@ -500,6 +502,33 @@ modded class SCR_CharacterDamageManagerComponent
 		
 		ki.DeactivateAI();
 		m_EV_bKiAbgeschaltet = true;
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	//! Auf einem eigenen Server wirkt der erste Befehl noch nicht, die Figur kommt erst vom Rechner des Game Masters zurück.
+	//! Deshalb wird er wiederholt, bis sie liegt. Übernimmt sie gleich wieder jemand, geschieht nichts
+	void EV_LegeNachFreigabeHin()
+	{
+		if (!EV_IstVerwundeter() || GetState() == EDamageState.DESTROYED)
+			return;
+		
+		EV_LegeHin(true);
+		GetGame().GetCallqueue().CallLater(EV_LegeNochmalHin, EV_HINLEGEN_ALLE_MS, false, EV_HINLEGEN_MAL);
+	}
+	
+	//------------------------------------------------------------------------------------------------
+	protected void EV_LegeNochmalHin(int nochMal)
+	{
+		CharacterControllerComponent steuerung = EV_GetSteuerung();
+		if (!steuerung || GetOwner().IsDeleted() || !EV_IstVerwundeter() || GetState() == EDamageState.DESTROYED)
+			return;
+		
+		if (!EV_IstVonSpielerGesteuert() && steuerung.GetStance() == ECharacterStance.PRONE)
+			return;
+		
+		EV_LegeHin();
+		if (nochMal > 1)
+			GetGame().GetCallqueue().CallLater(EV_LegeNochmalHin, EV_HINLEGEN_ALLE_MS, false, nochMal - 1);
 	}
 	
 	//------------------------------------------------------------------------------------------------

@@ -16,7 +16,7 @@ modded class SCR_PlayerController
 			return;
 		
 		SCR_CharacterDamageManagerComponent verwaltung = SCR_CharacterDamageManagerComponent.Cast(freigegeben.GetDamageManager());
-		if (verwaltung && verwaltung.EV_IstVerwundeter() && verwaltung.GetState() != EDamageState.DESTROYED)
-			verwaltung.EV_LegeHin(true);
+		if (verwaltung)
+			verwaltung.EV_LegeNachFreigabeHin();
 	}
 }

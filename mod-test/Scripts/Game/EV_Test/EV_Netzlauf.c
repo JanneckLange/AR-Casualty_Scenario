@@ -46,6 +46,7 @@ class EV_Netzlauf : GenericEntity
 	protected ref array<ref EV_Lauf> m_aLaeufe = {}; //!< leer bei der Probe, sie steht hier im Rahmen
 	protected ref EV_Bildzaehler m_Bilder;            //!< nur wenn Bildzeiten gemessen werden. Dann gibt es keine NETZ-Zeilen, sie würden mitgemessen
 	protected ref EV_Handtester m_Handtester;         //!< nur auf dem Client im Lauf "griff"
+	protected ref EV_Aufsteher m_Aufsteher;           //!< beim Client oder Gastgeber im Lauf "koerper"
 	protected ref EV_Handschilder m_Schilder;         //!< nur auf dem Client und nur in Läufen, die der Nutzer spielt
 	protected ref map<string, string> m_mZuletzt = new map<string, string>(); //!< was der Client je Figur zuletzt schrieb
 	protected ref map<string, int> m_mZuletztMs = new map<string, int>();
@@ -122,6 +123,9 @@ class EV_Netzlauf : GenericEntity
 			return;
 		
 		m_iTaktMs = jetztMs;
+		if (m_Aufsteher)
+			m_Aufsteher.Takte();
+		
 		if (Replication.IsServer())
 			TaktServer(jetztMs);
 		else
@@ -158,6 +162,9 @@ class EV_Netzlauf : GenericEntity
 		
 		if (!Replication.IsServer() && m_sLauf == "griff")
 			m_Handtester = new EV_Handtester(m_sLauf);
+		
+		if (!System.IsConsoleApp() && m_sLauf == "koerper")
+			m_Aufsteher = new EV_Aufsteher();
 		
 		// Sonst misst der Client den Takt des Bildschirms
 		if (m_Bilder && !Replication.IsServer())

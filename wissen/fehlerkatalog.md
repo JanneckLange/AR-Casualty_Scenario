@@ -74,6 +74,9 @@ Reihenfolge der Mittel: **Gegenprobe oder Sperre im Werkzeug** (am besten) > **C
 | V44 | Tourniquet, das ein Spieler auf einem eigenen Server anlegt, weckt nicht; in der Workbench weckt es | `ApplyItemEffect` kam auf dem Server nicht an, nur die Bewegung im Inventar (`SetTourniquettedGroup`) | dort wecken (K7). Was ein Client auslöst, mit echtem Client prüfen: `ev netz start griff` |
 | V45 | "Tourniquet entfernen" steht da, F bewirkt nichts | das Spiel: Auf einem eigenen Server scheitert es an lebenden NPC auch ohne Eintrag der Mod, an Toten geht es (`ev netz start griff`). Ursache in der Engine, nicht einsehbar | nicht in der Mod suchen |
 | V46 | Prüfung bestanden, aber an einem Toten: "abnehmen geht" stimmte nur für ihn | die Wunden der Kontrolle töten vor ihrem Einsatz | Messhelfer prüfen "lebt" mit, Kontrollen erst verwunden, wenn sie dran sind |
+| V47 | Befehl an eine Figur gleich nach `SetPossessedEntity(null)` bleibt auf einem eigenen Server ohne Wirkung, in der Workbench wirkt er | der Besitz kommt erst vom Rechner des Clients zurück | wiederholen, bis es wirkt (K8). Was mit Besitz zu tun hat, auf dem eigenen Server prüfen: `ev netz start koerper --fall=abgeben` |
+| V48 | Messung weicht um eine krumme Zeit ab, beide Abstände danach stimmen | die Marke "Beginn" galt dem ersten Setzen, der Fall kann während der Messung neu gesetzt werden | Messhelfer beginnen bei jedem Einrechnen neu (`EV_LaufMeister.c`, `PruefeG2`). Erst die eigene Messung prüfen, dann die Mod verdächtigen |
+| V49 | "SCR_RespawnSystemComponent is missing SCR_SpawnLogic!", danach NULL pointer | `modded class` einer Klasse, die in einer Konfiguration steht, ohne deren Kennzeichnung | `[BaseContainerProps(...)]` der Vorlage über die `modded class` schreiben |
 | F12 | Zustand gilt nur auf einem Rechner | `RplComponent` oder `RplProp` fehlt | Server setzt, Clients lesen; Agent `skript-pruefer` |
 
 ## C. Veröffentlichen

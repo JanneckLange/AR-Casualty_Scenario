@@ -1,6 +1,6 @@
 // Gegenproben zu ev netz: nichts Fremdes beenden, nicht ungefragt starten, Abweichungen zwischen Server und Client finden
-import test from 'node:test'; import assert from 'node:assert/strict';
-import { parameter, ausProzessen, netzGrund, messzeilen, vergleiche, profil, urteil, programm, pruefungen, stoerung } from '../netz.mjs';
+import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
+import { parameter, ausProzessen, netzGrund, messzeilen, vergleiche, profil, urteil, programm, pruefungen, stoerung, anderes } from '../netz.mjs';
 
 const zeile = r => `"x.exe" -client 127.0.0.1 -profile ${profil(r)} -evLauf probe`, P = L => JSON.stringify(L);
 test('eigen nur mit passender Nummer und passendem Profilordner', () => {
@@ -71,3 +71,11 @@ test('Skriptfehler beendet den Lauf, auch wenn das Ende noch kommt', () => {
   const B = M('10:00:00.000', 'NETZ_BEREIT lauf=herz'), E = M('10:01:00.000', 'NETZ_ENDE'), V = '10:00:30.000   SCRIPT    (E): Virtual Machine Exception\r\n\r\nReason: salineBagSlot already contained some item\r\n'; assert.match(urteil([B, V, E].join('\n')), /Skriptfehler.*salineBagSlot/); assert.equal(urteil([B, E].join('\n')), null);
 });
 test('Bildschirm aus oder an wird nach einem Leistungslauf gemeldet', () => { assert.match(stoerung('22:44:45\r\n23:19:43\r\n'), /22:44:45, 23:19:43/); assert.equal(stoerung(''), null); assert.equal(stoerung('Get-WinEvent : nichts'), null); });
+
+test('--projekt: eigene GUID aus der addon.gproj, dieselbe GUID wie mod-test/ wird abgelehnt', () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'ev-projekt-')), schreibe = g => fs.writeFileSync(path.join(d, 'addon.gproj'), `GameProject {\n GUID "${g}"\n}\n`);
+  try {
+    schreibe('4B1F0C92D7A3E658'); const a = anderes(d), p = parameter({ rolle: 'server', lauf: 'netz', ...a }); assert.equal(p[p.indexOf('-gproj') + 1], path.join(d, 'addon.gproj')); assert.equal(p[p.indexOf('-addons') + 1], '4B1F0C92D7A3E658');
+    schreibe('48D416197568017A'); assert.throws(() => anderes(d), /eigene GUID/); assert.deepEqual(anderes(undefined), {});
+  } finally { fs.rmSync(d, { recursive: true, force: true }); }
+});

@@ -43,6 +43,8 @@ class EV_Lauf
 			case "hand": laeufe.Insert(new EV_LaufHand()); break;
 			case "meister": laeufe.Insert(new EV_LaufMeister()); break;
 			case "griff": laeufe.Insert(new EV_LaufGriff()); break;
+			case "koerper": laeufe.Insert(new EV_LaufKoerper()); break;
+			case "zonen": laeufe.Insert(new EV_LaufZonen()); break;
 		}
 	}
 	

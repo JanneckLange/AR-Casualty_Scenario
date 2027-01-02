@@ -47,6 +47,7 @@ Nichts davon ist gebaut. Fest vorgesehen ist nur K1, der Rest hängt an einer Me
 | K5 | **Entfällt, L4 liegt unter der Grenze (01.01.2027).** Abstandssuche billiger: je Takt nur ein Viertel der Pausierten | nur wenn L4 über der Grenze liegt |
 | K6 | **Pause mitspeichern:** ein eigener Eintrag im Spielstand je Figur, angewendet, nachdem die Gruppe ihre KI eingeschaltet hat. Neue Funktion mit eigenem Plan, nach ACE und dem Spiel machbar, aber nicht klein | entscheidet der Nutzer zu Stopp 2, wenn S1 bis S7 zeigen, was das Spiel selbst zurückbringt |
 | K7 | **Tourniquet anlegen weckt auch vom Client aus.** Gefunden in Lauf 2 (H2): Der Server erfährt davon nur über `SetTourniquettedGroup`, dort weckt jetzt auch das Anlegen. Kein neuer Eingriff | immer |
+| K8 | **Nach dem Freigeben hinlegen, auch auf einem eigenen Server.** Gefunden in Lauf 2b (G4): Der Befehl gleich beim Freigeben wirkt dort nicht, die Figur kommt erst vom Rechner des Game Masters zurück. Er wird alle 0,5 s wiederholt, bis sie liegt, höchstens 5 s. Kein neuer Eingriff | immer |
 
 Dazu der Kommentar `FE`:38: Er nennt nur "ohne Server", es gilt auch für den Gastgeber.
 
@@ -66,7 +67,8 @@ Diag und normale Ausgabe verbinden sich nicht. Mitspieler können also nie Teil 
 
 | Datei | Aufgabe |
 |---|---|
-| `mod/Scripts/Game/EV/Ace/EV_Schadensverwaltung.c` | K1, K7 |
+| `mod/Scripts/Game/EV/Ace/EV_Schadensverwaltung.c` | K1, K7, K8 |
+| `mod/Scripts/Game/EV/Spiel/EV_Uebernahme.c` | K8 |
 | `mod/Scripts/Game/EV/Editor/EV_Fenster.c` | nur der Kommentar |
 | `mod-test/Scripts/Game/EV_Test/EV_Netzlauf.c` | Rahmen aller Läufe und die Probe: Uhr, Figuren, Anfang und Ende. Der Server schreibt die Werte der Figuren, jeder Client, was er von denselben Figuren sieht |
 | `.../EV_Lauf.c` | Grundlage eines Laufs: Zeitmarken, Prüfungen (`PRUEF` im Log), Behandeln, Kontrollfigur, Bildzähler |
@@ -76,6 +78,8 @@ Diag und normale Ausgabe verbinden sich nicht. Mitspieler können also nie Teil 
 | `.../EV_Handgriffe.c` (Lauf 2, `ev netz start hand`) | Reihe pausierter Figuren mit Abstand 0 und Schild, die Gegenstände kommen in den Rucksack des Spielers. Schreibt, wer wann wodurch geweckt wurde |
 | `.../EV_LaufMeister.c` (Lauf 2, `ev netz start meister`) | Figuren für G1 bis G4 und L7, gibt dem Spieler die Rechte eines Game Masters. Der Client schreibt, wann ein Überblick offen ist |
 | `.../EV_LaufGriff.c` (Nachtrag zu Lauf 2, `ev netz start griff`) | Der Client löst die Tourniquet-Aktion des Spiels selbst aus, an Figuren mit und ohne Mod, lebend und tot. Braucht niemanden am Platz |
+| `.../EV_LaufKoerper.c` (Nachtrag zu Lauf 2b, `ev netz start koerper`) | Der Client übernimmt einen Pausierten, steht auf und gibt ihn ab. Danach bekommt seine eigene Figur `T1_Oberschenkel`, und er öffnet Pausemenü und Einstellungen. Mit `--fall=abgeben` stattdessen eine gesunde Kontrollfigur und ein Pausierter, während der Game Master keine eigene Figur hat. Braucht niemanden am Platz |
+| `.../EV_LaufZonen.c` (E7, `node .wz/s5_e7.mjs`, dann `ev netz start zonen --clients=0 --rein --projekt=.wz/ohne_hitzones`) | Alle elf Vorlagen wach auf einem Server ohne ACE Medical Hitzones, dazu ein Pausierter |
 | `.../EV_LaufSpielstand.c`, Welt `EV_Markerwelt.ent` mit Kopf | baut auf, speichert per `SaveGameManager.RequestSavePoint(ESaveGameType type, string displayName, ESaveGameRequestFlags flags, SaveGameOperationCallback callback)` (`SaveGameManager.c`:42), vergleicht nach dem Laden |
 | `.../EV_LaufLeistung.c` | Bildzeiten je Abschnitt, Kosten einzelner Aufrufe, erste Figur (L5), Massenlage 100 (L8) |
 | `.../EV_LaufNachhol.c` | die Einzelfälle aus 6.6, dazu K1 und der Lauf mit Herzstillstand für KI (E6) |
@@ -195,7 +199,7 @@ Alles, was in `docs/grenzen.md` unter "Nicht geprüft" steht und kein Netz brauc
 | E4 | Szenario-Aktion auf einen Layer mit drei Slots und auf eine Liste | alle drei verwundet, im Skript so gelesen | keine | 1 min |
 | E5 | `m_fEinrechnenS` 20 und 120, Tempo 0,25 | Ende nach 20 und 120 s, ein Viertel des Blutverlusts von `K` | 0 bis +2 s (ACE rechnet jede Figur nur einmal je Sekunde), ±10 % | 3 min |
 | E6 | Kopf `EV_Netzwelt_Herz.conf`: NPC mit Herzstillstand für KI, `T1_Oberschenkel` | wie ein Spieler: Herzstillstand 1:23, tot 2:03 (übertragen von P1). Mit Tourniquet, Kochsalz und Wiederbelebung (sechs Figuren, ACE würfelt) überlebt ein Teil | ±5 s / ±10 s | 4 min |
-| E7 | Server nur mit `mod/`, ohne ACE Medical Hitzones, Fall von Hand gesetzt | keine Fehlerzeile. Die Zeit ist nicht gerechnet, sie muss über 45 s liegen | - | 5 min, Nutzer |
+| E7 | Server ohne ACE Medical Hitzones (Kopie von `mod-test/` ohne diese Abhängigkeit), alle Vorlagen wach | keine Fehlerzeile. Die Zeit ist nicht gerechnet, sie muss über 45 s liegen | - | 3 min |
 | E8 | kleine Mod in `.wz/`, die `Vorlagen.conf` überschreibt | Liste im Fenster und am Marker ist die neue | keine | 3 min |
 | E9 | Server startet zusätzlich mit GameMasterEnhanced, NIRE Advanced GM und Advanced Medical Interface, ein Fall wird gesetzt und geweckt | keine Fehlerzeile mit `EV_`, Werte wie ohne diese Mods (Abschnitt 2, "Andere Mods") | wie N3 | 3 min |
 | E10 | Figur mit Tourniquet bekommt einen neuen Fall, der alles heilt | vermutlich bleibt das Tourniquet dran und die Region blutet nicht: volles Heilen nimmt es im Skript nicht ab (`SCR_CharacterDamageManagerComponent.c`:684-702). War schon vor Schritt 5 so | - | 1 min |

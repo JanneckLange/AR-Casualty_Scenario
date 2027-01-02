@@ -5,7 +5,7 @@ import { WURZEL, WZ, MODTEST, SPIEL, SERVER, ADDONDIRS } from './pfade.mjs'; imp
 
 const EXE = path.join(SPIEL, 'ArmaReforgerSteamDiag.exe'), SERVEREXE = path.join(SERVER, 'ArmaReforgerServerDiag.exe'), MERK = path.join(os.tmpdir(), 'ev_casualty/netz.json'), PROFILE = path.join(WZ, 'netz');
 const TEST_GUID = '48D416197568017A', WELT = 'Worlds/EV/EV_Netzwelt.ent', KOPF = { normal: '{F81242593FC0A3B6}Missions/EV_Netzwelt.conf', herz: '{B92BCCB75A295A40}Missions/EV_Netzwelt_Herz.conf', marker: '{F3BC0495EAF77DCC}Missions/EV_Markerwelt.conf', fern: '{26D0B95A7B3E92B6}Missions/EV_Fernwelt.conf' };
-export const LAEUFE = ['probe', 'netz', 'hand', 'spielstand', 'leistung', 'nachhol', 'herz', 'erste', 'lage', 'dauer', 'fern', 'meister', 'griff'], ROLLEN = ['server', 'client1', 'client2'];
+export const LAEUFE = ['probe', 'netz', 'hand', 'spielstand', 'leistung', 'nachhol', 'herz', 'erste', 'lage', 'dauer', 'fern', 'meister', 'griff', 'koerper', 'zonen'], ROLLEN = ['server', 'client1', 'client2'];
 const MINUTEN = { leistung: 30, dauer: 40, hand: 45, meister: 45 }, KOPFVON = { herz: 'herz', spielstand: 'marker', fern: 'fern' }, OHNE_GRENZE = ['leistung', 'erste', 'lage', 'meister']; // Läufe mit eigener Mission; Läufe, die Bildzeiten messen
 const BEREIT = /EV_MESS NETZ_BEREIT/, KOMM = /EV_MESS NETZ_KOMM/, ENDE = /EV_MESS NETZ_ENDE/, FEHLER = /EV_MESS FEHLER .*/g, KURZ = 8; // so viele Zeilen (2 s) darf eine Spielerfigur beim Client noch als fremd gelten
 export const profil = rolle => path.join(PROFILE, rolle);
@@ -14,15 +14,15 @@ const warte = ms => new Promise(r => setTimeout(r, ms)), merke = () => { try { r
 /** Mit Clients oder mit --rein läuft der reine Server. Sonst ist das Spiel selbst Gastgeber mit eigener Figur, ein Client mit demselben Steam-Konto käme dort nicht hinein (V37) */
 export const programm = ({ rolle, clients = 1, rein = false }) => rolle === 'server' && (clients > 0 || rein) ? SERVEREXE : EXE;
 /** Startparameter. Erprobt 01.01.2027: Der Kopf muss mit GUID hinter -server stehen, -bindIP wirkt nicht, der Server ist im eigenen Netz erreichbar (V38). -evLauf liest der Messhelfer in mod-test/ */
-export function parameter({ rolle, lauf, kopf = 'normal', laden = false, clients = 1, rein = false, fall = '', dazu = '' }) {
-  const server = rolle === 'server', p = ['-gproj', path.join(MODTEST, 'addon.gproj')];
+export function parameter({ rolle, lauf, kopf = 'normal', laden = false, clients = 1, rein = false, fall = '', dazu = '', projekt = MODTEST, guid = TEST_GUID }) {
+  const server = rolle === 'server', p = ['-gproj', path.join(projekt, 'addon.gproj')];
   p.push(...(server ? ['-server', KOPF[kopf], '-logStats', '10000'] : ['-client', '127.0.0.1']));
   if (programm({ rolle, clients, rein }) === EXE) p.push('-window', '-noFocus', '-forceUpdate');
   if (server && laden) p.push('-loadSessionSave');
   if (!OHNE_GRENZE.includes(lauf)) p.push('-maxFPS', server ? '30' : '60');
   if (fall) p.push('-evFall', fall);
   const [schalter, orte] = ADDONDIRS; // .wz/ dazu, dort liegen kleine Mods nur zum Testen
-  return [...p, schalter, dazu ? [orte, path.resolve(WZ)].join(',') : orte, '-addons', [TEST_GUID, ...(dazu ? dazu.split(',') : [])].join(','), '-profile', profil(rolle), '-evLauf', lauf, '-evClients', String(clients)];
+  return [...p, schalter, dazu ? [orte, path.resolve(WZ)].join(',') : orte, '-addons', [guid, ...(dazu ? dazu.split(',') : [])].join(','), '-profile', profil(rolle), '-evLauf', lauf, '-evClients', String(clients)];
 }
 
 /** Ausgabe von Get-CimInstance (JSON) -> laufende Diag-Programme; eigen nur, wenn Nummer und Profilordner zur Merkdatei passen */
@@ -104,9 +104,12 @@ export function urteil(text) {
   if (!BEREIT.test(text)) return 'Der Server hat sich nie bereit gemeldet: ev netz log'; return ENDE.test(text) ? null : 'Der Lauf kam nicht bis zum Ende: ev netz log';
 }
 
+/** --projekt=<Ordner>: eine Abwandlung von mod-test/ mit eigener GUID, sonst fände das Spiel zwei Mods mit derselben */
+export function anderes(ordner) { if (!ordner) return {}; const projekt = path.resolve(ordner), guid = /GUID "([0-9A-F]{16})"/.exec(fs.readFileSync(path.join(projekt, 'addon.gproj'), 'utf8'))?.[1]; if (!guid || guid === TEST_GUID) throw new Error('Das Projekt braucht eine eigene GUID: ' + projekt); return { projekt, guid }; }
+
 async function start([lauf], o) {
   o.kopf ||= KOPFVON[lauf]; const grund = netzGrund({ lauf, kopf: o.kopf, laufende: spiele(), wb: workbenches().length, ruhig: !!o.ruhig, daneben: !!o.daneben, welt: fs.existsSync(path.join(MODTEST, WELT)) }); if (grund) { console.log(grund); return 1; }
-  const clients = Math.min(2, +(o.clients ?? 1)), minuten = +(o.minuten || MINUTEN[lauf] || 15), seit = Date.now(), bis = seit + minuten * 60000, angaben = { lauf, kopf: o.kopf, laden: !!o.laden, clients, rein: !!o.rein, fall: o.fall, dazu: o.dazu }, laufen = [starte('server', angaben)], server = laufen[0]; let bereit = false, gerufen = false;
+  const clients = Math.min(2, +(o.clients ?? 1)), minuten = +(o.minuten || MINUTEN[lauf] || 15), seit = Date.now(), bis = seit + minuten * 60000, angaben = { lauf, kopf: o.kopf, laden: !!o.laden, clients, rein: !!o.rein, fall: o.fall, dazu: o.dazu, ...anderes(o.projekt) }, laufen = [starte('server', angaben)], server = laufen[0]; let bereit = false, gerufen = false;
   while (!server.aus && Date.now() < bis) {
     await warte(1000); const t = server.neuesLog();
     if (!bereit && BEREIT.test(t)) { bereit = true; console.log('Server ist bereit'); } if (!gerufen && KOMM.test(t)) { gerufen = true; for (let i = 1; i <= clients; i++) laufen.push(starte('client' + i, angaben)); }
@@ -129,5 +132,5 @@ function vergleich(o) {
 }
 export async function netz([was, ...rest], o) {
   if (was === 'start') return start(rest, o); if (was === 'stop') return beende(); if (was === 'log') return log(o); if (was === 'vergleich') return vergleich(o);
-  console.log(`netz start <${LAEUFE.join('|')}> --ruhig [--clients=0..2] [--kopf=herz|marker|fern] [--fall=<Variante>] [--rein] [--dazu=<Mod-GUID,...>] [--laden] [--minuten=15] [--offen] [--daneben] | stop | log [--suche=] [--max=] | vergleich [--client=2] [--dulde=3]`); return 2;
+  console.log(`netz start <${LAEUFE.join('|')}> --ruhig [--clients=0..2] [--kopf=herz|marker|fern] [--fall=<Variante>] [--rein] [--dazu=<Mod-GUID,...>] [--projekt=<Ordner>] [--laden] [--minuten=15] [--offen] [--daneben] | stop | log [--suche=] [--max=] | vergleich [--client=2] [--dulde=3]`); return 2;
 }

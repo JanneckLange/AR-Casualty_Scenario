@@ -1,7 +1,7 @@
 # Schritt 5: Mehrspieler
 
 Phase: 3 Testen
-Nächster Schritt: Lauf 2b mit dem Nutzer, rund 15 min am eigenen PC: `ev netz start meister --ruhig` (`plan.md`, 6.3). Danach N7 und E7, dann Stopp 2
+Nächster Schritt: Freigabe Stopp 2, mit der Entscheidung zu K6 (Pause im Spielstand). Offen ist nur N7, ein Blick von 1 min auf das Blut an der Kleidung
 
 - Stopp 1 Plan des Schritts: **freigegeben** 01.01.2027 (Nutzer: "Freigegeben, test aber noch nicht startem der rechner ist noch nicht ruhig")
 - Stopp 2 Test: offen
@@ -31,4 +31,6 @@ Nächster Schritt: Lauf 2b mit dem Nutzer, rund 15 min am eigenen PC: `ev netz s
 - 01.01.2027: Die Messhelfer sind einmal gegengelesen, 15 Befunde, behoben. Auch die für Lauf 2 (`EV_Handgriffe.c`, `EV_LaufMeister.c`) und die Nachträge, 14 Befunde, behoben und vorgeprüft.
 - 02.01.2027: Lauf 2a mit dem Nutzer: 15 von 17 Handgriffen gut. Das Tourniquet weckte auf einem eigenen Server nicht (K7), behoben, gegengelesen und mit echtem Client geprüft. Abnehmen geht dort an Lebenden gar nicht, das liegt am Spiel.
 - Für Phase 4 vormerken: `wecker` ist beim Anlegen durch einen Client leer (`docs/skript.md`, Kommentar in `EV_Verwundete.c`), die Szenario-Aktion "Tourniquet" des Spiels weckt (`docs/mission.md`), Abnehmen an Lebenden (`docs/grenzen.md`).
+- 02.01.2027: Lauf 2b mit dem Nutzer: G1, G2, G3 und L7 gut. G4 war ein Fehler der Mod: Ein übernommener Verwundeter blieb auf einem eigenen Server nach dem Abgeben stehen (K8), behoben, gegengelesen und mit echtem Client geprüft. E7 ohne den Nutzer gemessen: Ohne ACE Medical Hitzones gelten dieselben Zeiten.
+- Für Phase 4 vormerken: In `docs/grenzen.md` und `docs/index.md` steht, der Betrieb ohne Hitzones sei nicht geprüft, das stimmt nicht mehr. Dazu die Grenze, wenn die eigene Figur während der Übernahme stirbt.
 - Für Phase 4 vormerken: Hinweis zum Spielstand in `docs/grenzen.md` und `docs/mission.md`, die Liste "Nicht geprüft" kürzen, Mod-Plan Abschnitt 15.
